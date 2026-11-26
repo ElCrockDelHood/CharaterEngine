@@ -2,6 +2,17 @@
 
 All notable changes to Character Engine. Dates are ISO 8601.
 
+## [Unreleased] — 2026-11-26 · Decision 90: judo footwork for the Q0 slice
+
+### Added
+- `domain/animation/judo_locomotion.py`: tsugi-ashi (4 directions), ayumi-ashi, 45 / 90 deg turns and a jigotai idle, built
+  on the judo thread's stance with planted feet (slide 0) and root motion as data; a settle planner and the
+  `ce-judo-engage/1` hand-off to the throws' frame 0. All ASSUMED; MO-3 not measured (no mocap source).
+- `scripts/bake_judo_locomotion.py`, `runtime/blender/ce_bake_judo_locomotion.py`: Blender 3.6 bake to
+  `data/judo_locomotion.{json,glb}`.
+- Godot `CEJudoLocomotion`, `CEJudoArena`, `judo_arena.tscn`; runner checks and the `judo_arena_2_bodies` perf scenario
+  (GT 740M: 2.91 / 4.06 ms).
+
 ## [Unreleased] — 2026-11-25 · Decision 89: quality tolerances, first batch in force
 
 ### Added

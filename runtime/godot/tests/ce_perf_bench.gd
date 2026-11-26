@@ -65,7 +65,52 @@ class Bench extends Node:
 		for k in [0, 20, 52]:
 			await run_scenario("game_x4_face_%d_shapes" % k, "game", 4, k)
 		await run_souls_arena()
+		await run_judo_arena()
 		finish()
+
+	## The judo footwork arena (Decision 90, PF-1 Q0 for the slice): tori and uke with block bodies, baked footwork
+	## clips and root motion, HUD, stepped at 60 Hz by physics from 3 m apart; when they engage the pair is reset to
+	## the start so the whole timed window is footwork.
+	func run_judo_arena() -> void:
+		var arena := CEJudoArena.build(GAME_GLB)
+		add_child(arena)
+		var times: Array = []
+		var resets := 0
+		var t_prev := Time.get_ticks_usec()
+		for f in range(WARMUP + FRAMES):
+			await get_tree().process_frame
+			if arena.engaged and arena.settle_k >= int(arena.table["engage"]["settle_frames"]):
+				for fid in arena.fighters:
+					var m: CEJudoLocomotion = arena.fighters[fid]
+					var s: Vector3 = arena.tori_start if fid == "tori" else arena.uke_start
+					m.x = s.x
+					m.y = s.y
+					m.yaw = s.z
+					m.clip = CEJudoLocomotion.IDLE
+					m.start_frame = 0
+				arena.frame = 0
+				arena.engaged = false
+				arena.settle_k = 0
+				resets += 1
+			var t := Time.get_ticks_usec()
+			if f >= WARMUP:
+				times.append(float(t - t_prev) / 1000.0)
+			t_prev = t
+		times.sort()
+		var avg := 0.0
+		for v in times:
+			avg += v
+		avg /= times.size()
+		var r := {"scenario": "judo_arena_2_bodies", "rig": "game", "characters": 2, "bones_per_character": 66,
+				"face_shapes": -1, "frames": FRAMES, "avg_ms": snappedf(avg, 0.001),
+				"p95_ms": snappedf(times[int(times.size() * 0.95)], 0.001), "fps": snappedf(1000.0 / avg, 0.1),
+				"draw_calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+				"arena_frames_stepped": arena.frames_stepped, "engagements": resets}
+		results.append(r)
+		print("  %-26s bones %3d x%d  avg %7.3f ms  p95 %7.3f ms  %6.1f fps  draws %d  (footwork frames %d, engaged %d)" % [
+				r["scenario"], 66, 2, r["avg_ms"], r["p95_ms"], r["fps"], r["draw_calls"], arena.frames_stepped, resets])
+		arena.queue_free()
+		await get_tree().process_frame
 
 	## The Souls arena as shipped (STYLE-SOULS-001): player + Sentinel with block bodies, weapons, baked clips,
 	## HUD, the duel stepped at 60 Hz by physics; the Sentinel fights a passive player.

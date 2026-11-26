@@ -1653,11 +1653,45 @@ p90 49.7, NinjaJump_Idle_Loop median 6.8, NinjaJump_Start median 6.7; the MO-3 x
 
 ---
 
+## 90. JUDO FOOTWORK FOR THE Q0 SLICE: TSUGI-ASHI, AYUMI-ASHI, TAI-SABAKI TURNS, HAND-OFF TO THE THROWS
+
+**Decision** (owner, 2026-11-26, "ok locomocion judo", on `docs/architecture/JUDO_LOCOMOTION_Q0_PROPOSAL.md`): two judokas on
+CE-GAME-v1 step into grip range in Godot at Q0 and hand over to the throws' first key. Ten clips, all **ASSUMED** (no source
+was given): `jigotai_idle`; `tsugi_fwd / back / left / right` (0.20 m, 0.5 s per step, the feet never cross); `turn_l45 / r45 /
+l90 / r90` (tai-sabaki, one foot after the other); `ayumi_fwd` (0.40 m steps, 0.80 m per clip, about 0.86 m/s). The approach
+walk is built like the steps instead of reusing UAL Walk_Loop (slide 0.31 m/s), as the owner asked: a planted ankle stays on one
+world point, a swinging foot rises 5 cm before it travels and comes down vertically, so it is never "in contact" while it
+moves; the pelvis follows the feet (middle of the ankles, mean yaw) and sinks only when a wide step is out of reach; the legs
+reach with `foot_lock.two_bone_ik`. Root motion is data (JSON); the baked clips only rotate bones.
+
+Built from: `domain/animation/judo_locomotion.py` (pure Python; reads `judo_clips.STAND`, `UKE_Y`, `place`, `pose_rotations` and
+`forward_kinematics` at run time and edits nothing of the judo thread); `scripts/bake_judo_locomotion.py` +
+`runtime/blender/ce_bake_judo_locomotion.py` (Blender 3.6, every frame keyed, parity with Python); Godot `CEJudoLocomotion`
+(playback + planner port, reusing `CESoulsAnimator.retarget_library` unchanged) and `CEJudoArena` (`judo_arena.tscn`, keyboard
+for tori optional); `ce_perf_bench.gd` scenario `judo_arena_2_bodies`. The Souls arena and its animator are not touched.
+
+Hand-off (`ce-judo-engage/1`): `position_id = "standing.jigotai"`, each fighter's facing, the pair frame (tori's root) and the
+residual to the throws' frame 0 (uke 0.78 m ahead of tori, turned 180 deg). Engaged when, for both, the other is within half a
+stride of 0.78 m ahead, within half a stride sideways and within 22.5 deg of forward (ASSUMED); the residual is closed by a
+9-frame (0.15 s) root blend on uke, which slides uke's feet (open item). MO-3 is NOT_MEASURED for these clips (no mocap
+source); no threshold of Decision 89 is changed.
+
+**Measured 2026-11-26** (Blender 3.6.23, Godot 4.7.2, GT 740M): foot slide 0.000 m/s in all ten clips (batch QA definition,
+limit 0.20); MO-2 game sole median 0.00 cm, p95 0.00 cm; IK miss 0.00 mm; Blender vs Python worst 0.005 mm; Godot posed probes
++ root motion vs Python worst 0.01 mm over 454 frames; planted ankles in Godot 0.0001 m/s; the four planner scenarios replay
+identically and end engaged with a 2 cm residual; PF-1 Q0 `judo_arena_2_bodies` mean 2.91 ms, p95 4.06 ms (limit 16.7 / 20).
+Tori's legs at the idle stance are 9.6 mm from the throws' frame 0 on main: the judo bake there grounds the `root` bone, so its
+feet float 9.6 mm (the judo thread's working copy already excludes `root`).
+
+**Date**: 2026-11-26 · **Status**: FINAL (values ASSUMED)
+
+---
+
 ## 14. SUMMARY
 
 ### 14.1 Decision Summary
 
-**Total Decisions**: 87 (numbered to 89; 86 is unused and Decision 82 is on branch `physics/cut-blade-dynamics`)
+**Total Decisions**: 88 (numbered to 90; 86 is unused and Decision 82 is on branch `physics/cut-blade-dynamics`)
 **Measured, tolerances pending**: 3 (Decision 63, F2 femur fit; Decision 64, long bones; Decision 66, regions)
 **Proposed Decisions**: 1 (Decision 61, asset manifest contract pending owner approval)
 **Final Decisions**: 78 (+4 deferred; Decision 62 superseded by Decision 76; Decision 65 final topology, offset PLACEHOLDER; Decision 67 value ESTIMATE; Decision 68 values ESTIMATE; Decision 69 proxies)

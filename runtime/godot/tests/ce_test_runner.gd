@@ -16,6 +16,8 @@
 ##     arena spawns them on a fracture and the fight is identical with or without them
 ##   - CESoulsArena builds, maps keys to scenario commands, and plays the Sentinel scenarios like Python
 ##   - Souls clips (baked in Blender): names, lengths, game-rig tracks; retargeted poses equal Python; clip per state
+##   - Judo footwork (Decision 90): baked clips + root motion equal Python on every frame, planted ankles do not slide,
+##     the settle planner replays the Python scenarios and the arena emits one ce-judo-engage/1 hand-off
 ##   - Block body (Blender capsule mesh): 66-bone skin, <= 4 influences, finite, bound to the skeleton; weapons/markers
 ##   - the D1 reaction library JSON (generated offline in Blender, schema 5) loads: body hits carry a wound, a reaction
 ##     and its playback (per-clip blend-in); parries carry the attacker recoil and no wound
@@ -757,6 +759,133 @@ class Runner extends Node:
 				ok = ok and ply.has(c)
 			return [ok, "sentinel %s; player %s" % [opp.keys(), ply.keys()]])
 		parena.queue_free()
+
+		# ---- judo footwork (Decision 90: Blender-baked clips + root motion table, planner port) ----
+		var jtable := CEJudoLocomotion.load_table()
+		var jsrc := CEJudoLocomotion.load_source()
+		runner.check("judo footwork: Blender-baked clips, lengths from the table, 66-bone skeleton", func():
+			if jsrc.is_empty() or jtable.is_empty():
+				return [false, "judo_locomotion.glb / .json missing (run scripts/bake_judo_locomotion.py)"]
+			var ap: AnimationPlayer = jsrc[2]
+			var bad := []
+			for cid in jtable["clips"]:
+				var an: Animation = ap.get_animation(cid) if ap.has_animation(cid) else null
+				if an == null or absf(an.length * 60.0 - float(jtable["clips"][cid]["frames"])) > 0.01:
+					bad.append(cid)
+			return [bad.is_empty() and (jtable["clips"] as Dictionary).size() == 10 and (jsrc[1] as Skeleton3D).get_bone_count() == 66,
+					"%d clips, problems %s" % [(jtable["clips"] as Dictionary).size(), bad]])
+		if not jsrc.is_empty():
+			(jsrc[0] as Node).free()
+		var jch := CECharacter.new()
+		jch.glb_path = game_tpose
+		jch.breathing_enabled = false
+		tree_root.add_child(jch)
+		var jm := CEJudoLocomotion.make("tori", jtable, 0.0, 0.0, 0.0)
+		tree_root.add_child(jm)
+		var jok := jm.setup(jch) == OK
+		var jworst := 0.0
+		var jworst_at := ""
+		var jslide := 0.0
+		var jslide_at := ""
+		var jframes := 0
+		if jok:
+			for cid in jtable["clips"]:
+				var c: Dictionary = jtable["clips"][cid]
+				jm.clip = cid
+				jm.start_frame = 0
+				var prev := {}
+				for f in range(int(c["frames"]) + 1):
+					jm.pose(f)
+					jframes += 1
+					var want: Dictionary = (c["probes"] as Array)[f]
+					var now := {}
+					for p in want:
+						if String(p).ends_with(".tail"):
+							continue
+						var idx := jch.skeleton.find_bone(p)
+						var got: Vector3 = jch.global_transform * jch.skeleton.get_bone_global_pose(idx).origin
+						var w: Array = want[p]
+						var err := got.distance_to(Vector3(float(w[0]), float(w[2]), -float(w[1])))
+						if err > jworst:
+							jworst = err
+							jworst_at = "%s@%d %s" % [cid, f, p]
+						now[p] = got
+					var planted: Array = (c["planted"] as Array)[f]
+					for k in range(2):
+						var b := "foot_l" if k == 0 else "foot_r"
+						if f > 0 and planted[k] and ((c["planted"] as Array)[f - 1] as Array)[k]:
+							var mv := Vector2(now[b].x - prev[b].x, now[b].z - prev[b].z).length() * 60.0
+							if mv > jslide:
+								jslide = mv
+								jslide_at = "%s@%d %s" % [cid, f, b]
+					prev = now
+		runner.check("judo footwork on the game GLB: posed probes + root motion equal Python on every frame", func():
+			return [jok and jframes > 400 and jworst < 0.005, "%d frames, worst %.2f mm (%s)" % [jframes, jworst * 1000.0, jworst_at]])
+		runner.check("judo footwork in Godot: planted ankles do not slide (QA limit 0.2 m/s)", func():
+			return [jok and jslide < 0.01, "worst planted-ankle speed %.4f m/s (%s)" % [jslide, jslide_at]])
+		jch.queue_free()
+		jm.queue_free()
+		var jbad := []
+		var jcount := 0
+		for sid in jtable.get("scenarios", {}):
+			var sc: Dictionary = jtable["scenarios"][sid]
+			var st: Dictionary = sc["start"]
+			var ja := CEJudoArena.build(game_tpose)
+			ja.animate = false
+			ja.autostep = false
+			ja.tori_start = Vector3(float(st["tori"][0]), float(st["tori"][1]), float(st["tori"][2]))
+			ja.uke_start = Vector3(float(st["uke"][0]), float(st["uke"][1]), float(st["uke"][2]))
+			tree_root.add_child(ja)
+			var guard := 0
+			while not ja.engaged and guard < 1800:
+				ja.step_once()
+				guard += 1
+			var want: Dictionary = sc["result"]
+			var ok: bool = ja.engaged == bool(want["engaged"]) and ja.frame == int(want["frame"])
+			for fid in ["tori", "uke"]:
+				var m: CEJudoLocomotion = ja.fighters[fid]
+				var wf: Dictionary = want["fighters"][fid]
+				ok = ok and absf(m.x - float(wf["x"])) < 1e-4 and absf(m.y - float(wf["y"])) < 1e-4 \
+						and absf(m.yaw - float(wf["yaw"])) < 1e-4 and m.history.size() == (wf["clips"] as Array).size()
+				for i in range(mini(m.history.size(), (wf["clips"] as Array).size())):    # JSON numbers are floats
+					var wc: Array = wf["clips"][i]
+					ok = ok and int(m.history[i][0]) == int(wc[0]) and str(m.history[i][1]) == str(wc[1])
+			var wr: Dictionary = want["handoff"]["residual"]
+			var gr: Dictionary = ja.engage_event.get("residual", {})
+			ok = ok and not gr.is_empty() and absf(float(gr["dx"]) - float(wr["dx"])) < 1e-4 \
+					and absf(float(gr["dy"]) - float(wr["dy"])) < 1e-4 and absf(float(gr["dyaw"]) - float(wr["dyaw"])) < 1e-4 \
+					and ja.engage_event.get("position_id", "") == jtable["position_id"]
+			if not ok:
+				jbad.append("%s: frame %d vs %d, tori %s, uke %s" % [sid, ja.frame, int(want["frame"]),
+						(ja.fighters["tori"] as CEJudoLocomotion).history, (ja.fighters["uke"] as CEJudoLocomotion).history])
+			jcount += 1
+			ja.queue_free()
+		runner.check("judo arena: settle planner replays every Python scenario (clips, frames, hand-off residual)", func():
+			return [jcount >= 4 and jbad.is_empty(), "%d scenarios %s" % [jcount, jbad]])
+		var jarena := CEJudoArena.build(game_tpose)
+		jarena.autostep = false
+		jarena.show_hud = false
+		tree_root.add_child(jarena)
+		var jevents := []
+		jarena.engage.connect(func(ev: Dictionary) -> void: jevents.append(ev))
+		var jg := 0
+		while (not jarena.engaged or jarena.settle_k < int(jtable["engage"]["settle_frames"])) and jg < 1800:
+			jarena.step_once()
+			jg += 1
+		var jgap := 0.0
+		var jface := 0.0
+		if jarena.engaged:
+			var tp: Vector3 = jarena.characters["tori"].global_position
+			var up: Vector3 = jarena.characters["uke"].global_position
+			var tf: Vector3 = jarena.characters["tori"].global_transform.basis.z
+			var uf: Vector3 = jarena.characters["uke"].global_transform.basis.z
+			jgap = Vector2(up.x - tp.x, up.z - tp.z).length()
+			jface = rad_to_deg(tf.angle_to(-uf))
+		runner.check("judo arena: one ce-judo-engage/1 event, then uke settles at the throws' frame 0 (0.78 m, facing)", func():
+			return [jevents.size() == 1 and absf(jgap - float(jtable["engage"]["distance_m"])) < 0.002 and jface < 0.5,
+					"%d events, pelvis gap %.4f m, facing error %.3f deg, %s" % [jevents.size(), jgap, jface,
+					jevents[0].get("residual", {}) if not jevents.is_empty() else "-"]])
+		jarena.queue_free()
 
 		# ---- block body (Blender-built capsule mesh on CE-GAME-v1) --------------------
 		var bch := CECharacter.new()
