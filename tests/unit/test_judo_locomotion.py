@@ -35,12 +35,15 @@ def solved(points):
 def test_clip_set_is_the_owner_set():
     assert set(L.LOCO_CLIPS) == {"jigotai_idle", "tsugi_fwd", "tsugi_back", "tsugi_left", "tsugi_right",
                                  "turn_l45", "turn_r45", "turn_l90", "turn_r90", "ayumi_fwd",
-                                 "grip_close", "grip_hold", "grip_open"}
+                                 "grip_close", "grip_hold", "grip_open", "tsugi_fwd_half", "tsugi_back_half",
+                                 "tsugi_left_half", "tsugi_right_half", "turn_l22", "turn_r22"}
     assert L.STRIDE_M == 0.20 and L.STEP_FRAMES / L.FPS == 0.5          # owner 2026-11-26
     assert L.PROVENANCE.value == "assumed"
     for cid in ("tsugi_fwd", "tsugi_back", "tsugi_left", "tsugi_right"):
         c = L.LOCO_CLIPS[cid]
         assert c.frames == L.STEP_FRAMES and math.hypot(*c.delta[:2]) == pytest.approx(L.STRIDE_M)
+        h = L.LOCO_CLIPS[cid + "_half"]
+        assert math.hypot(*h.delta[:2]) == pytest.approx(L.STRIDE_M / 2) and h.frames < c.frames
         assert [s.side for s in c.steps] in (["l", "r"], ["r", "l"])     # tsugi-ashi: the feet never cross
     assert {L.LOCO_CLIPS[c].delta[2] for c in ("turn_l45", "turn_r45", "turn_l90", "turn_r90")} == {45, -45, 90, -90}
 

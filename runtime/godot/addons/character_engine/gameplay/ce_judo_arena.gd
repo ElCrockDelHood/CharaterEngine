@@ -25,7 +25,7 @@ const ACTIONS := {
 }
 const GUARD_HELP := "EN GUARDIA: W/A/S/D direccion de kuzushi (S tira, W empuja)   F fuerza del tiron   U ukemi de uke   1-5 tecnica   X soltar"
 const DOWN_FRAMES := 150                 # uke stays on the mat this long before the pair starts again
-const HELP := "TORI (azul): W/S tsugi-ashi adelante/atras   A/D tsugi-ashi izq/der   Q/E giro 45   Z/C giro 90   R ayumi-ashi\nT reiniciar   N nueva semilla   F1 demo IA contra IA"
+const HELP := "TORI (azul): W/S/A/D tsugi-ashi (toque: medio paso, mantener: paso)   Q/E giro (toque 22.5, mantener 45)   Z/C giro 90   R ayumi-ashi\nT reiniciar   N nueva semilla   F1 demo IA contra IA"
 const TORI_COLOR := Color(0.25, 0.45, 0.9)
 const UKE_COLOR := Color(0.9, 0.35, 0.28)
 
@@ -61,7 +61,7 @@ var state := "approach"                # approach | kumite | guard | throw | dow
 var guard_on_player := false           # guard pose = the player's held frame (hands stay on the gi after the kumite)
 var throws: CEJudoThrowPlayer
 var kuzushi_keys := ""                 # "S", "WA", ... held while gripping
-var pull_index := 1
+var pull_index := 2                    # 60 N s: the hip throws need it with the judo thread's current balance model
 var ukemi_mode := "ukemi"
 var throw_event: Dictionary = {}       # last attempt: ce-throw/1 outcome + the attempt
 var throw_table_override: Dictionary = {}   # tests: a fixture table instead of data/judo_throws.json
@@ -159,7 +159,9 @@ const STEP_KEYS := {"ce_judo_fwd": "tsugi_fwd", "ce_judo_back": "tsugi_back", "c
 		"ce_judo_right": "tsugi_right"}
 const ONCE_KEYS := {"ce_judo_turn_l90": "turn_l90", "ce_judo_turn_r90": "turn_r90", "ce_judo_turn_l": "turn_l45",
 		"ce_judo_turn_r": "turn_r45", "ce_judo_ayumi": "ayumi_fwd"}
-var queued := ""                       # one press remembered while tori is still in a clip
+var queued := ""                       # one command key (reset, release, throw_1 ...) for this step
+var moves: Array = []                  # move presses remembered while tori is still in a clip (first in, first out)
+const MAX_MOVES := 2
 var _held: Dictionary = {}             # action -> pressed on the previous step (own edge detection: deterministic in
                                        # tests that step several times in one engine frame)
 
@@ -171,19 +173,30 @@ func _make_opponents() -> void:
 		(o as CEJudoOpponent)._rest(frame)              # each starts after its own drawn pause: no mirrored start
 
 
-## Read the keyboard once per step: edges queue a once-key clip, held step keys repeat.
+## Finer control (owner 2026-11-27, "muy cuadrado"): a tap is half a step or a 22.5 deg turn, holding the key
+## past HOLD_FRAMES is a full step (repeating while held) or a 45 deg turn (once).
+const TAP_KEYS := {"ce_judo_fwd": "tsugi_fwd_half", "ce_judo_back": "tsugi_back_half", "ce_judo_left": "tsugi_left_half",
+		"ce_judo_right": "tsugi_right_half", "ce_judo_turn_l": "turn_l22", "ce_judo_turn_r": "turn_r22"}
+const HOLD_FRAMES := 12                 # 0.2 s (ASSUMED)
+var _pressed_at: Dictionary = {}       # action -> frames_stepped when pressed (tap / hold not decided yet)
+var _confirmed: Dictionary = {}        # action -> held past HOLD_FRAMES
+
+
+## Read the keyboard once per step: edges queue a once-key clip, taps and holds of step / turn keys resolve to
+## half / full moves, a confirmed held step key repeats.
 func read_keys() -> String:
 	var held_step := ""
 	for action in ONCE_KEYS:
 		var down := Input.is_action_pressed(action)
-		if down and not _held.get(action, false):
-			queued = ONCE_KEYS[action]
+		if TAP_KEYS.has(action):
+			_resolve_tap(action, down, ONCE_KEYS[action])
+		elif down and not _held.get(action, false):
+			_push_move(ONCE_KEYS[action])
 		_held[action] = down
 	for action in STEP_KEYS:
 		var down := Input.is_action_pressed(action)
-		if down and not _held.get(action, false):
-			queued = STEP_KEYS[action]
-		elif down and held_step == "":
+		_resolve_tap(action, down, STEP_KEYS[action])
+		if down and _confirmed.get(action, false) and held_step == "":
 			held_step = STEP_KEYS[action]
 		_held[action] = down
 	for action in ["ce_judo_reset", "ce_judo_demo", "ce_judo_reroll", "ce_judo_release", "ce_judo_pull", "ce_judo_ukemi",
@@ -195,12 +208,30 @@ func read_keys() -> String:
 	return held_step
 
 
+func _push_move(c: String) -> void:
+	if moves.size() < MAX_MOVES:
+		moves.append(c)
+
+
+func _resolve_tap(action: String, down: bool, full: String) -> void:
+	if down and not _held.get(action, false):
+		_pressed_at[action] = frames_stepped
+		_confirmed[action] = false
+	elif not down and _held.get(action, false) and not _confirmed.get(action, false):
+		_push_move(TAP_KEYS[action])                     # released early: the fine move
+		_pressed_at.erase(action)
+	elif down and not _confirmed.get(action, false) and frames_stepped - int(_pressed_at.get(action, frames_stepped)) >= HOLD_FRAMES:
+		_confirmed[action] = true
+		if not STEP_KEYS.has(action):
+			_push_move(full)                             # a held turn key: one 45 deg turn
+	if not down:
+		_confirmed[action] = false
+
+
 ## Tori's clip for this step when it is free: the queued press first, then a held step key, else idle.
 func player_clip(held_step: String) -> String:
-	if queued != "" and not queued.begins_with("throw_") and not ["reset", "demo", "reroll", "release", "pull", "ukemi"].has(queued):
-		var c := queued
-		queued = ""
-		return c
+	if not moves.is_empty():
+		return str(moves.pop_front())
 	return held_step if held_step != "" else CEJudoLocomotion.IDLE
 
 
@@ -236,6 +267,7 @@ func step_once() -> void:
 			ukemi_mode = "no_ukemi" if ukemi_mode == "ukemi" else "ukemi"
 		if not tori_ai and state == "guard":
 			kuzushi_keys = _kuzushi_combo()
+			moves.clear()                                   # step keys are kuzushi while gripping
 			if queued == "release":
 				queued = ""
 				release()
@@ -243,8 +275,6 @@ func step_once() -> void:
 				var tk := queued.trim_prefix("throw_")
 				queued = ""
 				try_throw(str((throws.table.get("throw_keys", {}) as Dictionary).get(tk, "")), kuzushi_keys)
-			elif queued != "":
-				queued = ""                                 # step keys are kuzushi while gripping
 		elif not tori_ai and state == "approach":
 			key = player_clip(held_step) if not t.busy(frame) else ""
 			if key != "" and key != CEJudoLocomotion.IDLE:
@@ -266,19 +296,23 @@ func step_once() -> void:
 	if not engaged:
 		var nt := t.history.size()
 		var nu := u.history.size()
+		var tspeed := 1.0
 		if tori_ai and not t.busy(frame):
 			key = (opponents["tori"] as CEJudoOpponent).choose(frame, t, u.destination(), stepping_in(u, frame), u.busy(frame))
-		t.decide(frame, u.destination(), key)
+			tspeed = (opponents["tori"] as CEJudoOpponent).last_speed
+		t.decide(frame, u.destination(), key, tspeed)
 		var ukey := ""
+		var uspeed := 1.0
 		if uke_ai and not u.busy(frame):
 			ukey = (opponents["uke"] as CEJudoOpponent).choose(frame, u, t.destination(), stepping_in(t, frame), t.busy(frame))
-		u.decide(frame, t.destination(), ukey)
+			uspeed = (opponents["uke"] as CEJudoOpponent).last_speed
+		u.decide(frame, t.destination(), ukey, uspeed)
 		if log_events:
 			if t.history.size() > nt:
 				print("[judo] frame %d tori -> %s" % [frame, t.clip])
 			if u.history.size() > nu:
 				print("[judo] frame %d uke -> %s" % [frame, u.clip])
-		if t.clip == CEJudoLocomotion.IDLE and u.clip == CEJudoLocomotion.IDLE \
+		if t.clip == CEJudoLocomotion.IDLE and u.clip == CEJudoLocomotion.IDLE and frame >= _no_engage_until \
 				and CEJudoLocomotion.engaged(t.base(), u.base(), table["engage"]):
 			engaged = true
 			_set_state("guard")
@@ -312,6 +346,8 @@ func step_once() -> void:
 
 
 var _guard_since := 0
+var _no_engage_until := 0
+const REENGAGE_FRAMES := 45            # after letting go, 0.75 s before the pair can take hold again (ASSUMED)
 
 
 func frame_in_guard() -> int:
@@ -320,7 +356,7 @@ func frame_in_guard() -> int:
 
 ## Is `m` stepping towards the other right now (its clip closes the gap)?
 static func stepping_in(m: CEJudoLocomotion, at_frame: int) -> bool:
-	return m.busy(at_frame) and (m.clip == "tsugi_fwd" or m.clip == "ayumi_fwd")
+	return m.busy(at_frame) and (m.clip == "tsugi_fwd" or m.clip == "ayumi_fwd" or m.clip == "tsugi_fwd_half")
 
 
 func _set_state(s: String) -> void:
@@ -387,7 +423,11 @@ func _ai_throw() -> void:
 	if o.rng.randf() > 0.75:
 		var all: Array = keys.keys()
 		combo = str(all[o.rng.randi_range(0, all.size() - 1)])
-	pull_index = o.rng.randi_range(0, (throws.table.get("pulls_n_s", [20, 40, 60]) as Array).size() - 1)
+	var pulls: Array = throws.table.get("pulls_n_s", [20, 40, 60])
+	var need = throws.table["throws"][tid].get("min_pull_n_s")
+	pull_index = o.rng.randi_range(0, pulls.size() - 1)
+	if need != null and o.rng.randf() < 0.8:          # mostly a pull that is enough for this throw
+		pull_index = maxi(pull_index, pulls.find(int(need)))
 	try_throw(tid, combo)
 
 
@@ -405,6 +445,7 @@ func release() -> void:
 	settle_k = 0
 	engage_event = {}
 	guard_on_player = false
+	_no_engage_until = frame + REENGAGE_FRAMES
 	_set_state("approach")
 	if log_events:
 		print("[judo] frame %d engagement released by tori" % frame)
@@ -412,6 +453,7 @@ func release() -> void:
 
 ## Both fighters back to their start positions, idle.
 func reset() -> void:
+	moves.clear()
 	for o in opponents.values():
 		(o as CEJudoOpponent).pending = ""
 		(o as CEJudoOpponent)._rest(frame)
@@ -515,8 +557,9 @@ func _shown_clip(m: CEJudoLocomotion, who: String) -> String:
 func _outcome_text() -> String:
 	var a: Dictionary = throw_event.get("attempt", {})
 	if not a.get("success", false):
-		return "uke resiste: kuzushi %s, la tecnica pide %s, tiron %s N s" % [a.get("kuzushi_given", "-") if str(a.get("kuzushi_given", "")) != "" else "ninguno",
-				a.get("kuzushi_wanted", "?"), a.get("pull_n_s", "?")]
+		var need = (throws.table.get("throws", {}) as Dictionary).get(str(a.get("throw", "")), {}).get("min_pull_n_s")
+		return "uke resiste: kuzushi %s, la tecnica pide %s; tiron %s N s (alcanza desde %s)" % [a.get("kuzushi_given", "-") if str(a.get("kuzushi_given", "")) != "" else "ninguno",
+				a.get("kuzushi_wanted", "?"), a.get("pull_n_s", "?"), str(need) if need != null else "ninguno"]
 	var fall = throw_event.get("fall")
 	var uk = throw_event.get("ukemi")
 	var head: Dictionary = throw_event.get("head", {})

@@ -15,6 +15,7 @@ var rng := RandomNumberGenerator.new()
 var wait_until := -1          # arena frame before which the opponent stays idle (rhythm)
 var pending := ""             # second half of a feint
 var last_choice := ""
+var last_speed := 1.0            # playback rate drawn for the last chosen clip (rhythm, seeded)
 var choices := 0
 
 const HOLD_MIN_FRAMES := 30      # ASSUMED: once in guard a fighter stays at least 0.5 s
@@ -75,7 +76,7 @@ func choose(frame: int, me: CEJudoLocomotion, other_destination: Vector3, other_
 		elif absf(rel.y) > 2 * tol:                       # far off the line: square up first
 			c = "tsugi_left" if rel.y > 0 else "tsugi_right"
 		elif r < _p("feint") + _p("circle") + _p("aggression"):
-			c = "tsugi_fwd"
+			c = "tsugi_fwd" if gap > float(eng["tol_m"]) * 2 or rng.randf() < 0.5 else "tsugi_fwd_half"
 		else:
 			c = CEJudoLocomotion.IDLE
 	else:                                                  # in grip range
@@ -83,12 +84,19 @@ func choose(frame: int, me: CEJudoLocomotion, other_destination: Vector3, other_
 			c = "tsugi_back"
 		elif absf(rel.y) > tol:
 			c = "tsugi_left" if rel.y > 0 else "tsugi_right"
+		elif absf(rel.y) > tol / 2:                           # fine: half a step sideways, a small turn
+			c = "tsugi_left_half" if rel.y > 0 else "tsugi_right_half"
 		elif absf(rel.z) > bearing:
 			c = "turn_l45" if rel.z > 0 else "turn_r45"
+		elif absf(rel.z) > bearing / 2 and rng.randf() < 0.5:
+			c = "turn_l22" if rel.z > 0 else "turn_r22"
+		elif absf(gap) > tol / 2 and rng.randf() < 0.5:
+			c = "tsugi_fwd_half" if gap > 0 else "tsugi_back_half"
 		elif rng.randf() < _p("hold"):
 			c = CEJudoLocomotion.IDLE                          # hold the guard: a long, steady pause
 			_rest(frame)
 			wait_until += HOLD_MIN_FRAMES
+			last_speed = 1.0
 			last_choice = c
 			choices += 1
 			return c
@@ -96,6 +104,8 @@ func choose(frame: int, me: CEJudoLocomotion, other_destination: Vector3, other_
 			c = _circle()
 	if pending == "":
 		_rest(frame)
+	var j := _p("step_jitter")
+	last_speed = 1.0 + rng.randf_range(-j, j) if c != CEJudoLocomotion.IDLE else 1.0
 	last_choice = c
 	choices += 1
 	return c

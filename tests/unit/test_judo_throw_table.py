@@ -53,3 +53,22 @@ def test_table_from_a_stub_solve():
             ev = e["outcomes"][str(pull)][mode]
             assert ev["schema"] == phys.SCHEMA and ev["throw"] == "o_soto_gari"
     assert e["outcomes"]["60"]["ukemi"]["thrown"] and e["outcomes"]["60"]["no_ukemi"]["ukemi"]["correct"] is False
+
+
+def test_committed_table_fights_keep_hands_under_the_step_cap():
+    """The provisional grip fight never moves a hand more than HAND_STEP_MAX_M in one frame (no 18 cm pops)."""
+    import json
+    import math
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[2] / "runtime" / "godot" / "addons" / "character_engine" / "data" / "judo_throws.json"
+    table = json.loads(path.read_text(encoding="utf-8"))
+    assert table["schema"] == T.SCHEMA and set(table["throws"]) == set(jc.JUDO_CLIPS) - {"kumikata_fight"}
+    for fid, e in table["fights"].items():
+        pf = e["per_frame"]
+        step = max(math.dist(pf[i][w]["probes"][h], pf[i - 1][w]["probes"][h])
+                   for i in range(1, len(pf)) for w in ("tori", "uke") for h in ("hand_l", "hand_r"))
+        assert step <= T.HAND_STEP_MAX_M + 1e-4, (fid, step)
+        assert {r["name"] for r in e["phases"]} <= set(T.FIGHT_PHASES)
+    for tid, e in table["throws"].items():
+        assert e["min_pull_n_s"] in table["pulls_n_s"], tid               # every throw goes through at some pull

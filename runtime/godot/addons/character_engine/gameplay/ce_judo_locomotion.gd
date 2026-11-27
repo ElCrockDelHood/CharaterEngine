@@ -23,6 +23,7 @@ var y := 0.0
 var yaw := 0.0
 var clip := IDLE
 var start_frame := 0
+var speed := 1.0             # playback rate of the current clip (seeded step-timing variation; 1 = as baked)
 var history: Array = []      # [frame, clip] of every clip that was not idle (same as Python)
 var load_error := ""
 
@@ -139,6 +140,8 @@ func base() -> Vector3:
 
 
 func clip_frames(cid: String = "") -> int:
+	if cid == "" and speed != 1.0 and clip != IDLE:
+		return int(ceil(float(table["clips"][clip]["frames"]) / speed))
 	return int(table["clips"][clip if cid == "" else cid]["frames"])
 
 
@@ -151,7 +154,7 @@ func busy(frame: int) -> bool:
 
 
 ## One fighter's decision at `frame` (the body of Python's settle loop). `chosen` overrides the planner (keyboard).
-func decide(frame: int, other_destination: Vector3, chosen := "") -> void:
+func decide(frame: int, other_destination: Vector3, chosen := "", p_speed := 1.0) -> void:
 	if busy(frame):
 		return
 	if clip != IDLE:
@@ -163,6 +166,7 @@ func decide(frame: int, other_destination: Vector3, chosen := "") -> void:
 	if nxt != IDLE or clip != IDLE:
 		clip = nxt
 		start_frame = frame
+		speed = p_speed if nxt != IDLE else 1.0
 		if nxt != IDLE:
 			history.append([frame, nxt])
 
@@ -174,7 +178,7 @@ func root_at(frame: int, offset := Vector3.ZERO) -> Array:
 	var c: Dictionary = table["clips"][clip]
 	var n := int(c["frames"])
 	var f := frame - start_frame
-	f = f % n if clip == IDLE else clampi(f, 0, n)
+	f = f % n if clip == IDLE else clampi(int(round(float(f) * speed)), 0, n)
 	var row: Array = (c["root"] as Array)[f]
 	var b := base() + offset
 	var r := rot2(float(row[0]), float(row[1]), b.z)

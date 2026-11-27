@@ -56,6 +56,11 @@ STEP_FRAMES = 30                # ~0.5 s per tsugi-ashi step (owner 2026-11-26, 
 AYUMI_STRIDE_M = 0.40           # ayumi-ashi step (ASSUMED): 0.80 m per clip
 AYUMI_STEP_FRAMES = 24          # ASSUMED: ~0.86 m/s over the clip
 TURN_STEP_FRAMES = 24           # ASSUMED, per foot of a tai-sabaki turn
+#: Finer footwork (owner 2026-11-27: "muy cuadrado"): half steps and small turns, all ASSUMED.
+HALF_STRIDE_M = STRIDE_M / 2
+HALF_STEP_FRAMES = 20
+SMALL_TURN_DEG = 22.5
+SMALL_TURN_STEP_FRAMES = 16
 LIFT_M = 0.05                   # ASSUMED: above clip_qa contact height (0.03 m) while the foot travels
 RISE = 0.25                     # fraction of a swing spent rising (and coming down): no horizontal motion there
 GRIP_BLEND_FRAMES = 6           # 0.1 s to close or open the hands (ASSUMED)
@@ -80,6 +85,7 @@ OPPONENT: Mapping[str, object] = {
     "hold": 0.7,                # chance to stay in guard once in range (otherwise re-adjust)
     "pause_frames": [0, 24],    # rhythm: idle frames drawn after each decision
     "preferred_side": "migi",   # right-handed: circles to its own left (towards the other's right sleeve)
+    "step_jitter": 0.15,        # rhythm: each chosen clip plays 15 % slower or faster at most (drawn)
 }
 
 SIDES = ("l", "r")
@@ -119,17 +125,16 @@ def _fwd(d: float) -> Tuple[float, float]:
     return (0.0, -d)                    # forward is -Y in the fighter's own frame
 
 
-def _tsugi(clip_id: str, lead: str, dx: float, dy: float) -> LocoClip:
+def _tsugi(clip_id: str, lead: str, dx: float, dy: float, frames: int = STEP_FRAMES) -> LocoClip:
     trail = "r" if lead == "l" else "l"
-    half = STEP_FRAMES // 2
+    half = frames // 2
     d = (dx, dy, 0.0)
-    return LocoClip(clip_id, STEP_FRAMES, False, (Step(lead, 0, half, d), Step(trail, half, STEP_FRAMES, d)), d)
+    return LocoClip(clip_id, frames, False, (Step(lead, 0, half, d), Step(trail, half, frames, d)), d)
 
 
-def _turn(clip_id: str, deg: float) -> LocoClip:
+def _turn(clip_id: str, deg: float, n: int = TURN_STEP_FRAMES) -> LocoClip:
     lead = "l" if deg > 0 else "r"       # the foot on the side of the turn opens first
     trail = "r" if lead == "l" else "l"
-    n = TURN_STEP_FRAMES
     d = (0.0, 0.0, deg)
     return LocoClip(clip_id, 2 * n, False, (Step(lead, 0, n, d), Step(trail, n, 2 * n, d)), d)
 
@@ -149,6 +154,11 @@ LOCO_CLIPS: Dict[str, LocoClip] = {c.clip_id: c for c in (
     _tsugi("tsugi_left", "l", STRIDE_M, 0.0),          # left is +X
     _tsugi("tsugi_right", "r", -STRIDE_M, 0.0),
     _turn("turn_l45", 45.0), _turn("turn_r45", -45.0), _turn("turn_l90", 90.0), _turn("turn_r90", -90.0),
+    _tsugi("tsugi_fwd_half", "r", *_fwd(HALF_STRIDE_M), HALF_STEP_FRAMES),
+    _tsugi("tsugi_back_half", "l", *_fwd(-HALF_STRIDE_M), HALF_STEP_FRAMES),
+    _tsugi("tsugi_left_half", "l", HALF_STRIDE_M, 0.0, HALF_STEP_FRAMES),
+    _tsugi("tsugi_right_half", "r", -HALF_STRIDE_M, 0.0, HALF_STEP_FRAMES),
+    _turn("turn_l22", SMALL_TURN_DEG, SMALL_TURN_STEP_FRAMES), _turn("turn_r22", -SMALL_TURN_DEG, SMALL_TURN_STEP_FRAMES),
     _ayumi(),
     # Hands closing on the gi when the pair engages, holding, and letting go (owner 2026-11-27: "las manos quedan
     # abiertas"). The judo thread's throw clips carry their own fists; these are only for the guard around them.

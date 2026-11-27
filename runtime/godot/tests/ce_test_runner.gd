@@ -772,7 +772,7 @@ class Runner extends Node:
 				var an: Animation = ap.get_animation(cid) if ap.has_animation(cid) else null
 				if an == null or absf(an.length * 60.0 - float(jtable["clips"][cid]["frames"])) > 0.01:
 					bad.append(cid)
-			return [bad.is_empty() and (jtable["clips"] as Dictionary).size() == 13 and (jsrc[1] as Skeleton3D).get_bone_count() == 66,
+			return [bad.is_empty() and (jtable["clips"] as Dictionary).size() == 19 and (jsrc[1] as Skeleton3D).get_bone_count() == 66,
 					"%d clips, problems %s" % [(jtable["clips"] as Dictionary).size(), bad]])
 		if not jsrc.is_empty():
 			(jsrc[0] as Node).free()
@@ -902,7 +902,8 @@ class Runner extends Node:
 		for _i in range(5):
 			parena2.step_once()
 		Input.action_release("ce_judo_fwd")
-		var p_fwd := ptori.history.size() > 0 and str(ptori.history[0][1]) == "tsugi_fwd"
+		parena2.step_once()                                 # the release resolves the tap
+		var p_fwd := ptori.history.size() > 0 and str(ptori.history[0][1]) == "tsugi_fwd_half"   # a 5-frame tap
 		Input.action_press("ce_judo_turn_l90")
 		for _i in range(40):
 			parena2.step_once()
@@ -925,11 +926,13 @@ class Runner extends Node:
 		for _i in range(10):
 			parena2.step_once()
 		Input.action_release("ce_judo_back")
-		var p_released := not parena2.engaged and p_fist and p_opening and str(ptori.clip) == "tsugi_back"
+		parena2.step_once()                                 # a 10-frame tap: half a step back
+		var p_last := "%s engaged %s fist %s opening %s state %s" % [ptori.clip, parena2.engaged, p_fist, p_opening, parena2.state]
+		var p_released := not parena2.engaged and p_fist and p_opening and str(ptori.clip) == "tsugi_back_half"
 		var p_hud := parena2.hud_text()
 		runner.check("judo arena keyboard: W / Z reach tori, X lets go of the gi, then a step; HUD lists keys and state", func():
 			return [p_fwd and p_turn and p_eng and p_released and p_hud.contains("Z/C") and p_hud.contains("enganches"),
-					"fwd %s, turn90 %s, engaged %s, released by S %s, tori history %s" % [p_fwd, p_turn, p_eng, p_released, ptori.history]])
+					"fwd %s, turn90 %s, engaged %s, released by X then S %s (%s), tori history %s" % [p_fwd, p_turn, p_eng, p_released, p_last, ptori.history]])
 		parena2.queue_free()
 		# One press = exactly one clip, for every key (owner 2026-11-27: one tap of a turn key gave two turns).
 		var once_bad := []
@@ -937,7 +940,7 @@ class Runner extends Node:
 		all_keys.merge(CEJudoArena.STEP_KEYS)
 		all_keys.merge(CEJudoArena.ONCE_KEYS)
 		for action in all_keys:
-			for hold in [1, 6, 40]:
+			for hold in [1, 6, 14, 40]:
 				if CEJudoArena.STEP_KEYS.has(action) and hold > 20:
 					continue                                    # a held step key repeats on purpose
 				var oa := CEJudoArena.build(game_tpose)
@@ -955,10 +958,11 @@ class Runner extends Node:
 				Input.action_release(action)
 				for _i in range(150):
 					oa.step_once()
-				if ot.history.size() != 1 or str(ot.history[0][1]) != str(all_keys[action]):
+				var want_clip := str(CEJudoArena.TAP_KEYS[action]) if CEJudoArena.TAP_KEYS.has(action) and hold < CEJudoArena.HOLD_FRAMES 						else str(all_keys[action])
+				if ot.history.size() != 1 or str(ot.history[0][1]) != want_clip:
 					once_bad.append("%s held %d: %s" % [action, hold, ot.history])
 				oa.queue_free()
-		runner.check("judo arena keyboard: one press = exactly one step or turn (tap, short and long hold)", func():
+		runner.check("judo arena keyboard: one press = exactly one move (tap = half step / 22.5 deg, hold = full)", func():
 			return [once_bad.is_empty(), "%d keys, problems %s" % [all_keys.size(), once_bad]])
 		# Throw player + arena states (Decision 91) on a fixture: the footwork clips stand in for a throw, so the state
 		# machine is tested before the judo thread's data is baked. Repeated phase labels are merged by the exporter.
