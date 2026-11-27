@@ -146,6 +146,42 @@ more authored breakdown keys for the loading.
 The bake keeps the Blender ↔ Python parity (0.03 mm). The search makes the solve slow on the owner's laptop: about
 2–3 minutes per throw, cached per process; the judo tests take about 4 minutes.
 
+## 2d. Jigotai, breakdowns, grips, elbows and knees, and the finish into kesa-gatame
+
+Owner, 2026-11-25 and 2026-11-27: more in-between poses, arms that never bend the wrong way, jigotai with the core lower
+and the legs wider, the hands really holding the gi, and each throw finished into osaekomi-waza.
+
+* **Jigotai** is now the base of every standing pose (`STAND`, alias `JIGOTAI`): thighs `v(0.40, ±0.50, -1)`, shins
+  `v(-0.40, 0, -1)`. Pelvis at 0.855 m against 0.954 m standing straight (10 cm lower), feet 0.53 m apart.
+* **Breakdown keys** added: the left foot stepping beside uke and the reaping leg swinging through (o-soto-gari), the right
+  foot stepping in and the hook taking the calf (o-uchi-gari), the pivot with only hikite held (seoi-nage, o-goshi), uke
+  lifted onto the hips and then over high (hip throws), the weight onto uke's right foot (de-ashi-barai).
+* **Grips** have judo names (`GRIP_POINT_IDS`: sode, eri, ushiro_eri, obi, waki, kubi); every frame of `ce-judo-frames/1`
+  carries the active `grips` and a gripping hand is a closed fist (`GRIP_HAND_POSE`, `rigging.hand_poses`). In the search
+  a grip slipping costs five times more than before, so a hand keeps its grip instead of letting go to avoid contact.
+* **Elbows and knees** (`domain/animation/joint_limits.py`): a hinge bends towards its own side; the direction it may face
+  is the neutral one carried from the rest pose by the swing of the upper bone, plus the twist of the humerus (±90°) or
+  the femur (±50°), both ASSUMED. The search pays 0.03 per degree past the range.
+* **Finish**: after the landing tori lets go, drops onto the right knee beside uke (uke's right arm already drawn up), then
+  sits into **kesa-gatame**: pelvis against uke's ribs facing uke's head, right arm round the neck (kubi), left hand
+  trapping uke's right arm (sode), right leg forward and out, left leg back. The last phase of every clip is `osaekomi`.
+
+Every frame, from `python scripts/bake_judo_clips.py`:
+
+| Throw | Frames | Overlap over 5 mm | Worst | Elbow / knee past range | Worst | Fastest point |
+|---|---|---|---|---|---|---|
+| Seoi-nage | 107 | 13 | 8.2 cm | 12 | 33° | 27.2 m/s |
+| O-goshi | 107 | 14 | 6.8 cm | 19 | 25° | 35.3 m/s |
+| O-soto-gari | 97 | 4 | 2.3 cm | 0 | 0° | 25.0 m/s |
+| O-uchi-gari | 97 | 4 | 1.7 cm | 17 | 49° | 40.1 m/s |
+| De-ashi-barai | 91 | 2 | 1.3 cm | 0 | 0° | 17.5 m/s |
+
+**Open** (bounded in the tests, not hidden): the hip throws' tsukuri and kake (tori's hikite arm across its own chest,
+uke's arm on tori's back) and the walk into kesa-gatame; the o-uchi-gari hooking knee, which needs more femur rotation
+than the assumed 50°; the kesa keys about 7 mm (the forearm under uke's neck). At 0.78 m the lapel hand is 4 cm short at
+kumikata. Hip throws only break balance with the 60 N·s pull: the model does not yet let tori's hips lift uke's feet.
+Next: grip fighting (reach, cut, break, settle) and kuzushi as movement of their own.
+
 ## 3. References for the poses, and their limit
 
 Read: the technique descriptions of the five throws in Wikipedia (kuzushi, tsukuri and kake of o-goshi; the stepping and

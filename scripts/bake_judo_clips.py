@@ -48,8 +48,12 @@ def clearance_line(points, clip) -> str:
         depths.append(found[0][2].depth_m if found else 0.0)
     fast = max(math.dist(getattr(a, w)[b][1], getattr(c, w)[b][1]) * FPS for a, c in zip(frames, frames[1:])
                for w in ("tori", "uke") for b in ("head", "hand_l", "hand_r", "foot_l", "foot_r"))
+    from character_engine.domain.animation.joint_limits import hinge_checks
+
     over = sum(d > CLEAR_M for d in depths)
+    hinge = [max([h.over_deg for w in ("tori", "uke") for h in hinge_checks(getattr(s, w), points)] or [0.0]) for s in frames]
     return (f"overlap over {CLEAR_M * 1000:.0f} mm in {over} frames, worst {max(depths) * 100:.1f} cm; "
+            f"elbow / knee past range in {sum(h > 0 for h in hinge)} frames, worst {max(hinge):.0f} deg; "
             f"fastest point {fast:.1f} m/s")
 
 

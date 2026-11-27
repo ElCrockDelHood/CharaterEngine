@@ -1576,6 +1576,12 @@ hands, feet and head, and after kake may let go of a slipping hold; all weights 
 5 mm; every frame of o-soto-gari and de-ashi-barai too, o-uchi-gari one frame at 8 mm. Open: seoi-nage and o-goshi still overlap
 4–5 cm in 4–5 loading frames, and some frames move a hand or foot at 27–42 m/s. Hip throws gain two breakdown keys. Audit A36 §2c.
 
+**Amendment 3** (2026-11-27, owner: more in-between poses, arms that do not bend the wrong way, jigotai "core mas bajo, piernas mas
+abiertas", hands that hold the gi, the finish into osaekomi): `STAND` is jigotai (pelvis 10 cm lower, feet 0.53 m); breakdown keys in
+every throw; named grips (`GRIP_POINT_IDS`) exported per frame with a closed fist; elbow and knee range check
+(`domain/animation/joint_limits.py`, humerus ±90°, femur ±50°, ASSUMED) inside the search; every clip ends kneeling then in kesa-gatame
+(phase `osaekomi`, replacing `end`). Remaining overlaps and joint excess are bounded in the tests and listed in A36 §2d.
+
 **Date**: 2026-11-16 · **Status**: FINAL (opt-in; poses PLACEHOLDER, values reversible)
 
 ---
@@ -1650,6 +1656,40 @@ cinema; 5 %, 10 % and 18 % of 8536 leg frames left out); at 25 deg 10 clips lose
 are left out. Results, plain → amendment 1 → amendment 2 (clips passing): game 53 / 86 → 11 / 84 → **80 / 84**, cinema 25 / 86 →
 2 / 84 → **80 / 84**; Idle 2.8 → 6.4 → 2.1 deg median, Walk 3.9 → 7.3 → 2.1. Still failing, all jumps: Jump_Land p90 78.0, NinjaJump_Land
 p90 49.7, NinjaJump_Idle_Loop median 6.8, NinjaJump_Start median 6.7; the MO-3 xfail carries them. A_TPose has no bent frame.
+
+**Amendment 3** (owner, 2026-11-26, via the coordinator: "cerrar los 3 umbrales que fallan", causes first, no limit relaxed):
+
+- **MO-2, stance means support.** A source foot is in stance when its lowest point is within 3 cm of its ground *and* it is still
+  (ankle ≤ 0.25 m/s horizontally), flat (within 20° of its rest pitch) and carrying the body (pelvis at most 0.5 m below rest).
+  A clip needs at least 10 such frames to be judged; the others are listed in the report, not hidden. Cause found: the failing
+  frames were feet sliding on the floor (UAL Slide_*, foot at 4.3–4.5 m/s), a body lying or falling (LayToIdle, Death01,
+  Hit_Knockback: pelvis 59–87 cm down) and one-frame contacts (ClimbUp).
+- **Retarget (leg grounding, Decision 85), two physical fixes:** (1) the source's own ground error is not copied: a support foot
+  within the contact band is put on the ground (UAL Sword_Heavy_Combo floats 1.09 cm in the source, Zombie_Walk sinks 0.95 cm);
+  (2) when both source feet are in contact the body goes as low as the foot that needs it most, so both of ours reach the
+  ground. Before, a landing set the body from one foot and the other leg went straight while the source's knee was bent
+  21–27°, which read 78° in MO-3 (Jump_Land, NinjaJump_Land). The clip QA statuses of the 86 clips did not change.
+- **AN-3, documented exception, approved by Mariano on 2026-11-26 (17:42):** INFERIOR_NASAL_CONCHA on BodyParts3D 4.0 only (real asymmetry of
+  the single subject: 3.84 mm offset, 20.0 vs 15.4 mm tall; mapping and canonical data not involved). The verdict lists it; a
+  test checks the evidence still matches (2.43 / 8.15 mm) and that it does not carry to another reference. Limit unchanged.
+- **Before → after** (clips failing, game / cinema): AN-3 1 pair → 0 + 1 exception; MO-2 7 / 12 of 79 → **0 / 0 of 69** judged
+  (11 not judged; worst Walk_Formal −0.12 cm; Sword_Heavy +1.79 → 0.0 cm, Crouch_Idle −0.70 → 0.0, Zombie_Walk −0.86 → −0.07);
+  MO-3 4 / 4 → **2 / 2** of 84 (Jump_Land p90 78.0 → 2.7°, NinjaJump_Land 49.7 → 3.2°).
+- **Still failing, decision open:** MO-3 on NinjaJump_Idle_Loop (median 6.8°) and NinjaJump_Start (6.7°): knees bent about 155°
+  in the air, where the copied rotations are not grounded; the axes drift about 7° at that bend (2° in ordinary clips). Not a
+  source-data defect, so no exception was made: either a knee-axis calibration in the retarget, or an owner decision.
+
+**Amendment 4** (owner, 2026-11-26 17:39, card "Corregir el retarget"; limits unchanged, no exception): the two tucked jumps are
+fixed in the retarget. Cause, measured: with the copied rotations alone (leg grounding off) NinjaJump_Idle_Loop already reads
+7.2°: our copied shin direction leaves the ankle about 6° out of the source's leg plane, and with the knee bent about 155° our
+hip -> ankle line turns 24-26° from the source's, so the knee plane tilts. A better IK pole alone could not fix it (6.85 → 6.66°).
+Fix in leg grounding (Decision 85): the IK pole now keeps the source's hinge axis as far as our leg line allows
+(`knee_pole(..., dst_target)`), and for a foot *in the air* (beyond the contact band) the ankle target goes, by the shortest
+path, onto the source's leg plane through our hip (`onto_source_leg_plane`). Feet in contact are not moved. Knee flexion limits
+and the rig are unchanged. Results on the 86 clips: NinjaJump_Idle_Loop median 6.85 → **0.20°** (p90 7.48 → 0.21), NinjaJump_Start
+6.73 → **0.20°** (7.25 → 0.24); no clip worse by more than 0.5°; Sprint 2.22 → 0.37°, Jog 2.15 → 0.45°, ClimbUp 2.49 → 0.27°; MO-2
+unchanged on every clip; clip QA statuses, checks and loop seams unchanged. **MO-3: 84 / 84 pass in game and cinema** (worst
+Slide_Exit median 2.8°, p90 4.5°). With this, all 8 tolerances in force pass; AN-3 with its approved exception.
 
 ---
 

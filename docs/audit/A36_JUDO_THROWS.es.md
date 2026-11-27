@@ -57,6 +57,28 @@ hasta 19 cm (o-goshi en el kake). Ahora:
 una mano o un pie a 27–42 m/s. El paso siguiente es un resolvedor que mueva los dos cuerpos juntos cuadro a cuadro con
 las restricciones, o más poses intermedias de autor en la carga.
 
+## Jigotai, poses intermedias, agarres, codos y rodillas, y kesa-gatame
+
+Pedidos del dueño (2026-11-25 y 2026-11-27):
+* **Jigotai** en toda postura de pie: pelvis 10 cm más baja (0,855 m), pies a 0,53 m.
+* **Poses intermedias** nuevas de entrada y ejecución en las cinco técnicas.
+* **Agarres con nombre** (sode, eri, ushiro_eri, obi, waki, kubi), exportados por cuadro, con la mano en puño; el agarre
+  ya no se suelta para esquivar.
+* **Codos y rodillas** solo se doblan hacia su lado (giro del húmero ±90°, del fémur ±50°, ASSUMED).
+* **Final**: tori se arrodilla junto a uke y entra en **kesa-gatame**; la última fase de cada clip es `osaekomi`.
+
+| Técnica | Cuadros | Se atraviesan (>5 mm) | Peor | Codo/rodilla fuera de rango | Peor |
+|---|---|---|---|---|---|
+| Seoi-nage | 107 | 13 | 8,2 cm | 12 | 33° |
+| O-goshi | 107 | 14 | 6,8 cm | 19 | 25° |
+| O-soto-gari | 97 | 4 | 2,3 cm | 0 | 0° |
+| O-uchi-gari | 97 | 4 | 1,7 cm | 17 | 49° |
+| De-ashi-barai | 91 | 2 | 1,3 cm | 0 | 0° |
+
+**Pendiente**: tsukuri y kake de las técnicas de cadera, el paso a kesa-gatame, la rodilla que engancha en o-uchi-gari, la
+mano de solapa a 4 cm en el kumikata a 0,78 m, y que la cadera de tori levante a uke (hoy las de cadera necesitan el tirón
+de 60 N·s). Siguiente: forcejeo de agarres y kuzushi como movimiento propio.
+
 ## Referencias y su límite
 
 Se leyeron las descripciones de las cinco técnicas en Wikipedia, cada una con una sola ilustración. Se encontraron, sin

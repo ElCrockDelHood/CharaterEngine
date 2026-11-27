@@ -28,6 +28,7 @@ from typing import Dict, List, Mapping, Optional, Tuple
 from ..anatomy.reference.source import ProvenanceState
 from ..rigging.game_rig import GAME_BONES
 from ..rigging.hand_poses import (
+    HAND_POSES,
     IDENTITY,
     Quat,
     Vec,
@@ -36,6 +37,7 @@ from ..rigging.hand_poses import (
     _sub,
     _unit,
     apply_hand_pose,
+    hand_pose_rotations,
     quat_axis_angle,
     quat_mul,
     quat_rotate,
@@ -99,6 +101,20 @@ class Target:
     t: float = 0.5                                   # 0 = head of the bone, 1 = tail
     offset: Vec = (0.0, 0.0, 0.0)                    # (left, fwd, up) in the other fighter's root frame, metres
     pole: Optional[Vec] = None                       # (left, fwd, up) hint for the elbow / knee, own root frame
+    grip: str = ""                                   # judogi grip point id (GRIP_POINT_IDS); "" for a leg hook / sweep
+
+
+#: Grip points on the judogi (kumikata) and the bone each one rides on. Ids are the judo names, exported as they are.
+GRIP_POINT_IDS: Mapping[str, str] = {
+    "sode": "sleeve, at the forearm",
+    "eri": "lapel, front of the chest",
+    "ushiro_eri": "back of the collar",
+    "obi": "belt / waist, at the back",
+    "waki": "under the armpit, on the upper arm",
+    "kubi": "round the neck (kesa-gatame)",
+}
+#: Hand pose of a gripping hand (``rigging.hand_poses``): a closed fist round the cloth.
+GRIP_HAND_POSE = "fist"
 
 
 @dataclass(frozen=True)
@@ -155,7 +171,7 @@ def place(points: Points, body: Points, root: Root) -> Dict[str, Tuple[Vec, Vec]
         return (r[0] + root.x, r[1] + root.y, r[2])
 
     out = {b: (tr(h), tr(t)) for b, (h, t) in body.items()}
-    low = min(min(h[2], t[2]) for h, t in out.values())
+    low = min(min(h[2], t[2]) for b, (h, t) in out.items() if b != "root")
     dz = (root.clearance - low) if root.z is None else root.z - out["pelvis"][0][2]
     return {b: ((h[0], h[1], h[2] + dz), (t[0], t[1], t[2] + dz)) for b, (h, t) in out.items()}
 
@@ -207,7 +223,9 @@ def forward_kinematics(points: Points, rotations: Mapping[str, Quat]) -> Dict[st
 
 
 #: Ends that the clearance solver may turn on their own (the grip or the hook stays where it is), and the head.
-_TILT_BONES: Mapping[str, Tuple[str, ...]] = {"head": ("head",), "hand_l": ("hand_l",), "hand_r": ("hand_r",), "foot_l": ("foot_l", "ball_l"),
+_TILT_BONES: Mapping[str, Tuple[str, ...]] = {"lowerarm_l": ("lowerarm_l",), "lowerarm_r": ("lowerarm_r",), "calf_l": ("calf_l",),
+                                              "calf_r": ("calf_r",),
+                                              "head": ("head",), "hand_l": ("hand_l",), "hand_r": ("hand_r",), "foot_l": ("foot_l", "ball_l"),
                                               "foot_r": ("foot_r", "ball_r")}
 
 
@@ -300,6 +318,7 @@ class SolvedKey:
     tori_pose: Pose
     uke_pose: Pose
     miss_m: Dict[str, float]                         # "tori.arm_l" -> distance left between the hand and its grip
+    grips: Dict[str, str] = field(default_factory=dict)    # "tori.arm_l" -> grip point id held on this frame
 
 
 def solve_key(points: Points, key: Key) -> SolvedKey:
@@ -313,7 +332,9 @@ def solve_key(points: Points, key: Key) -> SolvedKey:
         up, mu = _with_reach(points, key.uke, tw, key.tori.root)
         uw = _world(points, key.uke, up)
         miss = {**{f"tori.{k}": d for k, d in mt.items()}, **{f"uke.{k}": d for k, d in mu.items()}}
-    return SolvedKey(key.frame, key.phase, tw, uw, tp, up, miss)
+    grips = {f"{who}.{limb}": tgt.grip for who, fk in (("tori", key.tori), ("uke", key.uke)) for limb, tgt in fk.reach.items()
+             if tgt.grip}
+    return SolvedKey(key.frame, key.phase, tw, uw, tp, up, miss, grips)
 
 
 def solve_clip(points: Points, clip: ThrowClip) -> List[SolvedKey]:
@@ -327,8 +348,8 @@ def solve_clip(points: Points, clip: ThrowClip) -> List[SolvedKey]:
 
 CLEAR_M = 0.005                    # ASSUMED: an overlap under 5 mm is a touch (the capsules are proxies, not skin)
 AIM_M = 0.003                      # the search aims under this, so that every result is under CLEAR_M
-_SWINGS = (-120.0, -80.0, -45.0, -20.0, -8.0, 8.0, 20.0, 45.0, 80.0, 120.0)
-_TILTS = (0.10, 0.20, 0.40, 0.70)  # rad
+_SWINGS = (-90.0, -40.0, -12.0, 12.0, 40.0, 90.0)
+_TILTS = (0.12, 0.35, 0.70)        # rad
 _MAY_RELEASE = ("fall", "landing", "end")   # after kake tori may let go of a hold rather than push an arm through a body
 
 
@@ -385,14 +406,25 @@ def _drift(key: Key, home: Optional[Key]) -> float:
     return max(0.0, math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2 + dz * dz) - HOME_M)
 
 
+HINGE_COST_PER_DEG = 0.03         # ASSUMED: about 3 degrees past an elbow / knee range weigh like 1 cm of overlap
+
+
+def hinge_excess(points: Points, s: SolvedKey) -> float:
+    """Degrees past the elbow and knee ranges, both fighters (``joint_limits``)."""
+    from .joint_limits import hinge_excess_deg
+
+    return hinge_excess_deg(s.tori, points) + hinge_excess_deg(s.uke, points)
+
+
 def _cost(key: Key, s: SolvedKey, prev: Optional[SolvedKey] = None, ahead: Ahead = None,
-          home: Optional[Key] = None) -> float:
+          home: Optional[Key] = None, points: Optional[Points] = None) -> float:
     pen = sum(o[2].depth_m for o in overlaps(key, s) if o[2].depth_m > AIM_M)
-    grip = sum(max(0.0, d - 0.02) for d in s.miss_m.values())            # a grip must not be given up to clear
-    low = max(0.0, -min(min(h[2], e[2]) for w in (s.tori, s.uke) for h, e in w.values()))
+    grip = sum(max(0.0, d - 0.02) for d in s.miss_m.values())            # a hand must keep its grip (owner, 2026-11-27)
+    low = max(0.0, -min(min(h[2], e[2]) for w in (s.tori, s.uke) for b, (h, e) in w.items() if b != "root"))
     # going in costs more than a grip slipping a little; on in-betweens a jump from the last frame costs most
     reach_next = 0.0 if ahead is None else _jump(s, ahead[0], ahead[1])   # must still be able to reach the next key
-    return 10.0 * pen + grip + 4.0 * low + 3.0 * (_jump(s, prev) + reach_next) + 4.0 * _drift(key, home)
+    hinge = 0.0 if points is None else HINGE_COST_PER_DEG * hinge_excess(points, s)
+    return 10.0 * pen + 5.0 * grip + 4.0 * low + 3.0 * (_jump(s, prev) + reach_next) + 4.0 * _drift(key, home) + hinge
 
 
 def _with(key: Key, who: str, fk: FighterKey) -> Key:
@@ -448,6 +480,29 @@ def _candidates(key: Key, s: SolvedKey, a_who: str, b_who: str, pen) -> List[Key
     return out
 
 
+def _hinge_candidates(points: Points, key: Key, s: SolvedKey) -> List[Key]:
+    """For every elbow or knee past its range: turn it about the grip line (a reaching limb) or tilt the limb."""
+    from .joint_limits import hinge_checks
+
+    out: List[Key] = []
+    for who in ("tori", "uke"):
+        fk = getattr(key, who)
+        for h in hinge_checks(getattr(s, who), points):
+            if h.over_deg <= 0.0:
+                continue
+            limb = {"elbow_l": "arm_l", "elbow_r": "arm_r", "knee_l": "leg_l", "knee_r": "leg_r"}[h.joint]
+            if limb in fk.reach:
+                for d in _SWINGS:
+                    out.append(_with(key, who, replace(fk, swing={**fk.swing, limb: fk.swing.get(limb, 0.0) + d})))
+            else:
+                lower = LIMBS[limb][1]
+                for axis in ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)):
+                    for ang in (-0.4, 0.4):                    # turn the lower bone of the limb on its own
+                        prev = fk.tilt.get(lower, (0.0, 0.0, 0.0))
+                        out.append(_with(key, who, replace(fk, tilt={**fk.tilt, lower: tuple(prev[i] + axis[i] * ang for i in range(3))})))
+    return out
+
+
 def _push_uke(key: Key, found) -> List[Key]:
     """Move uke as one rigid body along the summed push of every overlap with tori (deepest weighs most)."""
     between = [x for a, b, x in found if a != b]
@@ -478,13 +533,18 @@ def _step(points: Points, key: Key, s: SolvedKey, cost: float, prev: Optional[So
     """Every candidate move for the five deepest overlaps: [(cost, key, solved)], cheapest first."""
     tried = []
     found = [o for o in overlaps(key, s) if o[2].depth_m > AIM_M]
+    for cand in _hinge_candidates(points, key, s):
+        cs = solve_key(points, cand)
+        tried.append((_cost(cand, cs, prev, ahead, home, points), cand, cs))
     for cand in _push_uke(key, found):
         cs = solve_key(points, cand)
-        tried.append((_cost(cand, cs, prev, ahead, home), cand, cs))
-    for a_who, b_who, pen in found[:5]:
+        tried.append((_cost(cand, cs, prev, ahead, home, points), cand, cs))
+    for a_who, b_who, pen in found[:3]:
         for cand in _candidates(key, s, a_who, b_who, pen):
             cs = solve_key(points, cand)
-            tried.append((_cost(cand, cs, prev, ahead, home), cand, cs))
+            tried.append((_cost(cand, cs, prev, ahead, home, points), cand, cs))
+            if tried[-1][0] < 1e-3:                   # clean already: no need to look further
+                return sorted(tried, key=lambda x: x[0])
     return sorted(tried, key=lambda x: x[0])
 
 
@@ -494,9 +554,9 @@ def clear_key(points: Points, key: Key, rounds: int = 20, lookahead: bool = True
     against each other), try two moves in a row from the five most promising. Stops when nothing goes in."""
     home = key
     s = solve_key(points, key)
-    cost = _cost(key, s, prev, ahead, home)
+    cost = _cost(key, s, prev, ahead, home, points)
     for _ in range(rounds):
-        if not any(o[2].depth_m > AIM_M for o in overlaps(key, s)):
+        if not any(o[2].depth_m > AIM_M for o in overlaps(key, s)) and hinge_excess(points, s) == 0.0:
             break
         tried = _step(points, key, s, cost, prev, ahead, home)
         if tried and tried[0][0] < cost - 1e-4:
@@ -615,10 +675,10 @@ def _solve_frames(points: Points, clip: ThrowClip) -> List[SolvedKey]:
             ahead = (sb, kb.frame - f)
             if (any(o[2].depth_m > AIM_M for o in overlaps(Key(f, ka.phase, tori, uke), s))
                     or _jump(s, prev) > 0.0 or _jump(s, *ahead) > 0.0):
-                k2, s = clear_key(points, Key(f, ka.phase, tori, uke), rounds=14, lookahead=True, prev=prev, ahead=ahead)
+                k2, s = clear_key(points, Key(f, ka.phase, tori, uke), rounds=10, lookahead=False, prev=prev, ahead=ahead)
                 tori, uke = k2.tori, k2.uke
             carry = (built, Key(f, ka.phase, tori, uke))
-            lift = [max(0.0, -min(min(h[2], e[2]) for h, e in w.values())) for w in (s.tori, s.uke)]
+            lift = [max(0.0, -min(min(h[2], e[2]) for b, (h, e) in w.items() if b != "root")) for w in (s.tori, s.uke)]
             if any(lift):                                  # an airborne in-between must not dip under the mat
                 tori, uke = (fk if d == 0.0 else replace(fk, root=replace(fk.root, z=fk.root.z + d)) for fk, d in zip((tori, uke), lift))
                 s = solve_key(points, Key(f, ka.phase, tori, uke))
@@ -634,8 +694,12 @@ def frame_table(points: Points, clip: ThrowClip) -> List[Dict[str, object]]:
     rows: List[Dict[str, object]] = []
     for s in solve_frames(points, clip):
         row: Dict[str, object] = {"frame": s.frame, "phase": s.phase}
+        row["grips"] = dict(s.grips)
         for who, world, pose in (("tori", s.tori, s.tori_pose), ("uke", s.uke, s.uke_pose)):
             rot = pose_rotations(points, pose)
+            for limb in ("arm_l", "arm_r"):                 # a hand that holds the gi is a closed fist
+                if f"{who}.{limb}" in s.grips:
+                    rot.update(hand_pose_rotations(HAND_POSES[GRIP_HAND_POSE], points, limb[-1].upper()))
             body = apply_hand_pose(points, rot)
             # recover the root from three body points: pelvis head, and the hip line and spine of the posed body
             q = _frame_from(body, world)
@@ -685,9 +749,11 @@ def _legs(l_thigh: Vec, l_calf: Vec, r_thigh: Vec, r_calf: Vec) -> Dict[str, Vec
     return {"thigh_l": l_thigh, "calf_l": l_calf, "thigh_r": r_thigh, "calf_r": r_calf}
 
 
+#: Jigotai (defensive stance, owner: "core un toque más bajo, es clave"): feet wider than the shoulders, knees bent, the
+#: pelvis about 10 cm lower than standing straight (owner, 2026-11-27: "el core mas bajo, las piernas mas abiertas"), trunk\n#: upright. Every standing pose below is built on it.
 STAND: Pose = _pose(
-    {"trunk": v(0.06, 0, 1), "neck": v(0.05, 0, 1)},
-    _legs(v(0.12, 0.14, -1), v(-0.12, 0, -1), v(0.12, -0.14, -1), v(-0.12, 0, -1)),
+    {"trunk": v(0.08, 0, 1), "neck": v(0.06, 0, 1)},
+    _legs(v(0.40, 0.50, -1), v(-0.40, 0, -1), v(0.40, -0.50, -1), v(-0.40, 0, -1)),
     {"upperarm_l": v(0.45, 0.2, -1), "lowerarm_l": v(1, -0.1, 0.2), "upperarm_r": v(0.45, -0.2, -1),
      "lowerarm_r": v(1, 0.1, 0.2)})
 CROUCH: Pose = _pose(STAND, {"trunk": v(0.2, 0, 1)},
@@ -697,13 +763,14 @@ LYING: Pose = _pose(   # on the back after ushiro / mae-mawari ukemi: chin tucke
     _legs(v(0.55, 0.2, -0.8), v(-0.2, 0, -1), v(0.7, -0.2, -0.7), v(-0.3, 0, -1)),
     {"upperarm_l": v(-0.05, 0.75, -0.65), "lowerarm_l": v(-0.05, 0.75, -0.65), "upperarm_r": v(0.5, -0.3, -0.6),
      "lowerarm_r": v(0.9, -0.1, 0.1)})
+JIGOTAI: Pose = STAND
 REST: Pose = _pose(LYING, {"neck": v(0.15, 0, 1)},
                    _legs(v(0.25, 0.15, -1), v(-0.25, 0, -1), v(0.1, -0.15, -1), v(-0.05, 0, -1)),
                    {"upperarm_l": v(-0.02, 0.5, -0.85), "lowerarm_l": v(-0.02, 0.4, -0.9)})
 
 # Tori's hands on uke. Sleeve: uke's right forearm near the elbow. Lapel: the left of uke's chest, at the front.
-SLEEVE = Target("lowerarm_r", 0.12, pole=(0.3, 0.0, -1.0))
-LAPEL = Target("spine_03", 0.55, (0.09, 0.11, 0.0), pole=(-0.3, 0.0, -1.0))
+SLEEVE = Target("lowerarm_r", 0.12, pole=(0.3, 0.0, -1.0), grip="sode")
+LAPEL = Target("spine_03", 0.55, (0.09, 0.11, 0.0), pole=(-0.3, 0.0, -1.0), grip="eri")
 GRIPS: Mapping[str, Target] = {"arm_l": SLEEVE, "arm_r": LAPEL}
 #: Uke holds tori the same way (both right-handed): the first key only; after that uke's arms are posed.
 UKE_GRIPS: Mapping[str, Target] = GRIPS
@@ -731,6 +798,36 @@ UPRIGHT: Pose = _pose(STAND, {"upperarm_l": v(0.1, 0.15, -1), "lowerarm_l": v(0.
                              "lowerarm_r": v(0.3, 0, -1)})
 
 
+#: Kesa-gatame for tori, in tori's own frame: sitting on the mat beside uke's right ribs, facing uke's head, right leg
+#: stretched forward, left leg folded back; right arm round uke's neck, left hand trapping uke's right arm.
+KESA_PELVIS_Z = 0.25                # ASSUMED: sitting on the mat, the pelvis capsule (0.14 m) resting on it
+KNEEL_PELVIS_Z = 0.55               # on one knee: thigh (0.42 m) upright over a knee on the mat
+KESA: Pose = _pose(       # the chest leans onto uke's chest, the legs spread flat on the mat for a wide base
+    {"trunk": v(0.15, -0.75, 0.65), "neck": v(0.4, -0.5, 0.8)},
+    _legs(v(-0.7, 0.5, -0.1), v(-0.2, 0.9, -0.05), v(0.85, 0.3, -0.1), v(0.3, 0.9, -0.1)))   # right leg forward, away from uke
+KNEEL: Pose = _pose(       # dropping onto the right knee beside uke, left foot planted, both hands going to uke
+    {"trunk": v(0.35, -0.2, 1), "neck": v(0.5, -0.1, 1),
+     "upperarm_l": v(0.6, -0.1, -0.8), "lowerarm_l": v(0.7, -0.3, -0.5), "upperarm_r": v(0.5, -0.4, -0.8),
+     "lowerarm_r": v(0.6, -0.4, -0.6)},
+    _legs(v(1.0, 0.2, -0.05), v(-0.05, 0, -1), v(0.1, -0.1, -1), v(-1.0, 0.0, -0.05)))
+#: Uke under kesa-gatame: on the back, the right arm drawn out under tori's left armpit.
+UKE_HELD: Pose = _pose(REST, {"upperarm_r": v(0.85, -0.45, 0.25), "lowerarm_r": v(0.85, -0.45, 0.25),  # held arm up, over tori's lap
+                               "upperarm_l": v(-0.1, 0.35, -0.95), "lowerarm_l": v(-0.1, 0.3, -0.95)})  # far arm down by the side
+
+
+def _kesa_reach() -> Dict[str, Target]:
+    return {"arm_r": Target("neck_01", 0.9, (-0.06, -0.11, 0.0), pole=(-0.3, 0.2, 0.6), grip="kubi"),   # round the neck, under it
+            "arm_l": Target("upperarm_r", 0.75, pole=(0.4, -0.2, -0.6), grip="sode")}                   # uke's arm at the elbow
+
+
+def _finish(kneel_f: int, hold_f: int, end_f: int, kneel_root: Root, kesa_root: Root, uke: FighterKey) -> Tuple[Key, ...]:
+    """Landing -> tori kneels beside uke -> kesa-gatame held: the throw flows into osaekomi-waza."""
+    held = replace(uke, pose=UKE_HELD)
+    return (Key(kneel_f, "osaekomi", FighterKey(KNEEL, kneel_root, {}), held),         # lets go to change the grip; uke's arm comes up first
+            Key(hold_f, "osaekomi", FighterKey(KESA, kesa_root, _kesa_reach()), held),
+            Key(end_f, "osaekomi", FighterKey(KESA, kesa_root, _kesa_reach()), held))
+
+
 def _o_soto_gari() -> ThrowClip:
     lean = _pose(STAND, {"trunk": v(-0.3, -0.18, 1)})                      # uke on the right heel, back-right corner
     step = _pose(STAND, {"trunk": v(0.3, 0, 1)}, _legs(v(0.1, 0.1, -1), v(-0.1, 0, -1), v(0.95, -0.05, -0.45), v(0.7, 0, -0.7)))
@@ -743,19 +840,24 @@ def _o_soto_gari() -> ThrowClip:
     return ThrowClip("o_soto_gari", (
         _START,
         Key(12, "kuzushi", _tori(_pose(STAND, {"trunk": v(0.2, 0, 1)}), 0.20, -0.22), _uke(lean, reach=UKE_GRIPS)),
+        Key(17, "tsukuri", _tori(_pose(STAND, {"trunk": v(0.25, 0, 1)}, _legs(v(0.45, 0.15, -1), v(-0.2, 0, -1), v(-0.1, -0.3, -1),
+                                                                               v(-0.3, 0, -1))), 0.22, -0.36),
+            _uke(lean, turns=(("x", 5.0),))),                                       # breakdown: left foot steps beside uke
         Key(22, "tsukuri", _tori(step, 0.27, -0.50), _uke(lean, turns=(("x", 10.0),))),
+        Key(27, "kake", _tori(_pose(step, {"trunk": v(0.6, 0, 0.8)}, {"thigh_r": v(0.6, -0.05, -0.1), "calf_r": v(0.1, 0, -1)}),
+                              0.27, -0.53), _uke(lean, turns=(("x", 22.0),))),     # breakdown: the reaping leg swings through
         Key(32, "kake", _tori(reap, 0.27, -0.56), _uke(uke_reaped, turns=(("x", 38.0),))),
         Key(40, "fall", _tori(over, 0.27, -0.56, reach=_HOLD_SLEEVE), _uke(uke_air, y=-1.05, turns=(("x", 72.0),), z=0.45)),
         Key(48, "landing", _tori(LOW_HOLD, 0.30, -0.80, reach=_HOLD_SLEEVE), _uke(LYING, y=-1.30, turns=(("x", 90.0),), clearance=0.11)),
-        Key(70, "end", _tori(UPRIGHT, 0.30, -0.80, reach=None),
-            _uke(REST, y=-1.30, turns=(("x", 90.0),), clearance=0.11)),
+        *_finish(60, 76, 96, Root(0.33, -1.35, z=KNEEL_PELVIS_Z), Root(0.27, -1.72, z=KESA_PELVIS_Z),
+                 _uke(REST, y=-1.30, turns=(("x", 90.0),), clearance=0.11)),
     ))
 
 
 def _o_uchi_gari() -> ThrowClip:
     lean = _pose(STAND, {"trunk": v(-0.25, 0.15, 1)}, _legs(v(0.1, 0.3, -1), v(-0.1, 0, -1), v(0.1, -0.3, -1), v(-0.1, 0, -1)))
     enter = _pose(CROUCH, {"trunk": v(0.3, 0, 1)}, _legs(v(0.3, 0.1, -1), v(-0.3, 0, -1), v(0.8, 0.05, -0.6), v(0.4, 0.3, -0.85)))
-    hook = Target("calf_l", 0.45, pole=(-0.6, 0.6, -0.2))
+    hook = Target("calf_l", 0.75, pole=(0.0, 1.0, -0.3))
     drive = _pose(STAND, {"trunk": v(0.8, 0, 0.7), "neck": v(0.8, 0, 0.6)}, _legs(v(-0.25, 0.1, -1), v(-0.45, 0, -0.9), v(0.6, 0, -0.8), v(0.2, 0, -1)))
     uke_hooked = _pose(STAND, _ARMS_UP, {"trunk": v(-0.15, 0, 1), "neck": v(0.5, 0, 1)},
                        _legs(v(0.9, 0.35, -0.1), v(0.6, 0.1, -0.7), v(0.15, -0.2, -1), v(-0.3, 0, -1)))
@@ -763,13 +865,18 @@ def _o_uchi_gari() -> ThrowClip:
     return ThrowClip("o_uchi_gari", (
         _START,
         Key(12, "kuzushi", _tori(_pose(STAND, {"trunk": v(0.25, 0, 1)}), 0.0, -0.20), _uke(lean, reach=UKE_GRIPS)),
+        Key(17, "tsukuri", _tori(_pose(STAND, {"trunk": v(0.3, 0, 1)}, _legs(v(-0.1, 0.3, -1), v(-0.3, 0, -1), v(0.5, -0.05, -0.9),
+                                                                              v(-0.2, 0, -1))), -0.02, -0.30),
+            _uke(lean, turns=(("x", 4.0),))),                                       # breakdown: right foot steps in
         Key(22, "tsukuri", _tori(enter, -0.03, -0.38), _uke(lean, turns=(("x", 8.0),))),
+        Key(27, "kake", _tori(_pose(enter, {"trunk": v(0.55, 0, 0.9)}), -0.03, -0.43, reach={**GRIPS, "leg_r": hook}),
+            _uke(lean, turns=(("x", 18.0),))),                                      # breakdown: the hook takes the calf
         Key(32, "kake", _tori(drive, -0.03, -0.48, reach={**GRIPS, "leg_r": hook}), _uke(uke_hooked, turns=(("x", 35.0),))),
         Key(40, "fall", _tori(drive, -0.03, -0.62, reach={**_HOLD_SLEEVE, "leg_r": hook}),   # the reap follows through
             _uke(uke_air, y=-1.10, turns=(("x", 72.0),), z=0.45)),
         Key(48, "landing", _tori(LOW_HOLD, -0.03, -0.85, reach=_HOLD_SLEEVE), _uke(LYING, y=-1.36, turns=(("x", 90.0),), clearance=0.11)),
-        Key(70, "end", _tori(UPRIGHT, -0.03, -0.85, reach=None),
-            _uke(REST, y=-1.36, turns=(("x", 90.0),), clearance=0.11)),
+        *_finish(60, 76, 96, Root(0.30, -1.40, z=KNEEL_PELVIS_Z), Root(0.27, -1.78, z=KESA_PELVIS_Z),
+                 _uke(REST, y=-1.36, turns=(("x", 90.0),), clearance=0.11)),
     ))
 
 
@@ -779,7 +886,7 @@ def _hip_throw(throw_id: str, right_arm: Target, load_z: float, bend: Vec, depth
 
     ``slide``: the right arm is still sliding round uke at tsukuri (posed, not gripping) and takes its grip at kake."""
     back = (("z", 180.0),)                                                 # tori has turned to face the same way as uke
-    hands = {"arm_l": Target("lowerarm_r", 0.55, pole=(0.3, 0.0, -1.0)), "arm_r": right_arm}   # hikite pulls the sleeve to the front
+    hands = {"arm_l": Target("lowerarm_r", 0.55, pole=(0.3, 0.0, -1.0), grip="sode"), "arm_r": right_arm}   # hikite pulls the sleeve to the front
     tip = _pose(STAND, {"trunk": v(0.3, 0, 1)}, _legs(v(-0.15, 0.12, -1), v(-0.4, 0, -0.9), v(-0.15, -0.12, -1), v(-0.4, 0, -0.9)))
     loaded = _pose(STAND, _ARMS_UP, {"trunk": v(0, 0, 1), "chest": v(0.3, 0, 1), "neck": v(0.3, 0, 1)},
                    _legs(v(-0.25, 0.15, -1), v(-0.5, 0, -0.8), v(-0.1, -0.15, -1), v(-0.4, 0, -0.9)))
@@ -787,10 +894,13 @@ def _hip_throw(throw_id: str, right_arm: Target, load_z: float, bend: Vec, depth
     throw = _pose(STAND, {"trunk": bend, "neck": bend}, _legs(v(0.25, 0.2, -1), v(-0.25, 0, -1), v(0.25, -0.2, -1), v(-0.25, 0, -1)))
     ty = UKE_Y + 0.31                     # tori's hips against uke's: the two pelvis capsules (0.14 m) touch, not overlap
     # hikite has uke's right arm: it is drawn forward over tori's right shoulder, never through tori's back
-    drawn = {"arm_r": Target("clavicle_r", 0.9, (0.0, 0.0, 0.10), pole=(-0.5, 0.3, 0.5))}
+    drawn = {"arm_r": Target("clavicle_r", 0.9, (0.0, 0.0, 0.10), pole=(-0.5, 0.3, 0.5), grip="ushiro_eri")} if slide else {}
     return ThrowClip(throw_id, (
         _START,
         Key(12, "kuzushi", _tori(_pose(STAND, {"trunk": v(-0.05, 0, 1)}), 0.0, -0.08), _uke(tip, turns=(("x", -8.0),), reach=UKE_GRIPS)),
+        Key(19, "tsukuri", _tori(_pose(STAND, {"trunk": v(0.15, 0, 1)}, slide or {}), -0.02, ty * 0.55, (("z", 90.0),),
+                                  {"arm_l": hands["arm_l"]}),                                                # breakdown: pivot
+            _uke(tip, turns=(("x", -11.0),), reach=drawn)),
         Key(26, "tsukuri", _tori(_pose(depth, slide or {}), -0.04, ty, back, {"arm_l": hands["arm_l"]} if slide else hands),
             _uke(tip, turns=(("x", -14.0),), reach=drawn)),
         Key(31, "tsukuri", _tori(_pose(depth), -0.04, ty, back, hands),                  # breakdown: uke lifted, not yet over
@@ -800,9 +910,10 @@ def _hip_throw(throw_id: str, right_arm: Target, load_z: float, bend: Vec, depth
             _uke(loaded, x=-0.25, y=ty - 0.06, turns=(("x", -80.0),), z=load_z + 0.06, reach=drawn)),
         Key(40, "kake", _tori(throw, -0.04, ty, back, hands),                            # breakdown: uke goes over, high
             _uke(_pose(tucked, _ARMS_UP), x=-0.35, y=ty + 0.12, turns=(("x", -125.0),), z=load_z + 0.35)),
-        Key(44, "fall", _tori(throw, -0.04, ty, back, hands), _uke(tucked, x=-0.10, y=ty + 0.45, turns=(("x", -170.0),), z=max(load_z - 0.30, 0.92))),
+        Key(44, "fall", _tori(throw, -0.04, ty, back, hands), _uke(tucked, x=-0.10, y=ty + 0.75, turns=(("x", -170.0),), z=max(load_z - 0.25, 0.92))),
         Key(58, "landing", _tori(LOW_HOLD, -0.04, ty + 0.25, back, _HOLD_SLEEVE), _uke(LYING, x=-0.10, y=ty + 0.95, turns=(("x", 90.0),), clearance=0.11)),
-        Key(80, "end", _tori(UPRIGHT, -0.04, ty + 0.25, back, None), _uke(REST, x=-0.10, y=ty + 0.95, turns=(("x", 90.0),), clearance=0.11)),
+        *_finish(68, 86, 106, Root(0.32, ty + 0.75, z=KNEEL_PELVIS_Z), Root(0.17, ty + 0.53, z=KESA_PELVIS_Z),
+                 _uke(REST, x=-0.10, y=ty + 0.95, turns=(("x", 90.0),), clearance=0.11)),
     ))
 
 
@@ -820,19 +931,21 @@ def _de_ashi_barai() -> ThrowClip:
     return ThrowClip("de_ashi_barai", (
         _START,
         Key(10, "kuzushi", _tori(STAND, 0.0, 0.04), _uke(stepping, y=UKE_Y + 0.12, reach=UKE_GRIPS)),
+        Key(14, "tsukuri", _tori(_pose(STAND, {"trunk": v(0.05, -0.08, 1)}), 0.03, -0.02),
+            _uke(stepping, y=UKE_Y + 0.12)),                                        # breakdown: weight onto the right foot
         Key(18, "tsukuri", _tori(tori_sweep, 0.05, -0.08, reach={**GRIPS, "leg_l": sweep}), _uke(stepping, y=UKE_Y + 0.12)),
         Key(26, "kake", _tori(tori_sweep, 0.10, -0.12), _uke(swept, y=UKE_Y + 0.12, turns=(("y", 28.0),))),
         Key(33, "fall", _tori(pull, 0.15, -0.15, reach=_HOLD_SLEEVE), _uke(air, x=0.22, y=UKE_Y + 0.12, turns=(("y", 62.0),), z=0.72)),
         Key(39, "landing", _tori(LOW_HOLD, 0.30, -0.30, reach=_HOLD_SLEEVE), _uke(side, x=0.38, y=UKE_Y + 0.12, turns=(("y", 90.0),), clearance=0.10)),
-        Key(61, "end", _tori(UPRIGHT, 0.30, -0.30, reach=None),
-            _uke(side, x=0.38, y=UKE_Y + 0.12, turns=(("y", 90.0),), clearance=0.10)),
+        *_finish(52, 70, 90, Root(0.62, -0.35, (("z", 90.0),), z=KNEEL_PELVIS_Z), Root(0.80, -0.39, (("z", 90.0),), z=KESA_PELVIS_Z),
+                 _uke(REST, x=0.38, y=UKE_Y + 0.12, turns=(("y", 90.0), ("x", 90.0)), clearance=0.11)),
     ))
 
 
 JUDO_CLIPS: Dict[str, ThrowClip] = {c.throw_id: c for c in (
-    _hip_throw("seoi_nage", Target("upperarm_r", 0.2, (0.0, 0.0, -0.03), pole=(-0.2, 0.3, -1.0)), 1.22, v(1, 0, 0.15),
+    _hip_throw("seoi_nage", Target("upperarm_r", 0.3, (0.0, 0.04, -0.06), pole=(-0.8, -0.2, -0.4), grip="waki"), 1.22, v(1, 0, 0.15),
                _pose(CROUCH, {"trunk": v(0.45, 0, 1)}, _legs(v(0.7, 0.22, -0.7), v(-0.65, 0, -0.75), v(0.7, -0.22, -0.7), v(-0.65, 0, -0.75)))),
-    _hip_throw("o_goshi", Target("spine_01", 0.6, (-0.08, -0.12, 0.0), pole=(-0.8, -0.3, 0.0)), 1.05, v(0.9, 0, 0.5), CROUCH,
+    _hip_throw("o_goshi", Target("spine_01", 0.6, (-0.08, -0.12, 0.0), pole=(-0.8, -0.3, 0.0), grip="obi"), 1.05, v(0.9, 0, 0.5), CROUCH,
                {"upperarm_r": v(-0.35, -0.9, -0.15), "lowerarm_r": v(-0.9, 0.45, 0.0)}),       # arm sliding round uke's back
     _o_soto_gari(), _o_uchi_gari(), _de_ashi_barai(),
 )}
