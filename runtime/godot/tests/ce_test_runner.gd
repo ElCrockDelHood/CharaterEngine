@@ -772,7 +772,7 @@ class Runner extends Node:
 				var an: Animation = ap.get_animation(cid) if ap.has_animation(cid) else null
 				if an == null or absf(an.length * 60.0 - float(jtable["clips"][cid]["frames"])) > 0.01:
 					bad.append(cid)
-			return [bad.is_empty() and (jtable["clips"] as Dictionary).size() == 10 and (jsrc[1] as Skeleton3D).get_bone_count() == 66,
+			return [bad.is_empty() and (jtable["clips"] as Dictionary).size() == 13 and (jsrc[1] as Skeleton3D).get_bone_count() == 66,
 					"%d clips, problems %s" % [(jtable["clips"] as Dictionary).size(), bad]])
 		if not jsrc.is_empty():
 			(jsrc[0] as Node).free()
@@ -842,7 +842,7 @@ class Runner extends Node:
 				ja.step_once()
 				guard += 1
 			var want: Dictionary = sc["result"]
-			var ok: bool = ja.engaged == bool(want["engaged"]) and ja.frame == int(want["frame"])
+			var ok: bool = ja.engaged == bool(want["engaged"]) and int(ja.engage_event.get("frame", -1)) == int(want["frame"])
 			for fid in ["tori", "uke"]:
 				var m: CEJudoLocomotion = ja.fighters[fid]
 				var wf: Dictionary = want["fighters"][fid]
@@ -857,7 +857,7 @@ class Runner extends Node:
 					and absf(float(gr["dy"]) - float(wr["dy"])) < 1e-4 and absf(float(gr["dyaw"]) - float(wr["dyaw"])) < 1e-4 \
 					and ja.engage_event.get("position_id", "") == jtable["position_id"]
 			if not ok:
-				jbad.append("%s: frame %d vs %d, tori %s, uke %s" % [sid, ja.frame, int(want["frame"]),
+				jbad.append("%s: frame %d vs %d, tori %s, uke %s" % [sid, int(ja.engage_event.get("frame", -1)), int(want["frame"]),
 						(ja.fighters["tori"] as CEJudoLocomotion).history, (ja.fighters["uke"] as CEJudoLocomotion).history])
 			jcount += 1
 			ja.queue_free()
@@ -914,10 +914,14 @@ class Runner extends Node:
 			parena2.step_once()
 			pg += 1
 		var p_eng := parena2.engaged
+		var p_fist := str(ptori.clip).begins_with("grip_")
 		Input.action_press("ce_judo_back")
 		parena2.step_once()
 		Input.action_release("ce_judo_back")
-		var p_released := not parena2.engaged and str(ptori.clip) == "tsugi_back"
+		var p_opening := str(ptori.clip) == "grip_open"
+		for _i in range(10):
+			parena2.step_once()
+		var p_released := not parena2.engaged and p_fist and p_opening and str(ptori.clip) == "tsugi_back"
 		var p_hud := parena2.hud_text()
 		runner.check("judo arena keyboard: W / Z reach tori, the engagement is released by a step, HUD lists keys and state", func():
 			return [p_fwd and p_turn and p_eng and p_released and p_hud.contains("Z/C") and p_hud.contains("enganches"),

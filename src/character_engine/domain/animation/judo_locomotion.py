@@ -30,7 +30,7 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Mapping, Optional, Sequence, Tuple
 
 from ..anatomy.reference.source import ProvenanceState
-from ..rigging.hand_poses import IDENTITY, Quat, Vec, _add, _sub, _unit, quat_axis_angle, quat_rotate
+from ..rigging.hand_poses import HAND_POSES, IDENTITY, Quat, Vec, _sub, _unit, hand_pose_rotations, quat_axis_angle, quat_rotate
 from . import judo_clips as jc
 from .clip_qa import DEFAULT_THRESHOLDS, feet_qa
 from .foot_lock import two_bone_ik
@@ -48,6 +48,9 @@ AYUMI_STEP_FRAMES = 24          # ASSUMED: ~0.86 m/s over the clip
 TURN_STEP_FRAMES = 24           # ASSUMED, per foot of a tai-sabaki turn
 LIFT_M = 0.05                   # ASSUMED: above clip_qa contact height (0.03 m) while the foot travels
 RISE = 0.25                     # fraction of a swing spent rising (and coming down): no horizontal motion there
+GRIP_BLEND_FRAMES = 6           # 0.1 s to close or open the hands (ASSUMED)
+#: Hand pose of a closed grip: the judo thread's choice when it exists (``judo_clips.GRIP_HAND_POSE``), else "fist".
+GRIP_HAND_POSE: str = getattr(jc, "GRIP_HAND_POSE", "fist")
 REACH = 0.985                   # ASSUMED: fraction of thigh + shin a stepping leg may stretch to (slight knee bend)
 
 POSITION_ID = "standing.jigotai"
@@ -73,7 +76,7 @@ SIDES = ("l", "r")
 FOOT_POINTS: Mapping[str, Tuple[str, ...]] = {"L": ("foot_l", "ball_l", "ball_l.tail"),
                                               "R": ("foot_r", "ball_r", "ball_r.tail")}
 PROBES = ("pelvis", "head", "hand_l.tail", "hand_r.tail", "foot_l", "foot_r", "ball_l", "ball_r", "ball_l.tail",
-          "ball_r.tail")
+          "ball_r.tail", "index_03_l", "index_03_r", "thumb_03_l", "thumb_03_r")
 
 
 @dataclass(frozen=True)
@@ -99,6 +102,7 @@ class LocoClip:
     loop: bool
     steps: Tuple[Step, ...]
     delta: Tuple[float, float, float]   # root motion over the clip: (dx, dy) in metres, dyaw in degrees
+    hands: Tuple[float, float] = (0.0, 0.0)   # grip hand pose weight at the first and last frame (0 open, 1 closed)
 
 
 def _fwd(d: float) -> Tuple[float, float]:
@@ -136,6 +140,11 @@ LOCO_CLIPS: Dict[str, LocoClip] = {c.clip_id: c for c in (
     _tsugi("tsugi_right", "r", -STRIDE_M, 0.0),
     _turn("turn_l45", 45.0), _turn("turn_r45", -45.0), _turn("turn_l90", 90.0), _turn("turn_r90", -90.0),
     _ayumi(),
+    # Hands closing on the gi when the pair engages, holding, and letting go (owner 2026-11-27: "las manos quedan
+    # abiertas"). The judo thread's throw clips carry their own fists; these are only for the guard around them.
+    LocoClip("grip_close", GRIP_BLEND_FRAMES, False, (), (0.0, 0.0, 0.0), (0.0, 1.0)),
+    LocoClip("grip_hold", 60, True, (), (0.0, 0.0, 0.0), (1.0, 1.0)),
+    LocoClip("grip_open", GRIP_BLEND_FRAMES, False, (), (0.0, 0.0, 0.0), (1.0, 0.0)),
 )}
 
 
@@ -252,13 +261,22 @@ def solve_frame(points: Points, st: Stance, clip: LocoClip, frame: int) -> LocoF
         for side, (spot, lift, _) in feet.items():
             hip, knee, ankle = world[f"thigh_{side}"][0], world[f"thigh_{side}"][1], world[f"calf_{side}"][1]
             goal = (spot.x, spot.y, st.ankle_z + lift)
-            pole = _add(knee, _sub(goal, ankle))
+            # knee over the toes (owner 2026-11-27, jigotai): the stance's own knee, kept where it is relative to the
+            # foot and turned with the foot, not with the hips; a pivot then twists the hip, not the knee. With feet
+            # and hips facing the same way this is exactly the stance's knee (the hand-off pose is unchanged).
+            ko = _rot2(knee[0] - ankle[0], knee[1] - ankle[1], spot.yaw - yaw)
+            pole = (goal[0] + ko[0], goal[1] + ko[1], goal[2] + knee[2] - ankle[2])
             ik = two_bone_ik(hip, knee, ankle, goal, pole)
             pose[f"thigh_{side}"] = quat_rotate(_zq(-yaw), _unit(_sub(ik.knee, hip)))
             pose[f"calf_{side}"] = quat_rotate(_zq(-yaw), _unit(_sub(ik.ankle, ik.knee)))
             for b in (f"foot_{side}", f"ball_{side}"):             # flat foot, turned to the spot's yaw
                 pose[b] = quat_rotate(_zq(spot.yaw - yaw), _unit(_sub(points[b][1], points[b][0])))
     rot = jc.pose_rotations(points, pose)
+    w = clip.hands[0] + (clip.hands[1] - clip.hands[0]) * smoothstep(frame / clip.frames) if clip.frames else clip.hands[0]
+    if w > 0.0:
+        for side in ("L", "R"):
+            for b, q in hand_pose_rotations(HAND_POSES[GRIP_HAND_POSE], points, side).items():
+                rot[b] = jc.slerp(IDENTITY, q, w)
     body = jc.forward_kinematics(points, rot)
     world = jc.place(points, body, root)
     for side, (spot, lift, _) in feet.items():
@@ -311,7 +329,7 @@ def throw_frame0(points: Points) -> Dict[str, object]:
     s = jc.solve_key(points, key)
     uke = key.uke.root
     yaw = math.degrees(2 * math.atan2(uke.rotation()[3], uke.rotation()[0]))
-    return {"throw": clip.throw_id, "phase": key.phase, "tori": {n: probe(s.tori, n) for n in PROBES if "hand" not in n and n != "head"},
+    return {"throw": clip.throw_id, "phase": key.phase, "tori": {n: probe(s.tori, n) for n in PROBES if n.startswith(("pelvis", "foot_", "ball_"))},
             "uke_root": (uke.x, uke.y, yaw)}
 
 
@@ -459,6 +477,7 @@ def clip_table(points: Points) -> Dict[str, object]:
             "probe_bones": list(PROBES), "rest_pose": "tpose",
             "stance": {"pelvis_z": round(st.pelvis_z, 6), "centre": _r(st.centre), "ankle_z": round(st.ankle_z, 6)},
             "opponent": dict(OPPONENT),
+            "grip_hand_pose": GRIP_HAND_POSE,
             "engage": {"distance_m": ENGAGE_DISTANCE_M, "tol_m": ENGAGE_TOL_M, "bearing_deg": ENGAGE_BEARING_DEG,
                        "ayumi_stride_m": AYUMI_STRIDE_M, "turn90_above_deg": TURN90_ABOVE_DEG,
                        "settle_frames": SETTLE_FRAMES},

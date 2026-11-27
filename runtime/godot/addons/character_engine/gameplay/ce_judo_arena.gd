@@ -237,14 +237,21 @@ func step_once() -> void:
 			engage_event["ai_seed"] = ai_seed
 			engage_event["frames_in_guard"] = 0
 			_guard_since = frames_stepped
+			for m in [t, u]:                           # hands close on the gi (open hands: owner 2026-11-27)
+				m.clip = "grip_close"
+				m.start_frame = frame
 			if log_events:
 				print("[judo] frame %d ENGAGED %s residual %s" % [frame, engage_event["position_id"], engage_event["residual"]])
 			engage.emit(engage_event)
-	elif settle_k < int(table["engage"]["settle_frames"]):
-		settle_k += 1
+	else:
+		if settle_k < int(table["engage"]["settle_frames"]):
+			settle_k += 1
+		for m in [t, u]:
+			if m.clip == "grip_close" and frame - m.start_frame >= m.clip_frames():
+				m.clip = "grip_hold"
+				m.start_frame = frame
 	_pose_all()
-	if not engaged:
-		frame += 1
+	frame += 1
 	frames_stepped += 1
 
 
@@ -267,6 +274,9 @@ func release() -> void:
 	u.x += off.x
 	u.y += off.y
 	u.yaw += off.z
+	for m in fighters.values():                         # let go of the gi, then step
+		(m as CEJudoLocomotion).clip = "grip_open"
+		(m as CEJudoLocomotion).start_frame = frame
 	engaged = false
 	settle_k = 0
 	engage_event = {}

@@ -34,7 +34,8 @@ def solved(points):
 
 def test_clip_set_is_the_owner_set():
     assert set(L.LOCO_CLIPS) == {"jigotai_idle", "tsugi_fwd", "tsugi_back", "tsugi_left", "tsugi_right",
-                                 "turn_l45", "turn_r45", "turn_l90", "turn_r90", "ayumi_fwd"}
+                                 "turn_l45", "turn_r45", "turn_l90", "turn_r90", "ayumi_fwd",
+                                 "grip_close", "grip_hold", "grip_open"}
     assert L.STRIDE_M == 0.20 and L.STEP_FRAMES / L.FPS == 0.5          # owner 2026-11-26
     assert L.PROVENANCE.value == "assumed"
     for cid in ("tsugi_fwd", "tsugi_back", "tsugi_left", "tsugi_right"):
@@ -153,3 +154,30 @@ def test_committed_blender_bake_matches_the_table():
         assert {"thigh_l", "calf_r", "foot_l"} <= bones, cid
         t_end = max(acc[s["input"]]["max"][0] for s in anim["samplers"])
         assert t_end * 60 == pytest.approx(L.LOCO_CLIPS[cid].frames, abs=1e-3), cid
+
+
+def test_grip_clips_close_and_open_the_hands(points, solved):
+    fist = solved["grip_hold"][0].bones_wxyz
+    idle = solved["jigotai_idle"][0].bones_wxyz
+    fingers = [b for b in fist if b.startswith(("index_", "middle_", "thumb_"))]
+    assert fingers and all(b not in idle for b in fingers)                 # open hands carry no finger rotation
+    assert solved["grip_close"][0].bones_wxyz.keys() == idle.keys()        # starts open
+    assert solved["grip_close"][-1].bones_wxyz[fingers[0]] == pytest.approx(fist[fingers[0]])
+    assert solved["grip_open"][-1].bones_wxyz.keys() == idle.keys()         # ends open again
+    assert L.GRIP_HAND_POSE == getattr(jc, "GRIP_HAND_POSE", "fist")
+
+
+def test_locomotion_follows_a_lower_wider_stand(points, monkeypatch):
+    """The stance comes from the judo thread's STAND at run time: a lower, wider jigotai re-solves cleanly."""
+    v = jc.v
+    low = dict(jc.STAND)
+    low.update({"thigh_l": v(0.40, 0.50, -1), "calf_l": v(-0.40, 0, -1), "thigh_r": v(0.40, -0.50, -1),
+                "calf_r": v(-0.40, 0, -1)})
+    monkeypatch.setattr(jc, "STAND", low)
+    st = L.stance(points)
+    assert st.pelvis_z < 0.90 and st.spots["l"].x > 0.20                  # lower centre, wider feet, from STAND
+    for cid in ("tsugi_fwd", "tsugi_left", "turn_l90", "ayumi_fwd"):
+        frames = L.solve_clip(points, L.LOCO_CLIPS[cid], st)
+        q = L.clip_quality(points, frames)
+        assert q["ik_miss_max_m"] < 1e-4 and q["slide_mean_m_s"] < 1e-6, cid
+        assert frames[-1].root == pytest.approx(L.LOCO_CLIPS[cid].delta, abs=1e-9)
