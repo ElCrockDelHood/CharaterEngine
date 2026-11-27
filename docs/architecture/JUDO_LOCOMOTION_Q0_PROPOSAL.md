@@ -82,3 +82,17 @@ Still open: the engagement residual (up to half a stride and 22.5°, measured 2 
 0.15 s root blend on uke that slides uke's feet; half-stride steps or 22.5° turns would shrink it. The swinging foot rises 5 cm
 so it is never "in contact" while it travels; real suri-ashi slides the sole on the mat, which the batch QA would call a slide.
 On main the throws' frame 0 floats 9.6 mm (the judo bake grounds the `root` bone); the judo thread's working copy fixes it.
+
+## 6. Plan update (2026-11-27, owner feedback after playing)
+
+Owner: the fighters "se acompañan", "se va hacia la espalda", one turn key gave two turns, open hands, no throws, uke only
+mirrors. Measured causes and the split:
+
+* Ours, fixed: the settle planner made uke retreat whenever tori advanced (the pair drifted towards uke's back); a held key
+  was read again at the end of a turn; the hips turned in two halves. Uke is now a seeded opponent (Decision 91); one press
+  is one move; hands close on engagement.
+* The judo thread's data: the stance (`STAND`, nearly straight legs on main, head 7 mm behind the pelvis; their pending
+  commit makes it a real jigotai, pelvis 0.855 m, feet ±0.27 m), grips, grip fighting (`kumikata_fight`: reach / cut / break /
+  settle with a per-frame grips map) and kuzushi. Our clips re-solve from `STAND` at bake time (tested on the new values).
+* Ours, next: Godot playback of their throws (`ce-judo-throws-godot/1`, arena states guard -> throw -> down); a provisional
+  grip-fight clip with their phase names and grips map, replaced by theirs when it lands.

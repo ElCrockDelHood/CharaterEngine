@@ -915,15 +915,17 @@ class Runner extends Node:
 			pg += 1
 		var p_eng := parena2.engaged
 		var p_fist := str(ptori.clip).begins_with("grip_")
-		Input.action_press("ce_judo_back")
+		Input.action_press("ce_judo_release")
 		parena2.step_once()
-		Input.action_release("ce_judo_back")
+		Input.action_release("ce_judo_release")
+		Input.action_press("ce_judo_back")
 		var p_opening := str(ptori.clip) == "grip_open"
 		for _i in range(10):
 			parena2.step_once()
+		Input.action_release("ce_judo_back")
 		var p_released := not parena2.engaged and p_fist and p_opening and str(ptori.clip) == "tsugi_back"
 		var p_hud := parena2.hud_text()
-		runner.check("judo arena keyboard: W / Z reach tori, the engagement is released by a step, HUD lists keys and state", func():
+		runner.check("judo arena keyboard: W / Z reach tori, X lets go of the gi, then a step; HUD lists keys and state", func():
 			return [p_fwd and p_turn and p_eng and p_released and p_hud.contains("Z/C") and p_hud.contains("enganches"),
 					"fwd %s, turn90 %s, engaged %s, released by S %s, tori history %s" % [p_fwd, p_turn, p_eng, p_released, ptori.history]])
 		parena2.queue_free()
@@ -956,6 +958,88 @@ class Runner extends Node:
 				oa.queue_free()
 		runner.check("judo arena keyboard: one press = exactly one step or turn (tap, short and long hold)", func():
 			return [once_bad.is_empty(), "%d keys, problems %s" % [all_keys.size(), once_bad]])
+		# Throw player + arena states (Decision 91) on a fixture: the footwork clips stand in for a throw, so the state
+		# machine is tested before the judo thread's data is baked. Repeated phase labels are merged by the exporter.
+		var fx_frames := 30
+		var fx_rows := []
+		var fx_dist := float(jtable["engage"]["distance_m"])
+		for f in range(fx_frames + 1):
+			var tr: Array = (jtable["clips"]["tsugi_fwd"]["root"] as Array)[f]
+			var ur: Array = (jtable["clips"]["tsugi_back"]["root"] as Array)[f]
+			var urot := CEJudoLocomotion.rot2(float(ur[0]), float(ur[1]), 180.0)
+			var uq := Quaternion(Vector3(0, 0, 1), PI) * Quaternion(float(ur[4]), float(ur[5]), float(ur[6]), float(ur[3]))
+			var ph := "kumikata" if f < 5 else ("kuzushi" if f < 10 else ("kake" if f < 20 else "osaekomi"))
+			fx_rows.append({"phase": ph, "grips": {"tori.arm_l": "sode", "tori.arm_r": "eri"} if f >= 5 else {},
+					"tori": {"root": tr}, "uke": {"root": [urot.x, -fx_dist + urot.y, ur[2], uq.w, uq.x, uq.y, uq.z]}})
+		var fx_thrown := {"thrown": true, "fall": {"type": "back", "impact_speed_m_s": 3.1, "energy_j": 300.0},
+				"ukemi": {"type": "ushiro", "correct": true}, "head": {"hits_ground": false, "measured": null}}
+		var fx_table := {"schema": "ce-judo-throws-godot/1", "pulls_n_s": [20, 40, 60], "throw_keys": {"1": "fx_throw"},
+				"kuzushi_keys": {"S": "forward", "W": "back"},
+				"throws": {"fx_throw": {"throw": "fx_throw", "name": "Fixture", "kuzushi": "forward", "frames": fx_frames,
+					"phases": [{"name": "kumikata", "start": 0, "end": 4}, {"name": "kuzushi", "start": 5, "end": 9},
+						{"name": "kake", "start": 10, "end": 19}, {"name": "osaekomi", "start": 20, "end": 30}],
+					"actions": {"tori": "tsugi_fwd", "uke": "tsugi_back"}, "per_frame": fx_rows,
+					"outcomes": {"20": {"ukemi": {"thrown": false}, "no_ukemi": {"thrown": false}},
+						"40": {"ukemi": fx_thrown, "no_ukemi": fx_thrown}, "60": {"ukemi": fx_thrown, "no_ukemi": fx_thrown}}}}}
+		var fxp := CEJudoThrowPlayer.make(fx_table, CEJudoLocomotion.CLIPS_GLB)
+		fxp.start("fx_throw", Vector3.ZERO, 100, false, {})
+		var fx_fail := [fxp.clip_frame(105), fxp.clip_frame(109), fxp.clip_frame(112), fxp.done(117), fxp.done(118)]
+		fxp.start("fx_throw", Vector3.ZERO, 100, true, fx_thrown)
+		var fx_ok := [fxp.phase_at(0), fxp.phase_at(12), fxp.phase_at(30), fxp.clip_frame(140), fxp.done(129), fxp.done(130)]
+		runner.check("judo throw player: phases from data, a failed attempt turns back at the end of kuzushi", func():
+			return [str(fx_fail) == str([5, 9, 6, false, true]) and str(fx_ok) == str(["kumikata", "kake", "osaekomi", 30, false, true]),
+					"fail %s, success %s" % [fx_fail, fx_ok]])
+		var ta := CEJudoArena.build(game_tpose)
+		ta.autostep = false
+		ta.show_hud = false
+		ta.player_control = true
+		ta.uke_ai = false
+		ta.log_events = false
+		ta.throw_table_override = fx_table
+		ta.throw_glb_override = CEJudoLocomotion.CLIPS_GLB
+		tree_root.add_child(ta)
+		var tg := 0
+		while ta.state != "guard" and tg < 1800:
+			ta.step_once()
+			tg += 1
+		for _i in range(12):
+			ta.step_once()
+		var t_pair: Vector3 = (ta.fighters["tori"] as CEJudoLocomotion).base()
+		Input.action_press("ce_judo_fwd")                   # W: push -> "back", the wrong direction
+		Input.action_press("ce_judo_throw_1")
+		ta.step_once()
+		Input.action_release("ce_judo_throw_1")
+		Input.action_release("ce_judo_fwd")
+		var resisted: bool = ta.state == "throw" and not ta.throws.success
+		for _i in range(25):
+			ta.step_once()
+		var back_in_guard: bool = ta.state == "guard"
+		Input.action_press("ce_judo_back")                  # S: pull -> "forward", the fixture's direction
+		ta.step_once()
+		Input.action_press("ce_judo_throw_1")
+		ta.step_once()
+		Input.action_release("ce_judo_throw_1")
+		Input.action_release("ce_judo_back")
+		var thrown: bool = ta.state == "throw" and ta.throws.success
+		var phases_seen := {}
+		var hud_phase := false
+		for _i in range(fx_frames + 2):
+			ta.step_once()
+			phases_seen[ta.throws.phase_at(ta.throws.clip_frame(ta.frame))] = true
+		hud_phase = ta.hud_text().contains("osaekomi") and ta.hud_text().contains("caida back")
+		var down: bool = ta.state == "down"
+		var tpos: Vector3 = ta.characters["tori"].global_position
+		var want_t := CEJudoLocomotion.to_godot_position(Vector3(t_pair.x, t_pair.y - 0.2, 0.0))
+		var t_err := Vector2(tpos.x - want_t.x, tpos.z - want_t.z).length()
+		for _i in range(CEJudoArena.DOWN_FRAMES + 2):
+			ta.step_once()
+		var restarted: bool = ta.state == "approach"
+		runner.check("judo arena throw states: guard -> wrong kuzushi resists -> right kuzushi throws -> down -> restart", func():
+			return [resisted and back_in_guard and thrown and down and restarted and hud_phase and t_err < 0.002
+					and phases_seen.has("kake") and phases_seen.has("osaekomi"),
+					"resisted %s, back in guard %s, thrown %s, down %s, restarted %s, phases %s, HUD %s, tori end error %.4f m" % [
+					resisted, back_in_guard, thrown, down, restarted, phases_seen.keys(), hud_phase, t_err]])
+		ta.queue_free()
 		# Opponent AI: seeded and deterministic (Decision 44), not a mirror of tori.
 		var runs := []
 		for sd in [7, 7, 8]:

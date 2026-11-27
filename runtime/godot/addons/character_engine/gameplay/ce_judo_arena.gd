@@ -6,8 +6,11 @@
 ## W/S tsugi-ashi forward / back, A/D tsugi-ashi left / right, Q/E turn 45, Z/C turn 90, R ayumi-ashi, T back to the start.
 ## On engagement the residual to the throws' frame 0 (uke at 0.78 m in front of tori, facing it) is closed by moving
 ## uke's root over SETTLE_FRAMES; that blend slides uke's feet (open item in docs/architecture/JUDO_LOCOMOTION_Q0_PROPOSAL.md).
-## Throws are not played in Godot yet (judo thread): with `player_control` any step key breaks the engagement again, so the
-## footwork stays playable. Every decision and engagement is printed (prefix "[judo]") for the run log.
+## States: approach -> guard (hands on the gi; kumite clip when the data has one) -> throw (the judo thread's paired clip,
+## CEJudoThrowPlayer) -> down (uke on the mat) -> reset. In guard W/A/S/D choose the kuzushi direction, F the pull, U
+## uke's ukemi, 1-5 the throw, X lets go. A throw only goes through when the direction is the throw's own and the
+## ce-throw/1 outcome for that pull is "thrown"; otherwise uke resists (the clip plays to the end of kuzushi and back).
+## Every decision, engagement and throw is printed (prefix "[judo]") for the run log.
 class_name CEJudoArena
 extends Node3D
 
@@ -17,7 +20,11 @@ const ACTIONS := {
 	"ce_judo_fwd": KEY_W, "ce_judo_back": KEY_S, "ce_judo_left": KEY_A, "ce_judo_right": KEY_D,
 	"ce_judo_turn_l": KEY_Q, "ce_judo_turn_r": KEY_E, "ce_judo_turn_l90": KEY_Z, "ce_judo_turn_r90": KEY_C,
 	"ce_judo_ayumi": KEY_R, "ce_judo_reset": KEY_T, "ce_judo_demo": KEY_F1, "ce_judo_reroll": KEY_N,
+	"ce_judo_throw_1": KEY_1, "ce_judo_throw_2": KEY_2, "ce_judo_throw_3": KEY_3, "ce_judo_throw_4": KEY_4,
+	"ce_judo_throw_5": KEY_5, "ce_judo_pull": KEY_F, "ce_judo_ukemi": KEY_U, "ce_judo_release": KEY_X,
 }
+const GUARD_HELP := "EN GUARDIA: W/A/S/D direccion de kuzushi (S tira, W empuja)   F fuerza del tiron   U ukemi de uke   1-5 tecnica   X soltar"
+const DOWN_FRAMES := 150                 # uke stays on the mat this long before the pair starts again
 const HELP := "TORI (azul): W/S tsugi-ashi adelante/atras   A/D tsugi-ashi izq/der   Q/E giro 45   Z/C giro 90   R ayumi-ashi\nT reiniciar   N nueva semilla   F1 demo IA contra IA"
 const TORI_COLOR := Color(0.25, 0.45, 0.9)
 const UKE_COLOR := Color(0.9, 0.35, 0.28)
@@ -50,6 +57,15 @@ var log_events := true                 # print "[judo] ..." lines (decisions, en
 var settle_k := 0
 var opponents: Dictionary = {}         # "tori" / "uke" -> CEJudoOpponent (seeded)
 var input_log: Array = []              # [frame, clip] of every keyboard choice (replay with the seed)
+var state := "approach"                # approach | guard | throw | down
+var throws: CEJudoThrowPlayer
+var kuzushi_keys := ""                 # "S", "WA", ... held while gripping
+var pull_index := 1
+var ukemi_mode := "ukemi"
+var throw_event: Dictionary = {}       # last attempt: ce-throw/1 outcome + the attempt
+var throw_table_override: Dictionary = {}   # tests: a fixture table instead of data/judo_throws.json
+var throw_glb_override := ""
+var _state_since := 0
 var hud: Label
 var camera: Camera3D
 var _built := false
@@ -96,6 +112,8 @@ func _build_scene() -> void:
 		add_child(m)
 		fighters[fid] = m
 	_make_opponents()
+	throws = CEJudoThrowPlayer.make(throw_table_override if not throw_table_override.is_empty() else CEJudoThrowPlayer.load_table(),
+			throw_glb_override if throw_glb_override != "" else CEJudoThrowPlayer.TABLE_GLB)
 	if animate:
 		_build_floor()
 		for fid in fighters:
@@ -107,6 +125,8 @@ func _build_scene() -> void:
 			ch.attach_body(TORI_COLOR if fid == "tori" else UKE_COLOR)
 			characters[fid] = ch
 			(fighters[fid] as CEJudoLocomotion).setup(ch)
+			if throws.available():
+				throws.attach(fighters[fid])
 		camera = Camera3D.new()
 		camera.name = "Camera"
 		add_child(camera)
@@ -165,17 +185,18 @@ func read_keys() -> String:
 		elif down and held_step == "":
 			held_step = STEP_KEYS[action]
 		_held[action] = down
-	for action in ["ce_judo_reset", "ce_judo_demo", "ce_judo_reroll"]:
+	for action in ["ce_judo_reset", "ce_judo_demo", "ce_judo_reroll", "ce_judo_release", "ce_judo_pull", "ce_judo_ukemi",
+			"ce_judo_throw_1", "ce_judo_throw_2", "ce_judo_throw_3", "ce_judo_throw_4", "ce_judo_throw_5"]:
 		var down := Input.is_action_pressed(action)
 		if down and not _held.get(action, false):
-			queued = {"ce_judo_reset": "reset", "ce_judo_demo": "demo", "ce_judo_reroll": "reroll"}[action]
+			queued = action.trim_prefix("ce_judo_")
 		_held[action] = down
 	return held_step
 
 
 ## Tori's clip for this step when it is free: the queued press first, then a held step key, else idle.
 func player_clip(held_step: String) -> String:
-	if queued != "" and not ["reset", "demo", "reroll"].has(queued):
+	if queued != "" and not queued.begins_with("throw_") and not ["reset", "demo", "reroll", "release", "pull", "ukemi"].has(queued):
 		var c := queued
 		queued = ""
 		return c
@@ -206,14 +227,40 @@ func step_once() -> void:
 		elif queued == "reset":
 			queued = ""
 			reset()
-		if not tori_ai:
-			if engaged and (queued != "" or held_step != ""):
+		elif queued == "pull":
+			queued = ""
+			pull_index = (pull_index + 1) % (throws.table.get("pulls_n_s", [20, 40, 60]) as Array).size()
+		elif queued == "ukemi":
+			queued = ""
+			ukemi_mode = "no_ukemi" if ukemi_mode == "ukemi" else "ukemi"
+		if not tori_ai and state == "guard":
+			kuzushi_keys = _kuzushi_combo()
+			if queued == "release":
+				queued = ""
 				release()
+			elif queued.begins_with("throw_"):
+				var tk := queued.trim_prefix("throw_")
+				queued = ""
+				try_throw(str((throws.table.get("throw_keys", {}) as Dictionary).get(tk, "")), kuzushi_keys)
+			elif queued != "":
+				queued = ""                                 # step keys are kuzushi while gripping
+		elif not tori_ai and state == "approach":
 			key = player_clip(held_step) if not t.busy(frame) else ""
 			if key != "" and key != CEJudoLocomotion.IDLE:
 				input_log.append([frame, key])
-	if engaged and tori_ai and frame_in_guard() >= demo_hold_frames:
-		reset()                                         # demo: no throws in Godot yet, break off and go again
+	if state == "guard" and tori_ai and frame_in_guard() >= demo_hold_frames:
+		_ai_throw()                                     # demo: tori's AI attempts a throw (or the pair starts again)
+	if state == "throw" and throws.done(frame):
+		if throws.success:
+			_set_state("down")
+		else:
+			_set_state("guard")
+			_guard_since = frames_stepped
+			for m in [t, u]:
+				m.clip = "grip_hold"
+				m.start_frame = frame
+	if state == "down" and frame - _state_since >= DOWN_FRAMES:
+		reset()
 	if not engaged:
 		var nt := t.history.size()
 		var nu := u.history.size()
@@ -232,6 +279,7 @@ func step_once() -> void:
 		if t.clip == CEJudoLocomotion.IDLE and u.clip == CEJudoLocomotion.IDLE \
 				and CEJudoLocomotion.engaged(t.base(), u.base(), table["engage"]):
 			engaged = true
+			_set_state("guard")
 			engagements += 1
 			engage_event = handoff(t, u, frame)
 			engage_event["ai_seed"] = ai_seed
@@ -267,6 +315,74 @@ static func stepping_in(m: CEJudoLocomotion, at_frame: int) -> bool:
 	return m.busy(at_frame) and (m.clip == "tsugi_fwd" or m.clip == "ayumi_fwd")
 
 
+func _set_state(s: String) -> void:
+	state = s
+	_state_since = frame
+	if log_events:
+		print("[judo] frame %d state %s" % [frame, s])
+
+
+## Held W/A/S/D as a kuzushi key ("S", "WA", ...): push / pull first, then sideways.
+func _kuzushi_combo() -> String:
+	var c := ""
+	if Input.is_action_pressed("ce_judo_back"):
+		c += "S"
+	elif Input.is_action_pressed("ce_judo_fwd"):
+		c += "W"
+	if Input.is_action_pressed("ce_judo_left"):
+		c += "A"
+	elif Input.is_action_pressed("ce_judo_right"):
+		c += "D"
+	return c
+
+
+## Attempt `throw_id` with the kuzushi key combination `combo` (empty: no kuzushi). Uses the table's ce-throw/1 outcome
+## for the current pull and ukemi; succeeds when the direction is the throw's and the outcome says "thrown".
+func try_throw(throw_id: String, combo: String) -> bool:
+	if state != "guard" or not throws.available() or not (throws.table["throws"] as Dictionary).has(throw_id):
+		if log_events:
+			print("[judo] frame %d throw %s not available (bake scripts/bake_judo_throws_godot.py)" % [frame, throw_id])
+		return false
+	var t: CEJudoLocomotion = fighters["tori"]
+	var entry: Dictionary = throws.table["throws"][throw_id]
+	var direction := str((throws.table.get("kuzushi_keys", {}) as Dictionary).get(combo, ""))
+	var pulls: Array = throws.table.get("pulls_n_s", [20, 40, 60])
+	var pull := int(pulls[clampi(pull_index, 0, pulls.size() - 1)])
+	var out: Dictionary = ((entry["outcomes"] as Dictionary).get(str(pull), {}) as Dictionary).get(ukemi_mode, {})
+	var success: bool = direction == str(entry["kuzushi"]) and bool(out.get("thrown", false))
+	throw_event = out.duplicate(true)
+	throw_event["attempt"] = {"throw": throw_id, "kuzushi_wanted": entry["kuzushi"], "kuzushi_given": direction,
+			"pull_n_s": pull, "ukemi": ukemi_mode, "success": success, "ai_seed": ai_seed, "frame": frame}
+	throws.start(throw_id, t.base(), frame, success, out)
+	_set_state("throw")
+	if log_events:
+		print("[judo] frame %d THROW %s kuzushi %s (needs %s) pull %d -> %s" % [frame, throw_id, direction if direction != "" else "-",
+				entry["kuzushi"], pull, "THROWN" if success else "uke resists"])
+	return success
+
+
+## Demo tori: a seeded throw choice; right direction most of the time.
+func _ai_throw() -> void:
+	if not throws.available():
+		reset()
+		return
+	var o: CEJudoOpponent = opponents["tori"]
+	var ids: Array = (throws.table["throws"] as Dictionary).keys()
+	ids.sort()
+	var tid := str(ids[o.rng.randi_range(0, ids.size() - 1)])
+	var want := str(throws.table["throws"][tid]["kuzushi"])
+	var combo := ""
+	var keys: Dictionary = throws.table.get("kuzushi_keys", {})
+	for k in keys:
+		if str(keys[k]) == want:
+			combo = str(k)
+	if o.rng.randf() > 0.75:
+		var all: Array = keys.keys()
+		combo = str(all[o.rng.randi_range(0, all.size() - 1)])
+	pull_index = o.rng.randi_range(0, (throws.table.get("pulls_n_s", [20, 40, 60]) as Array).size() - 1)
+	try_throw(tid, combo)
+
+
 ## Leave the engagement (tori stepped away): uke keeps where the settle blend put it; both replan from there.
 func release() -> void:
 	var u: CEJudoLocomotion = fighters["uke"]
@@ -280,6 +396,7 @@ func release() -> void:
 	engaged = false
 	settle_k = 0
 	engage_event = {}
+	_set_state("approach")
 	if log_events:
 		print("[judo] frame %d engagement released by tori" % frame)
 
@@ -300,6 +417,7 @@ func reset() -> void:
 	engaged = false
 	settle_k = 0
 	engage_event = {}
+	_set_state("approach")
 	if log_events:
 		print("[judo] frame %d reset" % frame)
 
@@ -330,8 +448,12 @@ func settle_offset() -> Vector3:
 func _pose_all() -> void:
 	if characters.is_empty():
 		return
-	(fighters["tori"] as CEJudoLocomotion).pose(frame)
-	(fighters["uke"] as CEJudoLocomotion).pose(frame, settle_offset())
+	if state == "throw" or state == "down":
+		throws.pose(fighters["tori"], "tori", frame)
+		throws.pose(fighters["uke"], "uke", frame)
+	else:
+		(fighters["tori"] as CEJudoLocomotion).pose(frame)
+		(fighters["uke"] as CEJudoLocomotion).pose(frame, settle_offset())
 	var a: Vector3 = characters["tori"].position
 	var b: Vector3 = characters["uke"].position
 	var mid := (a + b) * 0.5
@@ -348,13 +470,39 @@ func hud_text() -> String:
 	var u: CEJudoLocomotion = fighters["uke"]
 	var rel := CEJudoLocomotion.relative(t.base(), u.base())
 	var mode := "DEMO IA contra IA (F1 vuelve a jugar)" if tori_ai else ("tori: teclado" if player_control else "tori: planificador")
-	var state := "buscando distancia de agarre (%.2f m)" % float(table["engage"]["distance_m"])
-	if engaged:
-		state = "EN GUARDIA: %s = frame 0 de los throws. Los throws todavia no se juegan en Godot (hilo de judo). Muevase para soltar." % engage_event.get("position_id", "")
+	var st := "buscando distancia de agarre (%.2f m)" % float(table["engage"]["distance_m"])
+	var pulls: Array = throws.table.get("pulls_n_s", [20, 40, 60]) if throws else [20, 40, 60]
+	var setup := "kuzushi %s (%s)   tiron %d N s   uke %s" % [kuzushi_keys if kuzushi_keys != "" else "-",
+			(throws.table.get("kuzushi_keys", {}) as Dictionary).get(kuzushi_keys, "sin direccion") if throws else "-",
+			int(pulls[clampi(pull_index, 0, pulls.size() - 1)]), "con ukemi" if ukemi_mode == "ukemi" else "SIN ukemi"]
+	if state == "guard":
+		st = "%s\n%s" % [GUARD_HELP, setup]
+		if throws == null or not throws.available():
+			st += "\nThrows no bakeados todavia (scripts/bake_judo_throws_godot.py, datos del hilo de judo)."
+	elif state == "throw" or state == "down":
+		var f := throws.clip_frame(frame)
+		st = "%s  fase %s  frame %d/%d  agarres %s\n%s" % [throws.entry.get("name", throws.throw_id), throws.phase_at(f), f,
+				throws.last_frame(), throws.grips_at(f), _outcome_text()]
 	var uo: CEJudoOpponent = opponents.get("uke")
 	var help := HELP if player_control else "DEMO (player_control desactivado)"
-	return "%s\n%s   |   %s   |   uke IA semilla %d, ultima decision %s\ntori %s   uke %s   distancia %.2f m   lateral %+.2f m   angulo %+.0f   enganches %d   frame %d" % [
-			help, mode, state, ai_seed, uo.last_choice if uo else "-", t.clip, u.clip, rel.x, rel.y, rel.z, engagements, frame]
+	return "%s\n%s   |   estado %s   |   uke IA semilla %d, ultima decision %s\n%s\ntori %s   uke %s   distancia %.2f m   lateral %+.2f m   angulo %+.0f   enganches %d   frame %d" % [
+			help, mode, state, ai_seed, uo.last_choice if uo else "-", st, t.clip, u.clip, rel.x, rel.y, rel.z, engagements, frame]
+
+
+## The last attempt's ce-throw/1 outcome in one line (null fields shown as "null").
+func _outcome_text() -> String:
+	var a: Dictionary = throw_event.get("attempt", {})
+	if not a.get("success", false):
+		return "uke resiste: kuzushi %s, la tecnica pide %s, tiron %s N s" % [a.get("kuzushi_given", "-") if str(a.get("kuzushi_given", "")) != "" else "ninguno",
+				a.get("kuzushi_wanted", "?"), a.get("pull_n_s", "?")]
+	var fall = throw_event.get("fall")
+	var uk = throw_event.get("ukemi")
+	var head: Dictionary = throw_event.get("head", {})
+	var m = head.get("measured")
+	return "caida %s  %.2f m/s  %.0f J   ukemi %s   cabeza toca %s   carga %s" % [
+			fall["type"] if fall else "null", float(fall["impact_speed_m_s"]) if fall else 0.0, float(fall["energy_j"]) if fall else 0.0,
+			("%s %s" % [uk["type"], "correcta" if uk["correct"] else "fallida"]) if uk else "null", str(head.get("hits_ground")),
+			("%.0f rad/s2, %s g (%s)" % [float(m["angular_rad_s2"]), str(m["linear_g"]), m["source"]]) if m else "null"]
 
 
 func _build_floor() -> void:

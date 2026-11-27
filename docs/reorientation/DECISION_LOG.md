@@ -1687,11 +1687,34 @@ feet float 9.6 mm (the judo thread's working copy already excludes `root`).
 
 ---
 
+## 91. JUDO THROWS IN GODOT: ce-judo-throws-godot/1, ARENA STATES, SEEDED OPPONENT
+
+**Decision** (owner, 2026-11-27, "quiero que debuggiemos todo y que funcione"; coordination: the judo thread owns poses,
+grips, kumite and the balance model, this branch owns playback and gameplay): the judo thread's throws are played in Godot
+from a table of ours, `ce-judo-throws-godot/1` (`domain/animation/judo_throw_table.py`, written by
+`scripts/bake_judo_throws_godot.py`), built read-only from `judo_clips.frame_table` (their solve, on the T-pose game-rig
+points) and `physics/judo.resolve_throw` (`ce-throw/1`). Per throw: phases as runs of the per-frame labels (repeats merged,
+new labels such as `osaekomi` kept), both fighters' root per frame in the pair frame, the per-frame `grips` map when their
+data carries it, probe points for parity, and one `ce-throw/1` outcome per pull level (`TORI_PULL_N_S`) and ukemi (correct /
+missed). Bones go to `data/judo_throws.glb` (Blender 3.6, one action per throw and fighter, `<throw>__tori|uke`).
+
+Arena (`CEJudoArena`, `CEJudoThrowPlayer`, `CEJudoOpponent`): approach -> guard (hands close, grip pose from
+`judo_clips.GRIP_HAND_POSE` or "fist") -> throw -> down -> restart. In guard W/A/S/D give the kuzushi direction (S pull =
+uke forward, W push = back, A / D uke's right / left), F the pull, U uke's ukemi, 1-5 the throw, X lets go. A throw goes
+through only when the direction is the throw's and the outcome for that pull is `thrown`; otherwise uke resists (the clip
+runs to the end of kuzushi and back). Uke is a seeded opponent (turns to face, closes in, circles, feints, holds, gives way,
+waits drawn pauses; parameters ASSUMED, table "opponent"); same seed and input = same fight (Decision 44), the seed is in
+the engage event and on the HUD; F1 or `-- --demo` runs AI against AI. One press = one move (turns once per press).
+
+**Date**: 2026-11-27 · **Status**: FINAL for the contract; the real throw data is wired when the judo thread's commit lands
+
+---
+
 ## 14. SUMMARY
 
 ### 14.1 Decision Summary
 
-**Total Decisions**: 88 (numbered to 90; 86 is unused and Decision 82 is on branch `physics/cut-blade-dynamics`)
+**Total Decisions**: 89 (numbered to 91; 86 is unused and Decision 82 is on branch `physics/cut-blade-dynamics`)
 **Measured, tolerances pending**: 3 (Decision 63, F2 femur fit; Decision 64, long bones; Decision 66, regions)
 **Proposed Decisions**: 1 (Decision 61, asset manifest contract pending owner approval)
 **Final Decisions**: 78 (+4 deferred; Decision 62 superseded by Decision 76; Decision 65 final topology, offset PLACEHOLDER; Decision 67 value ESTIMATE; Decision 68 values ESTIMATE; Decision 69 proxies)
