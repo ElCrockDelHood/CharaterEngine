@@ -1091,6 +1091,46 @@ class Runner extends Node:
 				return [false, "data/judo_throws.json missing (run scripts/bake_judo_throws_godot.py)"]
 			return [rok and rframes > 100 and rworst < 0.005, "%d throws, %d fights, %d frames, worst %.2f mm (%s)" % [
 					(rt.get("throws", {}) as Dictionary).size(), (rt.get("fights", {}) as Dictionary).size(), rframes, rworst * 1000.0, rworst_at]])
+		# Live arms during the approach: seeded, the hands work, no hand inside the other's body.
+		var arm_runs := []
+		for _r in range(2):
+			var la := CEJudoArena.build(game_tpose)
+			la.autostep = false
+			la.show_hud = false
+			la.player_control = true
+			la.tori_ai = true
+			la.ai_seed = 4
+			la.log_events = false
+			la.throw_table_override = {"schema": "none"}
+			tree_root.add_child(la)
+			var active := 0
+			var min_clear := 9.0
+			var hsum := 0.0
+			for _i in range(420):
+				la.step_once()
+				if la.state != "approach":
+					continue
+				for fid in ["tori", "uke"]:
+					var me: CECharacter = la.characters[fid]
+					var ot: CECharacter = la.characters["uke" if fid == "tori" else "tori"]
+					var am: CEJudoArms = la.arms[fid]
+					if maxf(float(am.last_amp["l"]), float(am.last_amp["r"])) > 0.3:
+						active += 1
+					var p0: Vector3 = ot.skeleton.global_transform * ot.skeleton.get_bone_global_pose(ot.skeleton.find_bone("pelvis")).origin
+					var p1: Vector3 = ot.skeleton.global_transform * ot.skeleton.get_bone_global_pose(ot.skeleton.find_bone("neck_01")).origin
+					for hb in ["hand_l", "hand_r"]:
+						var hp: Vector3 = me.skeleton.global_transform * me.skeleton.get_bone_global_pose(me.skeleton.find_bone(hb)).origin
+						var ax := (p1 - p0).normalized()
+						var on := p0 + ax * clampf((hp - p0).dot(ax), 0.0, (p1 - p0).length())
+						min_clear = minf(min_clear, hp.distance_to(on))
+						hsum += hp.x + hp.y + hp.z
+			arm_runs.append({"trace": str((la.arms["uke"] as CEJudoArms).trace), "active": active, "clear": min_clear, "hsum": hsum})
+			la.queue_free()
+		runner.check("judo live arms: seeded (same seed = same arms), hands probe and swipe, no hand inside the other's body", func():
+			var a0: Dictionary = arm_runs[0]
+			var same: bool = a0["trace"] == arm_runs[1]["trace"] and absf(float(a0["hsum"]) - float(arm_runs[1]["hsum"])) < 1e-3
+			return [same and int(a0["active"]) > 20 and float(a0["clear"]) > 0.08,
+					"same %s, frames with a working arm %d, closest hand to the other's body axis %.3f m" % [same, a0["active"], a0["clear"]]])
 		# Opponent AI: seeded and deterministic (Decision 44), not a mirror of tori.
 		var runs := []
 		for sd in [7, 7, 8]:

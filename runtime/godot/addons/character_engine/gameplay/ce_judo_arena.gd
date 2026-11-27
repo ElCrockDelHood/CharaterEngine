@@ -56,6 +56,8 @@ var engagements := 0
 var log_events := true                 # print "[judo] ..." lines (decisions, engage, release) for the run log
 var settle_k := 0
 var opponents: Dictionary = {}         # "tori" / "uke" -> CEJudoOpponent (seeded)
+var arms: Dictionary = {}              # "tori" / "uke" -> CEJudoArms (live arms during the approach, seeded)
+@export var live_arms := true
 var input_log: Array = []              # [frame, clip] of every keyboard choice (replay with the seed)
 var state := "approach"                # approach | kumite | guard | throw | down
 var guard_on_player := false           # guard pose = the player's held frame (hands stay on the gi after the kumite)
@@ -171,6 +173,7 @@ func _make_opponents() -> void:
 	opponents = {"uke": CEJudoOpponent.make(ai_seed, params), "tori": CEJudoOpponent.make(ai_seed * 7919 + 1, params)}
 	for o in opponents.values():
 		(o as CEJudoOpponent)._rest(frame)              # each starts after its own drawn pause: no mirrored start
+	arms = {"tori": CEJudoArms.make(ai_seed * 31 + 7), "uke": CEJudoArms.make(ai_seed * 31 + 11)}
 
 
 ## Finer control (owner 2026-11-27, "muy cuadrado"): a tap is half a step or a 22.5 deg turn, holding the key
@@ -506,6 +509,7 @@ func _pose_all() -> void:
 	else:
 		(fighters["tori"] as CEJudoLocomotion).pose(frame)
 		(fighters["uke"] as CEJudoLocomotion).pose(frame, settle_offset())
+	_update_arms()                                       # after the clip of either branch (fades during the kumite)
 	var a: Vector3 = characters["tori"].position
 	var b: Vector3 = characters["uke"].position
 	var mid := (a + b) * 0.5
@@ -515,6 +519,28 @@ func _pose_all() -> void:
 	camera.look_at(mid + Vector3(0, 0.9, 0), Vector3.UP)
 	if hud != null:
 		hud.text = hud_text()
+
+
+## Live arms on top of the clip: full during the approach, fading out at the start of the grip fight, off after.
+func _update_arms() -> void:
+	if not live_arms or arms.is_empty():
+		return
+	var w := 0.0
+	if state == "approach":
+		w = 1.0
+	elif state == "kumite":
+		w = 1.0 - clampf(float(frame - _state_since) / float(CEJudoArms.FADE_FRAMES), 0.0, 1.0)
+	if w <= 0.0:
+		return
+	var t: CEJudoLocomotion = fighters["tori"]
+	var u: CEJudoLocomotion = fighters["uke"]
+	var gap := Vector2(t.x - u.x, t.y - u.y).length()
+	for fid in ["tori", "uke"]:
+		var other := "uke" if fid == "tori" else "tori"
+		var m: CEJudoLocomotion = fighters[fid]
+		var a: CEJudoArms = arms[fid]
+		a.weight = w
+		a.update(frame, characters[fid], characters[other], gap, m.busy(frame) and str(m.clip).begins_with("tsugi_back"), arms[other])
 
 
 func hud_text() -> String:

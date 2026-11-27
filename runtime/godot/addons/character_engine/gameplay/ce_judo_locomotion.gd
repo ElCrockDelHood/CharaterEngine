@@ -78,6 +78,9 @@ func setup(p_character: CECharacter) -> Error:
 		return ERR_FILE_NOT_FOUND
 	player = AnimationPlayer.new()
 	player.name = "JudoLocoClips"
+	# manual: the arena seeks every frame (seek(t, true) applies the pose); the player never advances on its own, so
+	# the arm overlay (CEJudoArms) applied after the seek stays until the next frame
+	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	character.add_child(player)
 	var prefix := String(character.get_path_to(character.skeleton))
 	var clips := {}
