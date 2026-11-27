@@ -1576,6 +1576,12 @@ hands, feet and head, and after kake may let go of a slipping hold; all weights 
 5 mm; every frame of o-soto-gari and de-ashi-barai too, o-uchi-gari one frame at 8 mm. Open: seoi-nage and o-goshi still overlap
 4–5 cm in 4–5 loading frames, and some frames move a hand or foot at 27–42 m/s. Hip throws gain two breakdown keys. Audit A36 §2c.
 
+**Amendment 3** (2026-11-27, owner: more in-between poses, arms that do not bend the wrong way, jigotai "core mas bajo, piernas mas
+abiertas", hands that hold the gi, the finish into osaekomi): `STAND` is jigotai (pelvis 10 cm lower, feet 0.53 m); breakdown keys in
+every throw; named grips (`GRIP_POINT_IDS`) exported per frame with a closed fist; elbow and knee range check
+(`domain/animation/joint_limits.py`, humerus ±90°, femur ±50°, ASSUMED) inside the search; every clip ends kneeling then in kesa-gatame
+(phase `osaekomi`, replacing `end`). Remaining overlaps and joint excess are bounded in the tests and listed in A36 §2d.
+
 **Date**: 2026-11-16 · **Status**: FINAL (opt-in; poses PLACEHOLDER, values reversible)
 
 ---
