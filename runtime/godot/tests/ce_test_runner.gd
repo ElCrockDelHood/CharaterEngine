@@ -867,6 +867,7 @@ class Runner extends Node:
 		jarena.autostep = false
 		jarena.show_hud = false
 		jarena.uke_ai = false
+		jarena.throw_table_override = {"schema": "none"}   # footwork only
 		tree_root.add_child(jarena)
 		var jevents := []
 		jarena.engage.connect(func(ev: Dictionary) -> void: jevents.append(ev))
@@ -893,6 +894,7 @@ class Runner extends Node:
 		parena2.autostep = false
 		parena2.player_control = true
 		parena2.uke_ai = false
+		parena2.throw_table_override = {"schema": "none"}
 		parena2.log_events = false
 		tree_root.add_child(parena2)
 		var ptori: CEJudoLocomotion = parena2.fighters["tori"]
@@ -1040,6 +1042,51 @@ class Runner extends Node:
 					"resisted %s, back in guard %s, thrown %s, down %s, restarted %s, phases %s, HUD %s, tori end error %.4f m" % [
 					resisted, back_in_guard, thrown, down, restarted, phases_seen.keys(), hud_phase, t_err]])
 		ta.queue_free()
+		# The baked throws / grip fights (judo thread's solve): posed probes + root equal the table on every frame.
+		var rt := CEJudoThrowPlayer.load_table()
+		var rworst := 0.0
+		var rworst_at := ""
+		var rframes := 0
+		var rok := false
+		if not rt.is_empty():
+			var rp := CEJudoThrowPlayer.make(rt)
+			var rch := {}
+			var rloc := {}
+			for who in ["tori", "uke"]:
+				var c := CECharacter.new()
+				c.glb_path = game_tpose
+				c.breathing_enabled = false
+				tree_root.add_child(c)
+				var m := CEJudoLocomotion.make(who, jtable, 0.0, 0.0, 0.0)
+				tree_root.add_child(m)
+				m.setup(c)
+				rok = rp.attach(m) == OK
+				rch[who] = c
+				rloc[who] = m
+			var ids: Array = (rt.get("throws", {}) as Dictionary).keys() + (rt.get("fights", {}) as Dictionary).keys()
+			for tid in ids:
+				rp.start(str(tid), Vector3.ZERO, 0, true, {})
+				for f in range(rp.last_frame() + 1):
+					for who in ["tori", "uke"]:
+						rp.pose(rloc[who], who, f)
+						var want: Dictionary = (((rp.entry["per_frame"] as Array)[f] as Dictionary)[who] as Dictionary)["probes"]
+						var c: CECharacter = rch[who]
+						for b in want:
+							var got: Vector3 = c.global_transform * c.skeleton.get_bone_global_pose(c.skeleton.find_bone(b)).origin
+							var w: Array = want[b]
+							var e := got.distance_to(Vector3(float(w[0]), float(w[2]), -float(w[1])))
+							if e > rworst:
+								rworst = e
+								rworst_at = "%s@%d %s.%s" % [tid, f, who, b]
+					rframes += 1
+			for who in rch:
+				(rch[who] as Node).queue_free()
+				(rloc[who] as Node).queue_free()
+		runner.check("judo throws + grip fights (Blender bake of the judo thread's solve) equal the table on every frame", func():
+			if rt.is_empty():
+				return [false, "data/judo_throws.json missing (run scripts/bake_judo_throws_godot.py)"]
+			return [rok and rframes > 100 and rworst < 0.005, "%d throws, %d fights, %d frames, worst %.2f mm (%s)" % [
+					(rt.get("throws", {}) as Dictionary).size(), (rt.get("fights", {}) as Dictionary).size(), rframes, rworst * 1000.0, rworst_at]])
 		# Opponent AI: seeded and deterministic (Decision 44), not a mirror of tori.
 		var runs := []
 		for sd in [7, 7, 8]:

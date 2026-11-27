@@ -203,5 +203,6 @@ func pose(frame: int, offset := Vector3.ZERO) -> void:
 	if player != null:
 		var anim := LIBRARY + "/" + clip
 		if player.current_animation != anim:
-			player.play(anim, 0.0)
+			character.skeleton.reset_bone_poses()   # bones a clip does not key go back to rest, not to the last clip's pose
+		player.play(anim, 0.0)
 		player.seek(float(rt[2]) / 60.0, true)

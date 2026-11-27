@@ -27,7 +27,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from character_engine.domain.animation import judo_clips as jc  # noqa: E402
-from character_engine.domain.animation.judo_throw_table import PROBES, throw_entry  # noqa: E402
+from character_engine.domain.animation.judo_throw_table import (  # noqa: E402
+    PROBES,
+    fight_entry,
+    fight_rows,
+    kumikata_fight_clips,
+    throw_entry,
+)
 from character_engine.domain.animation.judo_throw_table import throw_table as _empty_table  # noqa: E402
 from character_engine.domain.rigging.hand_poses import apply_hand_pose, quat_rotate  # noqa: E402
 from character_engine.export.gltf_game import game_skeleton_points  # noqa: E402
@@ -50,13 +56,8 @@ def main(argv=None) -> int:
     points = game_skeleton_points(pose="tpose")
     table = _empty_table(points, frame_rows=lambda p, c: [], only=["__none__"])
     actions = {}
-    for tid, clip in jc.JUDO_CLIPS.items():
-        if a.only and tid not in a.only:
-            continue
-        t0 = time.time()
-        rows = jc.frame_table(points, clip)
-        rows = [{**r, "frame": i} for i, r in enumerate(rows)]
-        table["throws"][tid] = entry = throw_entry(points, tid, rows)
+
+    def add_actions(entry, rows):
         for who in ("tori", "uke"):
             out = []
             for r in rows:
@@ -67,6 +68,25 @@ def main(argv=None) -> int:
                             "probes": {b: [quat_rotate(d["rotation_wxyz"], body[b][0])[i] + d["location"][i] for i in range(3)]
                                        for b in PROBES}})
             actions[entry["actions"][who]] = out
+
+    table["fights"] = {}
+    for fid, clip in kumikata_fight_clips().items():
+        t0 = time.time()
+        rows = fight_rows(points, clip)
+        table["fights"][fid] = entry = fight_entry(points, fid, rows)
+        add_actions(entry, rows)
+        print(f"solved {fid}: {len(rows)} frames in {time.time() - t0:.0f} s; phases "
+              + " ".join(f"{p['name']}[{p['start']}-{p['end']}]" for p in entry["phases"]), flush=True)
+    for tid, clip in jc.JUDO_CLIPS.items():
+        if tid.startswith("kumikata_fight"):
+            continue
+        if a.only and tid not in a.only:
+            continue
+        t0 = time.time()
+        rows = jc.frame_table(points, clip)
+        rows = [{**r, "frame": i} for i, r in enumerate(rows)]
+        table["throws"][tid] = entry = throw_entry(points, tid, rows)
+        add_actions(entry, rows)
         runs = " ".join(f"{p['name']}[{p['start']}-{p['end']}]" for p in entry["phases"])
         o = entry["outcomes"]
         print(f"solved {tid}: {len(rows)} frames in {time.time() - t0:.0f} s; phases {runs}; "

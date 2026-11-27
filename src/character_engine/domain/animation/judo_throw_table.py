@@ -93,3 +93,90 @@ def throw_table(points: Mapping, frame_rows: Optional[FrameRows] = None, only: S
             "rest_pose": "tpose", "throw_keys": dict(THROW_KEYS), "kuzushi_keys": dict(KUZUSHI_KEYS),
             "pulls_n_s": [int(p) for p in phys.TORI_PULL_N_S], "ukemi_skills": dict(UKEMI_SKILLS),
             "probes": list(PROBES), "throws": throws}
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# Provisional grip fight (kumikata), until the judo thread's "kumikata_fight" clip lands: same phase names (reach, cut,
+# break, settle) and the same per-frame grips map, built with their own pose / reach machinery (read-only use of
+# judo_clips: STAND, Target, FighterKey, Key, ThrowClip, solve_frames). PLACEHOLDER: timings and the order of who grips
+# first are ASSUMED; two variants, the arena picks one with its seed.
+
+FIGHT_PHASES = ("reach", "cut", "break", "settle")
+GRIP_IDS: Mapping[str, str] = {"lowerarm_r": "sode", "spine_03": "eri"}   # the cut swipe (lowerarm_l) is not a grip
+GRIP_HOLD_M = 0.07                 # ASSUMED: at 0.78 m the stance arm stops 4-6 cm short of the lapel (their key 0 too)
+
+
+def _fk(reach: Mapping[str, object], uke: bool = False) -> jc.FighterKey:
+    root = jc.Root(0.0, jc.UKE_Y, jc.FACING) if uke else jc.Root()
+    return jc.FighterKey(dict(jc.STAND), root, dict(reach))
+
+
+def kumikata_fight_clips() -> Dict[str, jc.ThrowClip]:
+    """``kumikata_fight_a``: tori takes the sleeve, uke cuts it off with its free hand, both settle into the standard
+    grip. ``kumikata_fight_b``: uke takes the sleeve first, tori cuts and both settle. The judo thread's own
+    ``kumikata_fight`` (when ``JUDO_CLIPS`` has it) replaces both."""
+    if "kumikata_fight" in jc.JUDO_CLIPS:
+        return {"kumikata_fight": jc.JUDO_CLIPS["kumikata_fight"]}
+    sleeve, lapel = jc.SLEEVE, jc.LAPEL
+    cut_tori = jc.Target("lowerarm_l", 0.35, pole=(0.3, 0.0, -1.0))   # the free hand swipes the gripping forearm
+    std = {"arm_l": sleeve, "arm_r": lapel}
+    a = jc.ThrowClip("kumikata_fight_a", (
+        jc.Key(0, "reach", _fk({}), _fk({}, True)),
+        jc.Key(12, "reach", _fk({"arm_l": sleeve}), _fk({}, True)),
+        jc.Key(20, "cut", _fk({"arm_l": sleeve}), _fk({"arm_r": cut_tori}, True)),
+        jc.Key(28, "break", _fk({}), _fk({}, True)),
+        jc.Key(40, "settle", _fk(std), _fk(std, True)),
+        jc.Key(48, "settle", _fk(std), _fk(std, True)),
+    ))
+    b = jc.ThrowClip("kumikata_fight_b", (
+        jc.Key(0, "reach", _fk({}), _fk({}, True)),
+        jc.Key(12, "reach", _fk({}), _fk({"arm_l": sleeve}, True)),
+        jc.Key(20, "cut", _fk({"arm_r": cut_tori}), _fk({"arm_l": sleeve}, True)),
+        jc.Key(28, "break", _fk({}), _fk({}, True)),
+        jc.Key(40, "settle", _fk(std), _fk(std, True)),
+        jc.Key(48, "settle", _fk(std), _fk(std, True)),
+    ))
+    return {"kumikata_fight_a": a, "kumikata_fight_b": b}
+
+
+def fight_rows(points: Mapping, clip: jc.ThrowClip) -> List[Dict[str, object]]:
+    """``frame_table`` rows of the fight with the per-frame grips map (a hand on its sleeve / lapel point within
+    ``GRIP_HOLD_M``; a cut or broken grip drops out) and closed fingers on the gripping hands."""
+    from ..rigging.hand_poses import HAND_POSES, hand_pose_rotations
+
+    solved = jc.solve_frames(points, clip)
+    rows = jc.frame_table(points, clip)
+    fist = {s: hand_pose_rotations(HAND_POSES[getattr(jc, "GRIP_HAND_POSE", "fist")], points, s) for s in ("L", "R")}
+    keys = list(clip.keys)
+    out = []
+    for i, (row, s) in enumerate(zip(rows, solved)):
+        key = max((k for k in keys if k.frame <= s.frame), key=lambda k: k.frame)
+        grips: Dict[str, str] = dict(row.get("grips", {}) or {})
+        if not grips:
+            for who, fk in (("tori", key.tori), ("uke", key.uke)):
+                for limb, tgt in fk.reach.items():
+                    gid = GRIP_IDS.get(tgt.bone)
+                    if gid and limb.startswith("arm") and s.miss_m.get(f"{who}.{limb}", 1.0) <= GRIP_HOLD_M:
+                        grips[f"{who}.{limb}"] = gid
+            for g in grips:
+                who, limb = g.split(".")
+                side = limb[-1].upper()
+                row[who]["bones_wxyz"] = {**row[who]["bones_wxyz"], **fist[side]}
+        out.append({**row, "frame": i, "phase": key.phase, "grips": grips})
+    return out
+
+
+def fight_entry(points: Mapping, fight_id: str, rows: Sequence[Mapping[str, object]]) -> Dict[str, object]:
+    """A grip fight in the same shape as a throw (no outcomes): phases, root rows, grips, probes, actions."""
+    frames = []
+    for r in rows:
+        f = {"phase": r["phase"], "grips": dict(r.get("grips", {}) or {})}
+        for who in ("tori", "uke"):
+            d = r[who]
+            w = _world_points(points, d)
+            f[who] = {"root": _r([*d["location"], *d["rotation_wxyz"]]), "probes": {b: _r(w[b][0], 5) for b in PROBES}}
+        frames.append(f)
+    return {"fight": fight_id, "name": fight_id, "frames": len(rows) - 1, "phases": phase_runs([r["phase"] for r in rows]),
+            "actions": {"tori": f"{fight_id}__tori", "uke": f"{fight_id}__uke"}, "per_frame": frames,
+            "provenance": "PLACEHOLDER (provisional, this branch) until the judo thread's kumikata_fight"
+            if fight_id != "kumikata_fight" else jc.PROVENANCE.value}

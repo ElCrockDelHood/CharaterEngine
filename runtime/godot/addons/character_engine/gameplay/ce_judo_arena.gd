@@ -57,7 +57,8 @@ var log_events := true                 # print "[judo] ..." lines (decisions, en
 var settle_k := 0
 var opponents: Dictionary = {}         # "tori" / "uke" -> CEJudoOpponent (seeded)
 var input_log: Array = []              # [frame, clip] of every keyboard choice (replay with the seed)
-var state := "approach"                # approach | guard | throw | down
+var state := "approach"                # approach | kumite | guard | throw | down
+var guard_on_player := false           # guard pose = the player's held frame (hands stay on the gi after the kumite)
 var throws: CEJudoThrowPlayer
 var kuzushi_keys := ""                 # "S", "WA", ... held while gripping
 var pull_index := 1
@@ -250,15 +251,16 @@ func step_once() -> void:
 				input_log.append([frame, key])
 	if state == "guard" and tori_ai and frame_in_guard() >= demo_hold_frames:
 		_ai_throw()                                     # demo: tori's AI attempts a throw (or the pair starts again)
+	if state == "kumite" and throws.done(frame):
+		_set_state("guard")
+		_guard_since = frames_stepped
 	if state == "throw" and throws.done(frame):
 		if throws.success:
 			_set_state("down")
 		else:
 			_set_state("guard")
 			_guard_since = frames_stepped
-			for m in [t, u]:
-				m.clip = "grip_hold"
-				m.start_frame = frame
+			guard_on_player = true                       # back to the throw's first frame: hands on the gi
 	if state == "down" and frame - _state_since >= DOWN_FRAMES:
 		reset()
 	if not engaged:
@@ -288,6 +290,12 @@ func step_once() -> void:
 			for m in [t, u]:                           # hands close on the gi (open hands: owner 2026-11-27)
 				m.clip = "grip_close"
 				m.start_frame = frame
+			var fights := throws.fight_ids()
+			if not fights.is_empty() and animate:      # grip fight first (seeded choice), then the guard
+				var fid := str(fights[(opponents["uke"] as CEJudoOpponent).rng.randi_range(0, fights.size() - 1)])
+				throws.start(fid, t.base(), frame, true, {})
+				_set_state("kumite")
+				guard_on_player = true
 			if log_events:
 				print("[judo] frame %d ENGAGED %s residual %s" % [frame, engage_event["position_id"], engage_event["residual"]])
 			engage.emit(engage_event)
@@ -396,6 +404,7 @@ func release() -> void:
 	engaged = false
 	settle_k = 0
 	engage_event = {}
+	guard_on_player = false
 	_set_state("approach")
 	if log_events:
 		print("[judo] frame %d engagement released by tori" % frame)
@@ -417,6 +426,7 @@ func reset() -> void:
 	engaged = false
 	settle_k = 0
 	engage_event = {}
+	guard_on_player = false
 	_set_state("approach")
 	if log_events:
 		print("[judo] frame %d reset" % frame)
@@ -448,7 +458,7 @@ func settle_offset() -> Vector3:
 func _pose_all() -> void:
 	if characters.is_empty():
 		return
-	if state == "throw" or state == "down":
+	if state == "throw" or state == "down" or state == "kumite" or (state == "guard" and guard_on_player):
 		throws.pose(fighters["tori"], "tori", frame)
 		throws.pose(fighters["uke"], "uke", frame)
 	else:
@@ -479,6 +489,10 @@ func hud_text() -> String:
 		st = "%s\n%s" % [GUARD_HELP, setup]
 		if throws == null or not throws.available():
 			st += "\nThrows no bakeados todavia (scripts/bake_judo_throws_godot.py, datos del hilo de judo)."
+	elif state == "kumite":
+		var kf := throws.clip_frame(frame)
+		st = "KUMIKATA (lucha de agarre, %s)  fase %s  frame %d/%d  agarres %s" % [throws.throw_id, throws.phase_at(kf), kf,
+				throws.last_frame(), throws.grips_at(kf)]
 	elif state == "throw" or state == "down":
 		var f := throws.clip_frame(frame)
 		st = "%s  fase %s  frame %d/%d  agarres %s\n%s" % [throws.entry.get("name", throws.throw_id), throws.phase_at(f), f,
@@ -486,7 +500,15 @@ func hud_text() -> String:
 	var uo: CEJudoOpponent = opponents.get("uke")
 	var help := HELP if player_control else "DEMO (player_control desactivado)"
 	return "%s\n%s   |   estado %s   |   uke IA semilla %d, ultima decision %s\n%s\ntori %s   uke %s   distancia %.2f m   lateral %+.2f m   angulo %+.0f   enganches %d   frame %d" % [
-			help, mode, state, ai_seed, uo.last_choice if uo else "-", st, t.clip, u.clip, rel.x, rel.y, rel.z, engagements, frame]
+			help, mode, state, ai_seed, uo.last_choice if uo else "-", st, _shown_clip(t, "tori"), _shown_clip(u, "uke"),
+			rel.x, rel.y, rel.z, engagements, frame]
+
+
+## The clip a fighter is really showing: the throw player's action while it drives the pose, else the footwork clip.
+func _shown_clip(m: CEJudoLocomotion, who: String) -> String:
+	if state == "throw" or state == "down" or state == "kumite" or (state == "guard" and guard_on_player):
+		return str((throws.entry.get("actions", {}) as Dictionary).get(who, throws.throw_id))
+	return m.clip
 
 
 ## The last attempt's ce-throw/1 outcome in one line (null fields shown as "null").

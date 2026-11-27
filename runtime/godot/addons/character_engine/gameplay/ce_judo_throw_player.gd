@@ -43,6 +43,13 @@ func available() -> bool:
 	return not table.is_empty() and not (table.get("throws", {}) as Dictionary).is_empty()
 
 
+## Grip fight ids (kumikata_fight from the judo thread, or this branch's provisional ones), sorted.
+func fight_ids() -> Array:
+	var ids: Array = (table.get("fights", {}) as Dictionary).keys()
+	ids.sort()
+	return ids
+
+
 ## Add the throw actions to a fighter's AnimationPlayer (the footwork one): one library per GLB.
 func attach(loco: CEJudoLocomotion) -> Error:
 	if loco.player == null or loco.character == null:
@@ -97,7 +104,7 @@ func kuzushi_end() -> int:
 ## arena; the attempt succeeds when `p_success` (direction right and balance broken).
 func start(p_throw: String, p_pair: Vector3, frame: int, p_success: bool, p_outcome: Dictionary) -> void:
 	throw_id = p_throw
-	entry = table["throws"][p_throw]
+	entry = table["throws"][p_throw] if (table.get("throws", {}) as Dictionary).has(p_throw) else table["fights"][p_throw]
 	pair = p_pair
 	start_frame = frame
 	success = p_success
@@ -138,6 +145,7 @@ func pose(loco: CEJudoLocomotion, who: String, frame: int) -> void:
 	loco.character.quaternion = CEJudoLocomotion.to_godot_rotation(q)
 	var anim := LIBRARY + "/" + str(entry["actions"][who])
 	if loco.player.current_animation != anim:
+		loco.character.skeleton.reset_bone_poses()   # bones the clip does not key: rest, not the previous clip's pose
 		loco.player.play(anim, 0.0)
 	loco.player.seek(float(f) / 60.0, true)
 
