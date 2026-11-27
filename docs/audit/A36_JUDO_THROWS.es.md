@@ -79,6 +79,24 @@ Pedidos del dueño (2026-11-25 y 2026-11-27):
 mano de solapa a 4 cm en el kumikata a 0,78 m, y que la cadera de tori levante a uke (hoy las de cadera necesitan el tirón
 de 60 N·s). Siguiente: forcejeo de agarres y kuzushi como movimiento propio.
 
+## Correcciones pedidas desde la arena de Godot (2026-11-27)
+
+* **Uke corrido de costado**: el costo de alejarlo se medía contra un cuadro que ya venía corrido y crecía cuadro a cuadro;
+  ahora se mide contra la posición interpolada.
+* **Agarres en la caída**: un agarre que patina solo se suelta con uke en el suelo; en la caída tori sigue con la manga.
+* **Velocidad**: cada técnica dura 1,5 veces más, y la entrada y la ejecución otra vez 1,5.
+* **Probado y apagado**: suavizar los saltos los bajó a menos de 15 m/s pero volvió a cruzar los cuerpos (hasta 20 cm);
+  correcciones más chicas, sin arrastre, o castigar más los saltos, cambiaron un problema por el otro. El paso siguiente es
+  resolver la trayectoria entera de cada técnica de una vez.
+
+| Técnica | Cuadros | Se atraviesan (>5 mm) | Peor | Codo/rodilla fuera | Peor | Punto más rápido |
+|---|---|---|---|---|---|---|
+| Seoi-nage | 181 | 17 | 9,6 cm | 31 | 34° | 27,9 m/s |
+| O-goshi | 181 | 24 | 5,3 cm | 32 | 20° | 31,4 m/s |
+| O-soto-gari | 160 | 3 | 3,9 cm | 0 | 0° | 21,7 m/s |
+| O-uchi-gari | 160 | 5 | 2,1 cm | 22 | 51° | 21,0 m/s |
+| De-ashi-barai | 148 | 3 | 5,8 cm | 1 | 4° | 14,9 m/s |
+
 ## Referencias y su límite
 
 Se leyeron las descripciones de las cinco técnicas en Wikipedia, cada una con una sola ilustración. Se encontraron, sin

@@ -350,7 +350,20 @@ CLEAR_M = 0.005                    # ASSUMED: an overlap under 5 mm is a touch (
 AIM_M = 0.003                      # the search aims under this, so that every result is under CLEAR_M
 _SWINGS = (-90.0, -40.0, -12.0, 12.0, 40.0, 90.0)
 _TILTS = (0.12, 0.35, 0.70)        # rad
-_MAY_RELEASE = ("fall", "landing", "end")   # after kake tori may let go of a hold rather than push an arm through a body
+# On in-betweens a fix is carried to the next frame and builds up there, so each frame may only nudge: large single
+# moves made a hand jump up to half a metre between two frames (the arena saw it).
+_SWINGS_GENTLE = (-10.0, -5.0, 5.0, 10.0)
+_TILTS_GENTLE = (0.05, 0.10)
+_GENTLE = [False]
+
+
+def _swings() -> Tuple[float, ...]:
+    return _SWINGS_GENTLE if _GENTLE[0] else _SWINGS
+
+
+def _tilts() -> Tuple[float, ...]:
+    return _TILTS_GENTLE if _GENTLE[0] else _TILTS
+_MAY_RELEASE = ("landing", "osaekomi")      # once uke is down tori may let go of a hold rather than push an arm through a body
 
 
 def _limb_of(bone: str) -> Optional[str]:
@@ -445,13 +458,13 @@ def _candidates(key: Key, s: SolvedKey, a_who: str, b_who: str, pen) -> List[Key
             if n > 1e-6:
                 axis = _local(fk.root, tuple(c / n for c in axis))
                 prev = fk.tilt.get(end, (0.0, 0.0, 0.0))
-                for ang in (0.35, 0.7, 1.1):
+                for ang in ((0.05, 0.1) if _GENTLE[0] else (0.35, 0.7, 1.1)):
                     out.append(_with(key, who, replace(fk, tilt={**fk.tilt, end: tuple(prev[i] + axis[i] * ang for i in range(3))})))
         limb = _limb_of(bone)
         if limb is None:
             continue
         if limb in fk.reach:
-            for d in _SWINGS:
+            for d in _swings():
                 out.append(_with(key, who, replace(fk, swing={**fk.swing, limb: fk.swing.get(limb, 0.0) + d})))
             miss = s.miss_m.get(f"{who}.{limb}", 0.0)
             if key.phase in _MAY_RELEASE and miss > 0.05:                # after kake, a hold already slipping may be let go
@@ -464,7 +477,7 @@ def _candidates(key: Key, s: SolvedKey, a_who: str, b_who: str, pen) -> List[Key
             if n < 1e-6:
                 continue
             axis = _local(fk.root, tuple(c / n for c in axis))
-            for ang in _TILTS:
+            for ang in _tilts():
                 prev = fk.tilt.get(limb, (0.0, 0.0, 0.0))
                 out.append(_with(key, who, replace(fk, tilt={**fk.tilt, limb: tuple(prev[i] + axis[i] * ang for i in range(3))})))
     if a_who != b_who:
@@ -492,12 +505,12 @@ def _hinge_candidates(points: Points, key: Key, s: SolvedKey) -> List[Key]:
                 continue
             limb = {"elbow_l": "arm_l", "elbow_r": "arm_r", "knee_l": "leg_l", "knee_r": "leg_r"}[h.joint]
             if limb in fk.reach:
-                for d in _SWINGS:
+                for d in _swings():
                     out.append(_with(key, who, replace(fk, swing={**fk.swing, limb: fk.swing.get(limb, 0.0) + d})))
             else:
                 lower = LIMBS[limb][1]
                 for axis in ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)):
-                    for ang in (-0.4, 0.4):                    # turn the lower bone of the limb on its own
+                    for ang in ((-0.08, 0.08) if _GENTLE[0] else (-0.4, 0.4)):   # turn the lower bone on its own
                         prev = fk.tilt.get(lower, (0.0, 0.0, 0.0))
                         out.append(_with(key, who, replace(fk, tilt={**fk.tilt, lower: tuple(prev[i] + axis[i] * ang for i in range(3))})))
     return out
@@ -548,11 +561,11 @@ def _step(points: Points, key: Key, s: SolvedKey, cost: float, prev: Optional[So
     return sorted(tried, key=lambda x: x[0])
 
 
-def clear_key(points: Points, key: Key, rounds: int = 20, lookahead: bool = True,
+def clear_key(points: Points, key: Key, rounds: int = 20, lookahead: bool = True, home_key: Optional[Key] = None,
               prev: Optional[SolvedKey] = None, ahead: Ahead = None) -> Tuple[Key, SolvedKey]:
     """Greedy search: take the candidate move that lowers the total cost most; when none does (two overlaps trading
     against each other), try two moves in a row from the five most promising. Stops when nothing goes in."""
-    home = key
+    home = key if home_key is None else home_key
     s = solve_key(points, key)
     cost = _cost(key, s, prev, ahead, home, points)
     for _ in range(rounds):
@@ -655,7 +668,76 @@ def solve_frames(points: Points, clip: ThrowClip) -> List[SolvedKey]:
     return list(_cached("frames", points, clip, lambda: _solve_frames(points, clip)))
 
 
+SMOOTH_JUMP_M = 0.12                # a hand, foot or head moving more than this in one frame (7 m/s) is a step to smooth
+SMOOTH_RADIUS = 3                   # frames on each side of a step that are blended
+SMOOTH_PASSES = 0
+IN_BETWEEN_ROUNDS = 10
+GENTLE_IN_BETWEENS = False
+CARRY = True
+
+
+def _fighter_state(points: Points, world: Points, pose: Pose):
+    rot = pose_rotations(points, pose)
+    body = forward_kinematics(points, rot)
+    return rot, _frame_from(body, world), world["pelvis"][0]
+
+
+def _blend_rot(rs, ws):
+    """Weighted average of quaternions near each other (normalised linear blend, sign aligned to the first)."""
+    acc = [0.0, 0.0, 0.0, 0.0]
+    ref = rs[0]
+    for q, w in zip(rs, ws):
+        sgn = 1.0 if _dot4(q, ref) >= 0 else -1.0
+        for i in range(4):
+            acc[i] += w * sgn * q[i]
+    n = math.sqrt(sum(c * c for c in acc)) or 1.0
+    return tuple(c / n for c in acc)
+
+
+def smooth_steps(points: Points, frames: List[SolvedKey]) -> List[SolvedKey]:
+    """Where a hand, foot or head jumps more than ``SMOOTH_JUMP_M`` between two frames, blend the bone rotations and the
+    root of both fighters over ``SMOOTH_RADIUS`` frames each side (binomial weights). Keys are never changed."""
+    probes = ("hand_l", "hand_r", "foot_l", "foot_r", "head")
+    steps = set()
+    for i in range(1, len(frames)):
+        for w in ("tori", "uke"):
+            if any(math.dist(getattr(frames[i - 1], w)[b][1], getattr(frames[i], w)[b][1]) > SMOOTH_JUMP_M for b in probes):
+                steps.add(i)
+    if not steps:
+        return frames
+    window = sorted({j for i in steps for j in range(i - SMOOTH_RADIUS, i + SMOOTH_RADIUS) if 0 < j < len(frames) - 1})
+    state = {w: [_fighter_state(points, getattr(s, w), getattr(s, f"{w}_pose")) for s in frames] for w in ("tori", "uke")}
+    weights = (1.0, 4.0, 6.0, 4.0, 1.0)
+    out = list(frames)
+    for j in window:
+        new = {}
+        for w in ("tori", "uke"):
+            idx = [min(max(j + d, 0), len(frames) - 1) for d in (-2, -1, 0, 1, 2)]
+            rots = [state[w][k][0] for k in idx]
+            names = set().union(*rots)
+            rot = {n: _blend_rot([r.get(n, IDENTITY) for r in rots], weights) for n in names}
+            q = _blend_rot([state[w][k][1] for k in idx], weights)
+            pel = tuple(sum(weights[m] * state[w][k][2][i] for m, k in enumerate(idx)) / 16.0 for i in range(3))
+            body = forward_kinematics(points, rot)
+            pose = {n: _unit(_sub(body[n][1], body[n][0])) for n in names}
+            world = place(points, body, Root(pel[0], pel[1], z=pel[2], quat=q))
+            new[w] = (world, pose)
+        s = frames[j]
+        out[j] = replace(s, tori=new["tori"][0], uke=new["uke"][0], tori_pose=new["tori"][1], uke_pose=new["uke"][1])
+    return out
+
+
 def _solve_frames(points: Points, clip: ThrowClip) -> List[SolvedKey]:
+    frames = _solve_frames_raw(points, clip)
+    for _ in range(SMOOTH_PASSES):                # each pass spreads a step further; stop when none is left
+        smoothed = smooth_steps(points, frames)
+        if smoothed is frames:
+            break
+        frames = smoothed
+    return frames
+
+
+def _solve_frames_raw(points: Points, clip: ThrowClip) -> List[SolvedKey]:
     cleared = clear_clip_keys(points, clip)
     keys = [s for _, s in cleared]
     out: List[SolvedKey] = []
@@ -667,7 +749,7 @@ def _solve_frames(points: Points, clip: ThrowClip) -> List[SolvedKey]:
             tori = _between(points, ka.tori, sa.tori_pose, sa.tori, kb.tori, sb.tori_pose, sb.tori, t)
             uke = _between(points, ka.uke, sa.uke_pose, sa.uke, kb.uke, sb.uke_pose, sb.uke, t)
             built = Key(f, ka.phase, tori, uke)
-            if carry is not None:                                 # start from the fixes found one frame earlier
+            if carry is not None and CARRY:                       # start from the fixes found one frame earlier
                 w = (kb.frame - f) / (kb.frame - f + 1.0)
                 tori, uke = _carry(carry[0].tori, carry[1].tori, tori, w), _carry(carry[0].uke, carry[1].uke, uke, w)
             s = solve_key(points, Key(f, ka.phase, tori, uke))
@@ -675,7 +757,12 @@ def _solve_frames(points: Points, clip: ThrowClip) -> List[SolvedKey]:
             ahead = (sb, kb.frame - f)
             if (any(o[2].depth_m > AIM_M for o in overlaps(Key(f, ka.phase, tori, uke), s))
                     or _jump(s, prev) > 0.0 or _jump(s, *ahead) > 0.0):
-                k2, s = clear_key(points, Key(f, ka.phase, tori, uke), rounds=10, lookahead=False, prev=prev, ahead=ahead)
+                _GENTLE[0] = GENTLE_IN_BETWEENS
+                try:
+                    k2, s = clear_key(points, Key(f, ka.phase, tori, uke), rounds=IN_BETWEEN_ROUNDS, lookahead=False, prev=prev, ahead=ahead,
+                                      home_key=built)
+                finally:
+                    _GENTLE[0] = False
                 tori, uke = k2.tori, k2.uke
             carry = (built, Key(f, ka.phase, tori, uke))
             lift = [max(0.0, -min(min(h[2], e[2]) for b, (h, e) in w.items() if b != "root")) for w in (s.tori, s.uke)]
@@ -942,7 +1029,26 @@ def _de_ashi_barai() -> ThrowClip:
     ))
 
 
-JUDO_CLIPS: Dict[str, ThrowClip] = {c.throw_id: c for c in (
+#: Timing: the keys above were authored fast; at that pace hands and heads moved 6-11 m/s for several frames (the arena
+#: saw 20 cm jumps). Every clip is played 1.5 times slower, an ASSUMED pace for a throw from kumikata to the landing in
+#: about 1.2-1.5 s.
+TIME_SCALE = 1.5
+
+
+KAKE_SCALE = 1.5                   # the entry and the execution (steps, reap, sweep, loading) get another 1.5: limbs move fastest there
+
+
+def _slow(clip: ThrowClip, k: float = TIME_SCALE) -> ThrowClip:
+    out, t, prev = [], 0.0, None
+    for key in clip.keys:
+        if prev is not None:
+            t += (key.frame - prev.frame) * k * (KAKE_SCALE if key.phase in ("tsukuri", "kake") else 1.0)
+        out.append(replace(key, frame=round(t)))
+        prev = key
+    return ThrowClip(clip.throw_id, tuple(out))
+
+
+JUDO_CLIPS: Dict[str, ThrowClip] = {c.throw_id: _slow(c) for c in (
     _hip_throw("seoi_nage", Target("upperarm_r", 0.3, (0.0, 0.04, -0.06), pole=(-0.8, -0.2, -0.4), grip="waki"), 1.22, v(1, 0, 0.15),
                _pose(CROUCH, {"trunk": v(0.45, 0, 1)}, _legs(v(0.7, 0.22, -0.7), v(-0.65, 0, -0.75), v(0.7, -0.22, -0.7), v(-0.65, 0, -0.75)))),
     _hip_throw("o_goshi", Target("spine_01", 0.6, (-0.08, -0.12, 0.0), pole=(-0.8, -0.3, 0.0), grip="obi"), 1.05, v(0.9, 0, 0.5), CROUCH,

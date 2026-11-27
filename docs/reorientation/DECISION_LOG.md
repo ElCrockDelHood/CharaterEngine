@@ -1582,6 +1582,12 @@ every throw; named grips (`GRIP_POINT_IDS`) exported per frame with a closed fis
 (`domain/animation/joint_limits.py`, humerus ±90°, femur ±50°, ASSUMED) inside the search; every clip ends kneeling then in kesa-gatame
 (phase `osaekomi`, replacing `end`). Remaining overlaps and joint excess are bounded in the tests and listed in A36 §2d.
 
+**Amendment 4** (2026-11-27, from the Godot arena): uke no longer drifts sideways in in-betweens (drift measured from the
+interpolated in-between), the sleeve hold is kept through the fall (holds may be let go only on the mat), clips play 1.5 times slower
+and the entry and execution 2.25 times. Single-frame hand jumps remain (up to about 0.5 m in the hip throws); smoothing, smaller fixes
+and stronger jump penalties were tried and switched off because each brought the bodies back into each other. Next: solve each throw's
+whole trajectory at once. A36 §2e.
+
 **Date**: 2026-11-16 · **Status**: FINAL (opt-in; poses PLACEHOLDER, values reversible)
 
 ---
