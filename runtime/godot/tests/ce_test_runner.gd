@@ -886,6 +886,40 @@ class Runner extends Node:
 					"%d events, pelvis gap %.4f m, facing error %.3f deg, %s" % [jevents.size(), jgap, jface,
 					jevents[0].get("residual", {}) if not jevents.is_empty() else "-"]])
 		jarena.queue_free()
+		# Keyboard path of judo_arena.tscn (player_control): the keys reach tori, an engagement is not a dead end.
+		var parena2 := CEJudoArena.build(game_tpose)
+		parena2.autostep = false
+		parena2.player_control = true
+		parena2.log_events = false
+		tree_root.add_child(parena2)
+		var ptori: CEJudoLocomotion = parena2.fighters["tori"]
+		Input.action_press("ce_judo_fwd")
+		for _i in range(5):
+			parena2.step_once()
+		Input.action_release("ce_judo_fwd")
+		var p_fwd := ptori.history.size() > 0 and str(ptori.history[0][1]) == "tsugi_fwd"
+		Input.action_press("ce_judo_turn_l90")
+		for _i in range(40):
+			parena2.step_once()
+		Input.action_release("ce_judo_turn_l90")
+		var p_turn := false
+		for h in ptori.history:
+			p_turn = p_turn or str(h[1]) == "turn_l90"
+		parena2.reset()
+		var pg := 0
+		while not parena2.engaged and pg < 1800:
+			parena2.step_once()
+			pg += 1
+		var p_eng := parena2.engaged
+		Input.action_press("ce_judo_back")
+		parena2.step_once()
+		Input.action_release("ce_judo_back")
+		var p_released := not parena2.engaged and str(ptori.clip) == "tsugi_back"
+		var p_hud := parena2.hud_text()
+		runner.check("judo arena keyboard: W / Z reach tori, the engagement is released by a step, HUD lists keys and state", func():
+			return [p_fwd and p_turn and p_eng and p_released and p_hud.contains("Z/C") and p_hud.contains("enganches"),
+					"fwd %s, turn90 %s, engaged %s, released by S %s, tori history %s" % [p_fwd, p_turn, p_eng, p_released, ptori.history]])
+		parena2.queue_free()
 
 		# ---- block body (Blender-built capsule mesh on CE-GAME-v1) --------------------
 		var bch := CECharacter.new()

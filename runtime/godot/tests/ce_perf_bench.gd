@@ -73,6 +73,7 @@ class Bench extends Node:
 	## the start so the whole timed window is footwork.
 	func run_judo_arena() -> void:
 		var arena := CEJudoArena.build(GAME_GLB)
+		arena.log_events = false
 		add_child(arena)
 		var times: Array = []
 		var resets := 0
@@ -80,17 +81,7 @@ class Bench extends Node:
 		for f in range(WARMUP + FRAMES):
 			await get_tree().process_frame
 			if arena.engaged and arena.settle_k >= int(arena.table["engage"]["settle_frames"]):
-				for fid in arena.fighters:
-					var m: CEJudoLocomotion = arena.fighters[fid]
-					var s: Vector3 = arena.tori_start if fid == "tori" else arena.uke_start
-					m.x = s.x
-					m.y = s.y
-					m.yaw = s.z
-					m.clip = CEJudoLocomotion.IDLE
-					m.start_frame = 0
-				arena.frame = 0
-				arena.engaged = false
-				arena.settle_k = 0
+				arena.reset()
 				resets += 1
 			var t := Time.get_ticks_usec()
 			if f >= WARMUP:

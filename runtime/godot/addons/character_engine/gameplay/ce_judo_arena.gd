@@ -3,9 +3,11 @@
 ##
 ## Kept apart from the Souls arena. Both fighters run CEJudoLocomotion at 60 Hz in _physics_process (tori decides first
 ## on a shared frame, as in Python's settle). Uke always settles by the planner; tori too, unless `player_control`:
-## W/S tsugi-ashi forward / back, A/D tsugi-ashi left / right, Q/E turn 45 (Shift: 90), R ayumi-ashi.
+## W/S tsugi-ashi forward / back, A/D tsugi-ashi left / right, Q/E turn 45, Z/C turn 90, R ayumi-ashi, T back to the start.
 ## On engagement the residual to the throws' frame 0 (uke at 0.78 m in front of tori, facing it) is closed by moving
 ## uke's root over SETTLE_FRAMES; that blend slides uke's feet (open item in docs/architecture/JUDO_LOCOMOTION_Q0_PROPOSAL.md).
+## Throws are not played in Godot yet (judo thread): with `player_control` any step key breaks the engagement again, so the
+## footwork stays playable. Every decision and engagement is printed (prefix "[judo]") for the run log.
 class_name CEJudoArena
 extends Node3D
 
@@ -13,8 +15,10 @@ signal engage(event: Dictionary)
 
 const ACTIONS := {
 	"ce_judo_fwd": KEY_W, "ce_judo_back": KEY_S, "ce_judo_left": KEY_A, "ce_judo_right": KEY_D,
-	"ce_judo_turn_l": KEY_Q, "ce_judo_turn_r": KEY_E, "ce_judo_ayumi": KEY_R, "ce_judo_wide": KEY_SHIFT,
+	"ce_judo_turn_l": KEY_Q, "ce_judo_turn_r": KEY_E, "ce_judo_turn_l90": KEY_Z, "ce_judo_turn_r90": KEY_C,
+	"ce_judo_ayumi": KEY_R, "ce_judo_reset": KEY_T,
 }
+const HELP := "TORI (azul): W/S tsugi-ashi adelante/atras   A/D tsugi-ashi izq/der   Q/E giro 45   Z/C giro 90   R ayumi-ashi   T reiniciar"
 const TORI_COLOR := Color(0.25, 0.45, 0.9)
 const UKE_COLOR := Color(0.9, 0.35, 0.28)
 
@@ -34,6 +38,8 @@ var frame := 0
 var frames_stepped := 0
 var engaged := false
 var engage_event: Dictionary = {}
+var engagements := 0
+var log_events := true                 # print "[judo] ..." lines (decisions, engage, release) for the run log
 var settle_k := 0
 var hud: Label
 var camera: Camera3D
@@ -94,15 +100,24 @@ func _build_scene() -> void:
 		if show_hud:
 			var layer := CanvasLayer.new()
 			add_child(layer)
+			var panel := PanelContainer.new()
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(0, 0, 0, 0.6)
+			sb.set_content_margin_all(10)
+			panel.add_theme_stylebox_override("panel", sb)
+			panel.position = Vector2(12, 12)
+			layer.add_child(panel)
 			hud = Label.new()
-			hud.position = Vector2(16, 16)
-			layer.add_child(hud)
+			hud.add_theme_font_size_override("font_size", 16)
+			hud.add_theme_color_override("font_color", Color(1, 1, 1))
+			panel.add_child(hud)
+	if log_events:
+		print("[judo] arena ready: player_control=%s, tori %s, uke %s" % [player_control, tori_start, uke_start])
 	_pose_all()
 
 
-## Keyboard -> clip for tori at a clip boundary ("" = let the planner decide is not used: idle when no key).
+## Keyboard -> clip for tori at a clip boundary (idle when no key).
 func player_clip() -> String:
-	var wide := Input.is_action_pressed("ce_judo_wide")
 	if Input.is_action_pressed("ce_judo_fwd"):
 		return "tsugi_fwd"
 	if Input.is_action_pressed("ce_judo_back"):
@@ -111,10 +126,14 @@ func player_clip() -> String:
 		return "tsugi_left"
 	if Input.is_action_pressed("ce_judo_right"):
 		return "tsugi_right"
+	if Input.is_action_pressed("ce_judo_turn_l90"):
+		return "turn_l90"
+	if Input.is_action_pressed("ce_judo_turn_r90"):
+		return "turn_r90"
 	if Input.is_action_pressed("ce_judo_turn_l"):
-		return "turn_l90" if wide else "turn_l45"
+		return "turn_l45"
 	if Input.is_action_pressed("ce_judo_turn_r"):
-		return "turn_r90" if wide else "turn_r45"
+		return "turn_r45"
 	if Input.is_action_pressed("ce_judo_ayumi"):
 		return "ayumi_fwd"
 	return CEJudoLocomotion.IDLE
@@ -129,13 +148,28 @@ func _physics_process(_delta: float) -> void:
 func step_once() -> void:
 	var t: CEJudoLocomotion = fighters["tori"]
 	var u: CEJudoLocomotion = fighters["uke"]
+	var key := player_clip() if player_control else ""
+	if player_control and Input.is_action_just_pressed("ce_judo_reset"):
+		reset()
+	if engaged and player_control and key != CEJudoLocomotion.IDLE:
+		release()
 	if not engaged:
-		t.decide(frame, u.destination(), player_clip() if player_control else "")
+		var nt := t.history.size()
+		var nu := u.history.size()
+		t.decide(frame, u.destination(), key)
 		u.decide(frame, t.destination())
+		if log_events:
+			if t.history.size() > nt:
+				print("[judo] frame %d tori -> %s" % [frame, t.clip])
+			if u.history.size() > nu:
+				print("[judo] frame %d uke -> %s" % [frame, u.clip])
 		if t.clip == CEJudoLocomotion.IDLE and u.clip == CEJudoLocomotion.IDLE \
 				and CEJudoLocomotion.engaged(t.base(), u.base(), table["engage"]):
 			engaged = true
+			engagements += 1
 			engage_event = handoff(t, u, frame)
+			if log_events:
+				print("[judo] frame %d ENGAGED %s residual %s" % [frame, engage_event["position_id"], engage_event["residual"]])
 			engage.emit(engage_event)
 	elif settle_k < int(table["engage"]["settle_frames"]):
 		settle_k += 1
@@ -143,6 +177,37 @@ func step_once() -> void:
 	if not engaged:
 		frame += 1
 	frames_stepped += 1
+
+
+## Leave the engagement (tori stepped away): uke keeps where the settle blend put it; both replan from there.
+func release() -> void:
+	var u: CEJudoLocomotion = fighters["uke"]
+	var off := settle_offset()
+	u.x += off.x
+	u.y += off.y
+	u.yaw += off.z
+	engaged = false
+	settle_k = 0
+	engage_event = {}
+	if log_events:
+		print("[judo] frame %d engagement released by tori" % frame)
+
+
+## Both fighters back to their start positions, idle.
+func reset() -> void:
+	for fid in fighters:
+		var m: CEJudoLocomotion = fighters[fid]
+		var s: Vector3 = tori_start if fid == "tori" else uke_start
+		m.x = s.x
+		m.y = s.y
+		m.yaw = s.z
+		m.clip = CEJudoLocomotion.IDLE
+		m.start_frame = frame
+	engaged = false
+	settle_k = 0
+	engage_event = {}
+	if log_events:
+		print("[judo] frame %d reset" % frame)
 
 
 ## Same fields as Python's judo_locomotion.handoff (ce-judo-engage/1).
@@ -181,10 +246,19 @@ func _pose_all() -> void:
 	camera.position = mid + side * (2.6 + 0.4 * a.distance_to(b)) + Vector3(0, 1.4, 0)
 	camera.look_at(mid + Vector3(0, 0.9, 0), Vector3.UP)
 	if hud != null:
-		var t: CEJudoLocomotion = fighters["tori"]
-		var u: CEJudoLocomotion = fighters["uke"]
-		hud.text = "frame %d   tori %s   uke %s   %s\nW/S/A/D tsugi-ashi  Q/E turn 45 (Shift 90)  R ayumi-ashi  (player_control %s)" % [
-				frame, t.clip, u.clip, "ENGAGED -> %s" % engage_event.get("position_id", "") if engaged else "", player_control]
+		hud.text = hud_text()
+
+
+func hud_text() -> String:
+	var t: CEJudoLocomotion = fighters["tori"]
+	var u: CEJudoLocomotion = fighters["uke"]
+	var rel := CEJudoLocomotion.relative(t.base(), u.base())
+	var state := "uke (rojo) se acerca solo hasta la distancia de agarre (%.2f m)" % float(table["engage"]["distance_m"])
+	if engaged:
+		state = "EN GUARDIA: %s = frame 0 de los throws. Los throws todavia no se juegan en Godot (hilo de judo). Muevase para soltar." % engage_event.get("position_id", "")
+	var help := HELP if player_control else "DEMO: los dos se acercan solos (player_control desactivado)"
+	return "%s\n%s\ntori %s   uke %s   distancia %.2f m   lateral %+.2f m   angulo %+.0f   enganches %d   frame %d" % [
+			help, state, t.clip, u.clip, rel.x, rel.y, rel.z, engagements, frame]
 
 
 func _build_floor() -> void:
