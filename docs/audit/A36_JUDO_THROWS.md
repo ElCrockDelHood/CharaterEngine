@@ -182,6 +182,32 @@ than the assumed 50°; the kesa keys about 7 mm (the forearm under uke's neck). 
 kumikata. Hip throws only break balance with the 60 N·s pull: the model does not yet let tori's hips lift uke's feet.
 Next: grip fighting (reach, cut, break, settle) and kuzushi as movement of their own.
 
+## 2e. Fixes from the Godot arena (2026-11-27)
+
+The locomotion thread plays the five throws in `judo_arena` and reported: uke pushed 17 cm sideways in in-betweens, the
+`grips` map empty during the fall, and hands jumping up to 20 cm in one frame.
+
+* **Uke drift**: in-betweens start from the fixes of the frame before; the drift cost was measured from that carried key,
+  so it grew frame after frame. It is now measured from the in-between as interpolated (`clear_key(home_key=...)`).
+* **Grips in the fall**: a slipping hold may be let go only once uke is on the mat (`_MAY_RELEASE` = landing, osaekomi);
+  during the fall tori keeps the sleeve.
+* **Speed**: every clip plays 1.5 times slower (`TIME_SCALE`) and the entry and execution another 1.5 (`KAKE_SCALE`).
+* **Tried and switched off** (switches kept, documented): blending sudden steps over a few frames (`SMOOTH_PASSES`) took
+  the speeds under 15 m/s but brought the bodies back into each other (up to 20 cm); small nudges only on in-betweens
+  (`GENTLE_IN_BETWEENS`), no carried fixes (`CARRY`), fewer rounds and a twentyfold jump penalty each traded one problem
+  for the other. Frame-by-frame search has reached its limit here: the next step is to solve the whole trajectory of a
+  throw at once (contact, grips, joint ranges and smoothness together).
+
+Every frame now (`python scripts/bake_judo_clips.py`):
+
+| Throw | Frames | Overlap over 5 mm | Worst | Elbow / knee past range | Worst | Fastest point |
+|---|---|---|---|---|---|---|
+| Seoi-nage | 181 | 17 | 9.6 cm | 31 | 34° | 27.9 m/s |
+| O-goshi | 181 | 24 | 5.3 cm | 32 | 20° | 31.4 m/s |
+| O-soto-gari | 160 | 3 | 3.9 cm | 0 | 0° | 21.7 m/s |
+| O-uchi-gari | 160 | 5 | 2.1 cm | 22 | 51° | 21.0 m/s |
+| De-ashi-barai | 148 | 3 | 5.8 cm | 1 | 4° | 14.9 m/s |
+
 ## 3. References for the poses, and their limit
 
 Read: the technique descriptions of the five throws in Wikipedia (kuzushi, tsukuri and kake of o-goshi; the stepping and
