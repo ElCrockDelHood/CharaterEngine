@@ -57,6 +57,18 @@ ENGAGE_BEARING_DEG = 22.5       # half the smallest turn
 TURN90_ABOVE_DEG = 67.5         # half-way between the two turns
 SETTLE_FRAMES = 9               # 0.15 s: the residual is closed by a root blend (open item in the spec)
 
+#: Opponent behaviour for the Godot arena (CEJudoOpponent), all ASSUMED (owner 2026-11-27: the opponent must seek a grip,
+#: circle, vary distance and rhythm, not mirror). Probabilities per decision; the draw is seeded (Decision 44).
+OPPONENT: Mapping[str, object] = {
+    "aggression": 0.6,          # chance to close in when out of range
+    "circle": 0.25,             # chance to step sideways (tai-sabaki around the opponent) at middle range
+    "feint": 0.12,              # step in and straight back out
+    "back_off": 0.35,           # chance to keep distance when the other steps in while already in range
+    "hold": 0.7,                # chance to stay in guard once in range (otherwise re-adjust)
+    "pause_frames": [0, 24],    # rhythm: idle frames drawn after each decision
+    "preferred_side": "migi",   # right-handed: circles to its own left (towards the other's right sleeve)
+}
+
 SIDES = ("l", "r")
 FOOT_POINTS: Mapping[str, Tuple[str, ...]] = {"L": ("foot_l", "ball_l", "ball_l.tail"),
                                               "R": ("foot_r", "ball_r", "ball_r.tail")}
@@ -214,7 +226,9 @@ class LocoFrame:
 def solve_frame(points: Points, st: Stance, clip: LocoClip, frame: int) -> LocoFrame:
     feet = feet_at(st, clip, frame)
     (sl, _, pl), (sr, _, pr) = feet["l"], feet["r"]
-    yaw = (sl.yaw + sr.yaw) / 2
+    # A turn is one motion of the hips over the whole clip, not two half-turns that stop between the feet (owner
+    # 2026-11-27: "toco una sola vez y hace 2 movimientos de giro"); the feet still turn one after the other.
+    yaw = clip.delta[2] * smoothstep(frame / clip.frames) if clip.delta[2] else (sl.yaw + sr.yaw) / 2
     cx, cy = (sl.x + sr.x) / 2, (sl.y + sr.y) / 2
     ox, oy = _rot2(-st.centre[0], -st.centre[1], yaw)          # the pelvis sits where it does over the stance centre
     px, py = cx + ox, cy + oy
@@ -444,6 +458,7 @@ def clip_table(points: Points) -> Dict[str, object]:
     return {"schema": SCHEMA, "fps": FPS, "provenance": PROVENANCE.value, "position_id": POSITION_ID,
             "probe_bones": list(PROBES), "rest_pose": "tpose",
             "stance": {"pelvis_z": round(st.pelvis_z, 6), "centre": _r(st.centre), "ankle_z": round(st.ankle_z, 6)},
+            "opponent": dict(OPPONENT),
             "engage": {"distance_m": ENGAGE_DISTANCE_M, "tol_m": ENGAGE_TOL_M, "bearing_deg": ENGAGE_BEARING_DEG,
                        "ayumi_stride_m": AYUMI_STRIDE_M, "turn90_above_deg": TURN90_ABOVE_DEG,
                        "settle_frames": SETTLE_FRAMES},

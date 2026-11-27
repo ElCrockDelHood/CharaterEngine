@@ -833,6 +833,7 @@ class Runner extends Node:
 			var ja := CEJudoArena.build(game_tpose)
 			ja.animate = false
 			ja.autostep = false
+			ja.uke_ai = false
 			ja.tori_start = Vector3(float(st["tori"][0]), float(st["tori"][1]), float(st["tori"][2]))
 			ja.uke_start = Vector3(float(st["uke"][0]), float(st["uke"][1]), float(st["uke"][2]))
 			tree_root.add_child(ja)
@@ -865,6 +866,7 @@ class Runner extends Node:
 		var jarena := CEJudoArena.build(game_tpose)
 		jarena.autostep = false
 		jarena.show_hud = false
+		jarena.uke_ai = false
 		tree_root.add_child(jarena)
 		var jevents := []
 		jarena.engage.connect(func(ev: Dictionary) -> void: jevents.append(ev))
@@ -890,6 +892,7 @@ class Runner extends Node:
 		var parena2 := CEJudoArena.build(game_tpose)
 		parena2.autostep = false
 		parena2.player_control = true
+		parena2.uke_ai = false
 		parena2.log_events = false
 		tree_root.add_child(parena2)
 		var ptori: CEJudoLocomotion = parena2.fighters["tori"]
@@ -920,6 +923,62 @@ class Runner extends Node:
 			return [p_fwd and p_turn and p_eng and p_released and p_hud.contains("Z/C") and p_hud.contains("enganches"),
 					"fwd %s, turn90 %s, engaged %s, released by S %s, tori history %s" % [p_fwd, p_turn, p_eng, p_released, ptori.history]])
 		parena2.queue_free()
+		# One press = exactly one clip, for every key (owner 2026-11-27: one tap of a turn key gave two turns).
+		var once_bad := []
+		var all_keys := {}
+		all_keys.merge(CEJudoArena.STEP_KEYS)
+		all_keys.merge(CEJudoArena.ONCE_KEYS)
+		for action in all_keys:
+			for hold in [1, 6, 40]:
+				if CEJudoArena.STEP_KEYS.has(action) and hold > 20:
+					continue                                    # a held step key repeats on purpose
+				var oa := CEJudoArena.build(game_tpose)
+				oa.animate = false
+				oa.autostep = false
+				oa.player_control = true
+				oa.uke_ai = false
+				oa.log_events = false
+				oa.uke_start = Vector3(0.0, -6.0, 180.0)         # far: the planner keeps uke away from tori's clips
+				tree_root.add_child(oa)
+				var ot: CEJudoLocomotion = oa.fighters["tori"]
+				Input.action_press(action)
+				for _i in range(hold):
+					oa.step_once()
+				Input.action_release(action)
+				for _i in range(150):
+					oa.step_once()
+				if ot.history.size() != 1 or str(ot.history[0][1]) != str(all_keys[action]):
+					once_bad.append("%s held %d: %s" % [action, hold, ot.history])
+				oa.queue_free()
+		runner.check("judo arena keyboard: one press = exactly one step or turn (tap, short and long hold)", func():
+			return [once_bad.is_empty(), "%d keys, problems %s" % [all_keys.size(), once_bad]])
+		# Opponent AI: seeded and deterministic (Decision 44), not a mirror of tori.
+		var runs := []
+		for sd in [7, 7, 8]:
+			var aa := CEJudoArena.build(game_tpose)
+			aa.animate = false
+			aa.autostep = false
+			aa.player_control = true
+			aa.tori_ai = true
+			aa.ai_seed = sd
+			aa.log_events = false
+			tree_root.add_child(aa)
+			for _i in range(1800):
+				aa.step_once()
+			runs.append({"tori": str((aa.fighters["tori"] as CEJudoLocomotion).history),
+					"uke": str((aa.fighters["uke"] as CEJudoLocomotion).history),
+					"uke_h": (aa.fighters["uke"] as CEJudoLocomotion).history.duplicate(), "eng": aa.engagements})
+			aa.queue_free()
+		var kinds := {}
+		for h in runs[0]["uke_h"]:
+			kinds[str(h[1])] = true
+		runner.check("judo opponent AI: same seed = same fight, another seed differs, uke circles and is not a mirror", func():
+			var same: bool = runs[0]["tori"] == runs[1]["tori"] and runs[0]["uke"] == runs[1]["uke"]
+			var differs: bool = runs[0]["uke"] != runs[2]["uke"]
+			var varied := kinds.has("tsugi_left") or kinds.has("tsugi_right")
+			return [same and differs and varied and runs[0]["uke"] != runs[0]["tori"] and int(runs[0]["eng"]) > 0,
+					"seed 7 twice identical %s, seed 8 differs %s, uke clips %s, engagements %d / %d / %d" % [same, differs,
+					kinds.keys(), runs[0]["eng"], runs[1]["eng"], runs[2]["eng"]]])
 
 		# ---- block body (Blender-built capsule mesh on CE-GAME-v1) --------------------
 		var bch := CECharacter.new()
