@@ -30,7 +30,17 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Mapping, Optional, Sequence, Tuple
 
 from ..anatomy.reference.source import ProvenanceState
-from ..rigging.hand_poses import HAND_POSES, IDENTITY, Quat, Vec, _sub, _unit, hand_pose_rotations, quat_axis_angle, quat_rotate
+from ..rigging.hand_poses import (
+    HAND_POSES,
+    IDENTITY,
+    Quat,
+    Vec,
+    _sub,
+    _unit,
+    hand_pose_rotations,
+    quat_axis_angle,
+    quat_rotate,
+)
 from . import judo_clips as jc
 from .clip_qa import DEFAULT_THRESHOLDS, feet_qa
 from .foot_lock import two_bone_ik
