@@ -16,6 +16,7 @@ extends SceneTree
 
 const WARMUP := 60
 const FRAMES := 300
+const JUDO_FRAMES := 1500       # judo arena: approach, grip fight, guard, throws, uke down
 const BODY_VERTS := 7998   # triangle list without index: multiple of 3
 const FACE_GRID := 40
 const ANIM_CANON := ["HUMERUS_L", "HUMERUS_R", "RADIUS_L", "RADIUS_R", "FEMUR_L", "FEMUR_R", "TIBIA_L", "TIBIA_R",
@@ -68,24 +69,31 @@ class Bench extends Node:
 		await run_judo_arena()
 		finish()
 
-	## The judo footwork arena (Decision 90, PF-1 Q0 for the slice): tori and uke with block bodies, baked footwork
-	## clips and root motion, HUD, stepped at 60 Hz by physics from 3 m apart; when they engage the pair is reset to
-	## the start so the whole timed window is footwork.
+	## The judo arena (Decisions 90 / 91, PF-1 Q0 for the slice): tori and uke with block bodies, footwork, live arms,
+	## the grip fight and the throws (judo thread's data), HUD. The demo throws the five techniques in order; the arena is
+	## stepped once per rendered frame, so every timed frame carries one 60 Hz step and the window covers the approach,
+	## the grip fight, the guard, throws and uke on the mat (states counted in the report).
 	func run_judo_arena() -> void:
 		var arena := CEJudoArena.build(GAME_GLB)
 		arena.log_events = false
+		arena.autostep = false
+		arena.player_control = true
+		arena.tori_ai = true
+		arena.showcase = 0
+		arena.uke_start = Vector3(0.0, -1.4, 180.0)
+		arena.demo_hold_frames = 20
 		add_child(arena)
+		await get_tree().process_frame
 		var times: Array = []
-		var resets := 0
+		var states := {}
 		var t_prev := Time.get_ticks_usec()
-		for f in range(WARMUP + FRAMES):
+		for f in range(WARMUP + JUDO_FRAMES):
+			arena.step_once()
 			await get_tree().process_frame
-			if arena.engaged and arena.settle_k >= int(arena.table["engage"]["settle_frames"]):
-				arena.reset()
-				resets += 1
 			var t := Time.get_ticks_usec()
 			if f >= WARMUP:
 				times.append(float(t - t_prev) / 1000.0)
+				states[arena.state] = int(states.get(arena.state, 0)) + 1
 			t_prev = t
 		times.sort()
 		var avg := 0.0
@@ -93,44 +101,13 @@ class Bench extends Node:
 			avg += v
 		avg /= times.size()
 		var r := {"scenario": "judo_arena_2_bodies", "rig": "game", "characters": 2, "bones_per_character": 66,
-				"face_shapes": -1, "frames": FRAMES, "avg_ms": snappedf(avg, 0.001),
+				"face_shapes": -1, "frames": JUDO_FRAMES, "avg_ms": snappedf(avg, 0.001),
 				"p95_ms": snappedf(times[int(times.size() * 0.95)], 0.001), "fps": snappedf(1000.0 / avg, 0.1),
 				"draw_calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
-				"arena_frames_stepped": arena.frames_stepped, "engagements": resets}
+				"arena_frames_stepped": arena.frames_stepped, "engagements": arena.engagements, "frames_per_state": states}
 		results.append(r)
-		print("  %-26s bones %3d x%d  avg %7.3f ms  p95 %7.3f ms  %6.1f fps  draws %d  (footwork frames %d, engaged %d)" % [
-				r["scenario"], 66, 2, r["avg_ms"], r["p95_ms"], r["fps"], r["draw_calls"], arena.frames_stepped, resets])
-		arena.queue_free()
-		await get_tree().process_frame
-
-	## The Souls arena as shipped (STYLE-SOULS-001): player + Sentinel with block bodies, weapons, baked clips,
-	## HUD, the duel stepped at 60 Hz by physics; the Sentinel fights a passive player.
-	func run_souls_arena() -> void:
-		var data := CEGameplayData.load_default()
-		var arena := CESoulsArena.build(data, GAME_GLB)
-		arena.autoplay_script = {"0": {}}
-		add_child(arena)
-		var times: Array = []
-		var t_prev := Time.get_ticks_usec()
-		for f in range(WARMUP + FRAMES):
-			await get_tree().process_frame
-			var t := Time.get_ticks_usec()
-			if f >= WARMUP:
-				times.append(float(t - t_prev) / 1000.0)
-			t_prev = t
-		times.sort()
-		var avg := 0.0
-		for v in times:
-			avg += v
-		avg /= times.size()
-		var r := {"scenario": "souls_arena_2_bodies", "rig": "game", "characters": 2, "bones_per_character": 66,
-				"face_shapes": -1, "frames": FRAMES, "avg_ms": snappedf(avg, 0.001),
-				"p95_ms": snappedf(times[int(times.size() * 0.95)], 0.001), "fps": snappedf(1000.0 / avg, 0.1),
-				"draw_calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
-				"arena_frames_stepped": arena.frames_stepped}
-		results.append(r)
-		print("  %-26s bones %3d x%d  avg %7.3f ms  p95 %7.3f ms  %6.1f fps  draws %d  (duel frames %d)" % [
-				r["scenario"], 66, 2, r["avg_ms"], r["p95_ms"], r["fps"], r["draw_calls"], arena.frames_stepped])
+		print("  %-26s bones %3d x%d  avg %7.3f ms  p95 %7.3f ms  %6.1f fps  draws %d  (frames per state %s)" % [
+				r["scenario"], 66, 2, r["avg_ms"], r["p95_ms"], r["fps"], r["draw_calls"], states])
 		arena.queue_free()
 		await get_tree().process_frame
 

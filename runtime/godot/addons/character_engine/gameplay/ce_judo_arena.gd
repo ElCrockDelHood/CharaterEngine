@@ -335,6 +335,8 @@ func step_once() -> void:
 			if not fights.is_empty() and animate:      # grip fight first (seeded choice), then the guard
 				var fid := str(fights[(opponents["uke"] as CEJudoOpponent).rng.randi_range(0, fights.size() - 1)])
 				throws.start(fid, t.base(), frame, true, {})
+				if animate:
+					throws.refine(fighters)
 				_set_state("kumite")
 				guard_on_player = true
 			if log_events:
@@ -405,8 +407,13 @@ func try_throw(throw_id: String, combo: String) -> bool:
 	throw_event["attempt"] = {"throw": throw_id, "kuzushi_wanted": entry["kuzushi"], "kuzushi_given": direction,
 			"pull_n_s": pull, "ukemi": ukemi_mode, "success": success, "ai_seed": ai_seed, "frame": frame}
 	throws.start(throw_id, t.base(), frame, success, out)
+	if animate:
+		throws.refine(fighters)
 	_set_state("throw")
 	if log_events:
+		if throws.masked_jumps > 0:
+			print("[judo] frame %d %s: %d hand jumps in the data shown slowed, %d shown as they are (worst %.3f m per data frame)" % [
+					frame, throw_id, throws.masked_jumps, throws.unmaskable, throws.worst_jump_m])
 		print("[judo] frame %d THROW %s kuzushi %s (needs %s) pull %d -> %s" % [frame, throw_id, direction if direction != "" else "-",
 				entry["kuzushi"], pull, "THROWN" if success else "uke resists"])
 	return success
@@ -569,12 +576,12 @@ func hud_text() -> String:
 			st += "\nThrows no bakeados todavia (scripts/bake_judo_throws_godot.py, datos del hilo de judo)."
 	elif state == "kumite":
 		var kf := throws.clip_frame(frame)
-		st = "KUMIKATA (lucha de agarre, %s)  fase %s  frame %d/%d  agarres %s" % [throws.throw_id, throws.phase_at(kf), kf,
-				throws.last_frame(), throws.grips_at(kf)]
+		st = "KUMIKATA (lucha de agarre, %s)  fase %s  frame %d/%d  agarres %s%s" % [throws.throw_id, throws.phase_at(kf), kf,
+				throws.last_frame(), throws.grips_at(kf), _jump_text()]
 	elif state == "throw" or state == "down":
 		var f := throws.clip_frame(frame)
-		st = "%s  fase %s  frame %d/%d  agarres %s\n%s" % [throws.entry.get("name", throws.throw_id), throws.phase_at(f), f,
-				throws.last_frame(), throws.grips_at(f), _outcome_text()]
+		st = "%s  fase %s  frame %d/%d  agarres %s%s\n%s" % [throws.entry.get("name", throws.throw_id), throws.phase_at(f), f,
+				throws.last_frame(), throws.grips_at(f), _jump_text(), _outcome_text()]
 	var uo: CEJudoOpponent = opponents.get("uke")
 	var help := HELP if player_control else "DEMO (player_control desactivado)"
 	return "%s\n%s   |   estado %s   |   uke IA semilla %d, ultima decision %s\n%s\ntori %s   uke %s   distancia %.2f m   lateral %+.2f m   angulo %+.0f   enganches %d   frame %d" % [
@@ -587,6 +594,14 @@ func _shown_clip(m: CEJudoLocomotion, who: String) -> String:
 	if state == "throw" or state == "down" or state == "kumite" or (state == "guard" and guard_on_player):
 		return str((throws.entry.get("actions", {}) as Dictionary).get(who, throws.throw_id))
 	return m.clip
+
+
+## Hand jumps of the data shown slowed down (visual guard, CEJudoThrowPlayer), so they are not hidden from review.
+func _jump_text() -> String:
+	if throws == null or throws.masked_jumps == 0:
+		return ""
+	return "   [saltos de mano en los datos: %d suavizados, %d sin suavizar (giro largo), peor %.2f m]" % [throws.masked_jumps,
+			throws.unmaskable, throws.worst_jump_m]
 
 
 ## The last attempt's ce-throw/1 outcome in one line (null fields shown as "null").

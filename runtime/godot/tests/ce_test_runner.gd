@@ -1052,6 +1052,7 @@ class Runner extends Node:
 		var rworst_at := ""
 		var rframes := 0
 		var rok := false
+		var rguard := [9.0, "not run", 0, 0]
 		if not rt.is_empty():
 			var rp := CEJudoThrowPlayer.make(rt)
 			var rch := {}
@@ -1072,7 +1073,7 @@ class Runner extends Node:
 				rp.start(str(tid), Vector3.ZERO, 0, true, {})
 				for f in range(rp.last_frame() + 1):
 					for who in ["tori", "uke"]:
-						rp.pose(rloc[who], who, f)
+						rp.pose_at_time(rloc[who], who, float(f))       # data frames exactly (the jump guard is visual)
 						var want: Dictionary = (((rp.entry["per_frame"] as Array)[f] as Dictionary)[who] as Dictionary)["probes"]
 						var c: CECharacter = rch[who]
 						for b in want:
@@ -1083,6 +1084,31 @@ class Runner extends Node:
 								rworst = e
 								rworst_at = "%s@%d %s.%s" % [tid, f, who, b]
 					rframes += 1
+			# visual hand-jump guard: on screen no hand moves more than ~HAND_STEP_MAX_M per displayed frame
+			var gworst := 0.0
+			var gat := ""
+			var gmasked := 0
+			var gunmask := 0
+			for tid in ids:
+				rp.start(str(tid), Vector3.ZERO, 0, true, {})
+				rp.refine(rloc)
+				gmasked += rp.masked_jumps
+				gunmask += rp.unmaskable
+				var prev := {}
+				for i in range(rp.timeline.size()):
+					for who in ["tori", "uke"]:
+						rp.pose(rloc[who], who, i)
+						var c: CECharacter = rch[who]
+						for hb in ["hand_l", "hand_r"]:
+							var hp: Vector3 = c.global_transform * c.skeleton.get_bone_global_pose(c.skeleton.find_bone(hb)).origin
+							var k := "%s.%s" % [who, hb]
+							var tt: float = rp.timeline[i]
+							var raw := absf(tt - roundf(tt)) < 1e-6 and int(rp.step_n[int(roundf(tt))]) == 1 									and float(rp.step_m[int(roundf(tt))]) > CEJudoThrowPlayer.HAND_STEP_MAX_M
+							if prev.has(k) and not raw and (prev[k] as Vector3).distance_to(hp) > gworst:
+								gworst = (prev[k] as Vector3).distance_to(hp)
+								gat = "%s@%d %s" % [tid, i, k]
+							prev[k] = hp
+			rguard = [gworst, gat, gmasked, gunmask]
 			for who in rch:
 				(rch[who] as Node).queue_free()
 				(rloc[who] as Node).queue_free()
@@ -1131,6 +1157,9 @@ class Runner extends Node:
 			var same: bool = a0["trace"] == arm_runs[1]["trace"] and absf(float(a0["hsum"]) - float(arm_runs[1]["hsum"])) < 1e-3
 			return [same and int(a0["active"]) > 20 and float(a0["clear"]) > 0.08,
 					"same %s, frames with a working arm %d, closest hand to the other's body axis %.3f m" % [same, a0["active"], a0["clear"]]])
+		runner.check("judo throws on screen: data hand jumps shown slowed, no hand moves > 10 cm per displayed frame (arc of a slowed step)", func():
+			return [float(rguard[0]) <= 0.10, "worst %.3f m (%s), %d data jumps slowed, %d shown as they are (long-way turn in the data)" % [
+					rguard[0], rguard[1], rguard[2], rguard[3]]])
 		# Opponent AI: seeded and deterministic (Decision 44), not a mirror of tori.
 		var runs := []
 		for sd in [7, 7, 8]:
