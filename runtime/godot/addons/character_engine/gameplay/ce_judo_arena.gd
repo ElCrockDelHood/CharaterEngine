@@ -58,6 +58,7 @@ var settle_k := 0
 var opponents: Dictionary = {}         # "tori" / "uke" -> CEJudoOpponent (seeded)
 var arms: Dictionary = {}              # "tori" / "uke" -> CEJudoArms (live arms during the approach, seeded)
 @export var live_arms := true
+var showcase := -1                     # >= 0: the demo tori throws the techniques in key order (video / review)
 var input_log: Array = []              # [frame, clip] of every keyboard choice (replay with the seed)
 var state := "approach"                # approach | kumite | guard | throw | down
 var guard_on_player := false           # guard pose = the player's held frame (hands stay on the gi after the kumite)
@@ -101,6 +102,9 @@ func _build_scene() -> void:
 	var args := OS.get_cmdline_user_args()          # godot ... res://judo_arena.tscn -- --demo --seed 3
 	if args.has("--demo"):
 		tori_ai = true
+	if args.has("--showcase"):                      # demo that throws 1..5 in order, right kuzushi, enough pull
+		tori_ai = true
+		showcase = 0
 	var si := args.find("--seed")
 	if si >= 0 and si + 1 < args.size():
 		ai_seed = int(args[si + 1])
@@ -417,20 +421,26 @@ func _ai_throw() -> void:
 	var ids: Array = (throws.table["throws"] as Dictionary).keys()
 	ids.sort()
 	var tid := str(ids[o.rng.randi_range(0, ids.size() - 1)])
+	if showcase >= 0:
+		var keys_t: Dictionary = throws.table.get("throw_keys", {})
+		tid = str(keys_t.get(str(showcase % keys_t.size() + 1), tid))
+		showcase += 1
 	var want := str(throws.table["throws"][tid]["kuzushi"])
 	var combo := ""
 	var keys: Dictionary = throws.table.get("kuzushi_keys", {})
 	for k in keys:
 		if str(keys[k]) == want:
 			combo = str(k)
-	if o.rng.randf() > 0.75:
+	if o.rng.randf() > 0.75 and showcase < 0:
 		var all: Array = keys.keys()
 		combo = str(all[o.rng.randi_range(0, all.size() - 1)])
 	var pulls: Array = throws.table.get("pulls_n_s", [20, 40, 60])
 	var need = throws.table["throws"][tid].get("min_pull_n_s")
 	pull_index = o.rng.randi_range(0, pulls.size() - 1)
-	if need != null and o.rng.randf() < 0.8:          # mostly a pull that is enough for this throw
-		pull_index = maxi(pull_index, pulls.find(int(need)))
+	if need != null and (o.rng.randf() < 0.8 or showcase >= 0):   # mostly a pull that is enough for this throw
+		for i in range(pulls.size()):                  # JSON numbers are floats: compare as ints
+			if int(pulls[i]) == int(need):
+				pull_index = maxi(pull_index, i)
 	try_throw(tid, combo)
 
 
@@ -592,8 +602,9 @@ func _outcome_text() -> String:
 	var m = head.get("measured")
 	return "caida %s  %.2f m/s  %.0f J   ukemi %s   cabeza toca %s   carga %s" % [
 			fall["type"] if fall else "null", float(fall["impact_speed_m_s"]) if fall else 0.0, float(fall["energy_j"]) if fall else 0.0,
-			("%s %s" % [uk["type"], "correcta" if uk["correct"] else "fallida"]) if uk else "null", str(head.get("hits_ground")),
-			("%.0f rad/s2, %s g (%s)" % [float(m["angular_rad_s2"]), str(m["linear_g"]), m["source"]]) if m else "null"]
+			("%s %s" % [uk["type"], "correcta" if uk["correct"] else "fallida"]) if uk else "null",
+			"null" if head.get("hits_ground") == null else str(head.get("hits_ground")),
+			("%.0f rad/s2, %s g (%s)" % [float(m["angular_rad_s2"]), "null" if m["linear_g"] == null else str(m["linear_g"]), m["source"]]) if m else "null"]
 
 
 func _build_floor() -> void:
