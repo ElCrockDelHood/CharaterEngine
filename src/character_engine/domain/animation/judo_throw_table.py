@@ -67,7 +67,8 @@ def throw_entry(points: Mapping, throw_id: str, rows: Sequence[Mapping[str, obje
     return {"throw": throw_id, "name": throw.name, "family": throw.family, "kuzushi": throw.kuzushi,
             "frames": len(rows) - 1, "phases": phase_runs([r["phase"] for r in rows]),
             "actions": {"tori": f"{throw_id}__tori", "uke": f"{throw_id}__uke"},
-            "per_frame": frames, "outcomes": outcomes}
+            "per_frame": frames, "outcomes": outcomes,
+            "min_pull_n_s": next((int(p) for p in phys.TORI_PULL_N_S if outcomes[f"{int(p)}"]["ukemi"]["thrown"]), None)}
 
 
 def _world_points(points: Mapping, d: Mapping[str, object]):
@@ -163,7 +164,40 @@ def fight_rows(points: Mapping, clip: jc.ThrowClip) -> List[Dict[str, object]]:
                 side = limb[-1].upper()
                 row[who]["bones_wxyz"] = {**row[who]["bones_wxyz"], **fist[side]}
         out.append({**row, "frame": i, "phase": key.phase, "grips": grips})
-    return out
+    return smooth_hands(points, out)
+
+
+HAND_STEP_MAX_M = 0.05            # ASSUMED: 3 m/s at 60 fps; faster hand frames of the provisional fight are blended
+HAND_BLEND_FRAMES = 8             # frames before a jump over which the arm moves into the next key's pose
+
+
+def _hand_step(points: Mapping, a: Mapping[str, object], b: Mapping[str, object], hand: str) -> float:
+    import math
+
+    return math.dist(_world_points(points, a)[hand][0], _world_points(points, b)[hand][0])
+
+
+def smooth_hands(points: Mapping, rows: List[Dict[str, object]]) -> List[Dict[str, object]]:
+    """Where a hand jumps more than ``HAND_STEP_MAX_M`` in one frame (in the provisional fight: an in-between keeps the
+    clearance search shifted uke sideways on the in-betweens and the key puts it back), the frames before the jump are
+    blended (root lerp, bones slerp) from the pose ``HAND_BLEND_FRAMES`` earlier to the pose after it."""
+    for who in ("tori", "uke"):
+        for i in range(1, len(rows)):
+            if max(_hand_step(points, rows[i - 1][who], rows[i][who], h) for h in ("hand_l", "hand_r")) <= HAND_STEP_MAX_M:
+                continue
+            j0 = max(0, i - HAND_BLEND_FRAMES)
+            a0, a1 = rows[j0][who], rows[i][who]
+            start, end = a0["bones_wxyz"], a1["bones_wxyz"]
+            names = set(start) | set(end)
+            # the jump can be the whole body: the clearance search moved uke sideways on the in-betweens and the key
+            # puts it back; blend root and every bone, the feet stay on the mat (same height, root moves on the ground)
+            for j in range(j0 + 1, i):
+                w = (j - j0) / (i - j0)
+                bones = {b: jc.slerp(start.get(b, (1.0, 0.0, 0.0, 0.0)), end.get(b, (1.0, 0.0, 0.0, 0.0)), w) for b in names}
+                loc = [a0["location"][k] + (a1["location"][k] - a0["location"][k]) * w for k in range(3)]
+                rot = jc.slerp(a0["rotation_wxyz"], a1["rotation_wxyz"], w)
+                rows[j] = {**rows[j], who: {**rows[j][who], "bones_wxyz": bones, "location": loc, "rotation_wxyz": rot}}
+    return rows
 
 
 def fight_entry(points: Mapping, fight_id: str, rows: Sequence[Mapping[str, object]]) -> Dict[str, object]:
