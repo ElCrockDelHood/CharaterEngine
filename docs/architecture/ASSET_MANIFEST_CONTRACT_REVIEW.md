@@ -136,7 +136,8 @@ Además, `verify_sha256` compara la huella con el archivo. No modifica la ficha 
    exportación del juego y **avisar** en el trabajo de Blender.
 4. **Compatibilidad:** los 33 manifiestos actuales tendrían que regenerarse con los campos nuevos (`licence_terms`,
    `quality_level`, `template` y las inserciones de ligamentos). Es automático, porque los genera
-   `scripts/build_anatomy_proxies.py`, y cambia sus SHA-256 publicados en `INDEX.json`.
+   `scripts/build_anatomy_proxies.py`. Cambian solo los archivos `.manifest.json`: las mallas `.obj` y sus SHA-256 quedan
+   iguales, e `INDEX.json` no guarda huellas.
 5. **Alcance:** propongo aprobar ahora §3.1, 3.2, 3.3, 3.4, 3.6, 3.7 y 3.8, y dejar §3.5 (piel pesada) **definido pero no
    vigente** hasta la primera malla real de piel.
 
