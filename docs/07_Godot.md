@@ -4,21 +4,23 @@ Godot consumes the canonical skeleton **only through the glTF 2.0 export**. Noth
 domain knows about Godot; the runtime validator in `runtime/godot/` proves that the neutral
 artifact round-trips correctly.
 
-## Recommended installation (Lenovo T470s · i7-7600U · Intel HD Graphics 620 · 16 GB)
+## Recommended installation (baseline: ASUS N56VB · i3-3120M · GeForce GT 740M 2 GB · 16 GB)
 
 | Item | Recommendation | Why |
 |------|----------------|-----|
 | Version | **Godot 4.7.2 stable** (released 2026-08-18) | Latest maintenance release; 4.8 is still `dev` |
 | Build | `Godot_v4.7.2-stable_win64.exe.zip` (**Standard**, not .NET) | GDScript is enough for the validator; .NET adds the SDK dependency |
 | Also download | `Godot_v4.7.2-stable_win64_console.exe` (inside the same zip) | Prints headless output to the terminal |
-| Renderer | **Compatibility (OpenGL 3.3)** | HD 620 supports OpenGL 4.6 / Vulkan 1.3, but with 128 MB dedicated + shared memory the Compatibility renderer is faster and more stable than Forward+/Mobile |
-| Driver | Latest Intel Graphics driver (Kaby Lake, HD 6xx) from intel.com | Vulkan/OpenGL fixes; Windows Update drivers are often outdated |
+| Renderer | **Compatibility (OpenGL 3.3)** | The GT 740M (Kepler, 2 GB) on NVIDIA 388.73 is a legacy GPU/driver; Compatibility avoids the Vulkan path of Forward+/Mobile and is the stable choice (it was also the choice on the earlier Intel HD 620 machine) |
+| Driver | Keep the working NVIDIA driver (388.73); do not assume a recent driver or CUDA | Kepler is out of NVIDIA's current branches; the project is validated on this driver |
 
 Download: <https://godotengine.org/download/archive/4.7.2-stable/>. Godot is portable:
 unzip anywhere, no installer.
 
-**Installed on this machine (2026-09-29):** `C:\Tools\Godot\Godot_v4.7.2-stable_win64.exe`
-and `C:\Tools\Godot\Godot_v4.7.2-stable_win64_console.exe`.
+**Installed on the baseline machine:** `C:\DEV\Tools\Godot4.7\Godot_v4.7.2-stable_win64.exe`
+and `C:\DEV\Tools\Godot4.7\Godot_v4.7.2-stable_win64_console.exe` (also `C:\DEV\Tools\Godot4.3lts`).
+`scripts/engine_tests.py` picks the newest `C:\DEV\Tools\Godot*` folder, then `C:\Tools\Godot`, or `$CE_GODOT`.
+The 2026-09-29 run below was made on the earlier Intel HD 620 machine (`C:\Tools\Godot\...`).
 
 Last validation run (canonical skeleton at 1.80 m):
 
@@ -42,7 +44,7 @@ python scripts/export_gltf.py                      # builds/gltf/human_adult_206
 cp builds/gltf/human_adult_206.glb runtime/godot/
 
 # 3. Headless validation (exit code 0 = passed)
-GODOT="/c/Tools/Godot/Godot_v4.7.2-stable_win64_console.exe"
+GODOT="/c/DEV/Tools/Godot4.7/Godot_v4.7.2-stable_win64_console.exe"
 "$GODOT" --headless --path runtime/godot --script res://ce_skeleton_validator.gd
 ```
 

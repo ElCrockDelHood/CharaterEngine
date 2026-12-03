@@ -15,7 +15,7 @@ A failing job does not stop the others. Default output ``builds/exports/batch/``
 logged through ``_logrun`` (``logs/<UTC>_batch_export.log``; Godot runs in ``logs/<UTC>_batch_godot.log``).
 
 ``--validate-godot`` runs ``runtime/godot/ce_skeleton_validator.gd`` on each PASS GLB when Godot is found
-(``$CE_GODOT``, ``C:/Tools/Godot``, PATH; same discovery as ``engine_tests.py``); otherwise every job is marked SKIPPED.
+(``$CE_GODOT``, ``C:/DEV/Tools/Godot*``, ``C:/Tools/Godot``, PATH; same discovery as ``engine_tests.py``); otherwise every job is marked SKIPPED.
 """
 
 from __future__ import annotations

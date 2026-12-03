@@ -10,22 +10,25 @@ validation paths work in UPBGE and vanilla Blender:
   adapter in `src/character_engine/infrastructure/blender/` (State Auditor R1.3) to build the
   armature directly from `human_adult_206.json`.
 
-## Recommended installation (Lenovo T470s · i7-7600U · Intel HD Graphics 620 · 16 GB)
+## Baseline machine (ASUS N56VB · i3-3120M · GeForce GT 740M 2 GB · 16 GB · Windows 10)
+
+This is the owner's PC (`docs/USER_PROFILE.md`). UPBGE is **optional** (Decision 40: Godot is the gameplay
+runtime; Blender 3.6 LTS is the authoring reference, Decision 20).
 
 | Item | Recommendation | Why |
 |------|----------------|-----|
-| Primary | **UPBGE 0.50** (based on Blender 5.0.1, released 2026-01) | Current stable; GPU skinning, Vulkan optional |
-| Fallback | **UPBGE 0.44** (based on Blender 4.4) | If the 5.x viewport misbehaves on your driver |
-| Historical | UPBGE 0.36 (Blender 3.6) | The version the repo's Blender adapter was originally validated against (see `MASTER_REORIENTATION_AUDIT.md`); keep only for comparison |
+| Authoring / Path B | **Blender 3.6.23 LTS** portable, `C:\DEV\Tools\Blender\blender.exe` | Project reference; Blender 5.2 gave a black screen on this GPU |
+| UPBGE (optional) | **UPBGE 0.50** (Blender 5.0.1 base), `C:\DEV\Tools\UPBGE0.5\upbge-0.50-windows-x64\blender.exe` | Runs headless (`-b`) and in a small window for the addon suite; **`blenderplayer.exe` crashes** on the GT 740M / NVIDIA 388.73 (four EEVEE shaders, error C1317, Decision 39) |
+| If a UPBGE player is needed | A UPBGE build on a Blender 3.6 base (0.36.x) | Same Blender base as the reference; untested here, so validate it before relying on it |
 | Avoid | Weekly builds (0.53 alpha) | Unstable; not needed for validation |
-| Driver | Latest Intel Graphics driver from intel.com | Blender 5.0 requires OpenGL 4.3 + `GL_ARB_shader_draw_parameters`/`GL_ARB_clip_control`; HD 620 (Kaby Lake) is the **minimum supported** Intel GPU, so an up-to-date driver matters |
-| Backend | Leave OpenGL (default); do not force Vulkan | Vulkan 1.3 works on HD 620 but is newer in Blender; OpenGL is the safer path for headless runs |
+| Viewport | *Solid* shading, headless (`-b`) for validations | 2 GB Kepler GPU; keeps the GPU out of the test runs |
 
 Download: <https://upbge.org/#/download> or the GitHub release
-`upbge-0.50-windows-x64.7z` (needs 7-Zip or `py7zr` to extract).
+`upbge-0.50-windows-x64.7z` (needs 7-Zip or `py7zr` to extract). `scripts/engine_tests.py` finds it under
+`C:\DEV\Tools\UPBGE*`, `C:\Tools\UPBGE` or `$CE_UPBGE`.
 
-**Installed on this machine (2026-09-29):** `C:\Tools\UPBGE\upbge-0.50-windows-x64\blender.exe`
-(Blender 5.0.1 base, `blenderplayer.exe` alongside).
+Historical note: the 2026-09-29 runs below were made on another machine (Lenovo T470s, Intel HD 620,
+`C:\Tools\UPBGE\...`), where `blenderplayer.exe` also worked.
 
 Last validation runs (canonical skeleton at 1.80 m):
 
@@ -38,14 +41,14 @@ Known harmless noise in UPBGE 0.50 background mode: the bundled `bge_netlogic` a
 `register_class(...): already registered as a subclass 'LogicNodeTree'` on start-up. It does not
 affect `bpy` scripts or the exit code.
 
-Hardware notes: the T470s has 16 GB RAM and shared video memory, which is plenty for an
-armature-only scene. EEVEE-Next in 5.x is heavier than the 3.6 EEVEE; for editing use the
-*Solid* viewport shading, and run validations headless (`-b`) so the GPU is not involved.
+Hardware notes: an armature-only scene fits easily in 16 GB RAM and 2 GB VRAM. EEVEE-Next in 5.x is
+heavier than the 3.6 EEVEE; for editing use the *Solid* viewport shading, and run validations headless
+(`-b`) so the GPU is not involved.
 
 ## Workflow
 
 ```bash
-UPBGE="/c/Tools/UPBGE/upbge-0.50-windows-x64/blender.exe"   # or vanilla blender.exe ≥ 3.6
+UPBGE="/c/DEV/Tools/UPBGE0.5/upbge-0.50-windows-x64/blender.exe"   # or /c/DEV/Tools/Blender/blender.exe (3.6)
 
 # Path A — GLB contract
 python scripts/export_gltf.py

@@ -17,7 +17,7 @@ custom property `ce_layer` with its role, on both.
 python scripts/install_blender_addon.py            # copies to every detected addons folder
 python scripts/install_blender_addon.py --zip      # builds a zip for "Install from disk"
 python scripts/install_blender_addon.py --blender C:/DEV/Tools/Blender/blender.exe   # that Blender's user addons ($CE_BLENDER also works)
-python scripts/install_blender_addon.py --target "C:/Tools/UPBGE/upbge-0.50-windows-x64/5.0/scripts/addons"
+python scripts/install_blender_addon.py --target "C:/DEV/Tools/UPBGE0.5/upbge-0.50-windows-x64/5.0/scripts/addons"
 ```
 
 The installer writes `ce_src_path.txt` next to the addon so it can import the pure-Python domain

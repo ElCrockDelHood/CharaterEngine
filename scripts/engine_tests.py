@@ -7,8 +7,9 @@
 Executable discovery (first hit wins):
   Blender : --blender, $CE_BLENDER, C:/Program Files/Blender Foundation/Blender */blender.exe,
             C:/DEV/Tools/Blender/blender.exe (portable 3.6 reference), `blender` on PATH
-  UPBGE   : $CE_UPBGE,   C:/Tools/UPBGE/**/blender.exe,                          `upbge` on PATH
-  Godot   : $CE_GODOT,   C:/Tools/Godot/Godot_v4*_console.exe,                    `godot` on PATH
+  UPBGE   : $CE_UPBGE,   C:/DEV/Tools/UPBGE*/**/blender.exe, C:/Tools/UPBGE/**/blender.exe, `upbge` on PATH
+  Godot   : $CE_GODOT,   C:/DEV/Tools/Godot*/Godot_v4*_console.exe (newest folder first),
+            C:/Tools/Godot/Godot_v4*_console.exe, `godot` on PATH
 If vanilla Blender is not installed, the Blender suite runs on UPBGE's bundled Blender
 (it *is* Blender 5.0.1 + BGE) and the report says so.
 
@@ -56,12 +57,14 @@ def find_blender(explicit: str | None = None) -> Path | None:
 
 def find_upbge() -> Path | None:
     return _first([os.environ.get("CE_UPBGE"),
+                   *sorted(glob.glob(r"C:/DEV/Tools/UPBGE*/**/blender.exe", recursive=True), reverse=True),
                    *sorted(glob.glob(r"C:/Tools/UPBGE/**/blender.exe", recursive=True), reverse=True),
                    shutil.which("upbge")])
 
 
 def find_godot() -> Path | None:
     return _first([os.environ.get("CE_GODOT"),
+                   *sorted(glob.glob(r"C:/DEV/Tools/Godot*/Godot_v4*_console.exe"), reverse=True),
                    *sorted(glob.glob(r"C:/Tools/Godot/Godot_v4*_console.exe"), reverse=True),
                    *sorted(glob.glob(r"C:/Tools/Godot/Godot_v4*.exe"), reverse=True),
                    shutil.which("godot")])

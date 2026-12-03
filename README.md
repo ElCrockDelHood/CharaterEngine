@@ -24,8 +24,8 @@ python scripts/lint.py                 # ruff + architecture guard
 python scripts/export_gltf.py          # builds/gltf/human_adult_206.glb
 ```
 
-Requirements: Python 3.10 or 3.11. Blender/UPBGE and Godot are optional and only needed
-for the runtime validators.
+Requirements: Python 3.10 or 3.11 (contract runtime: **3.10.11**, `PHASE_C_EVIDENCE.md`). Blender/UPBGE and
+Godot are optional and only needed for the runtime validators. Baseline PC and owner context: `docs/USER_PROFILE.md`.
 
 ## Repository map
 
@@ -79,9 +79,11 @@ python scripts/engine_tests.py            # Blender -> UPBGE -> Godot suites (ea
 
 ## Engine tools installed locally
 
-`C:\Tools\Godot\Godot_v4.7.2-stable_win64_console.exe` ·
-`C:\Tools\UPBGE\upbge-0.50-windows-x64\blender.exe` — both validators PASS on the
-1.80 m canonical skeleton (2026-09-29).
+`C:\DEV\Tools\Blender\blender.exe` (3.6.23, reference) ·
+`C:\DEV\Tools\Godot4.7\Godot_v4.7.2-stable_win64_console.exe` ·
+`C:\DEV\Tools\UPBGE0.5\upbge-0.50-windows-x64\blender.exe` — the validators PASS on the
+1.80 m canonical skeleton (first run 2026-09-29 on an Intel HD 620 machine; on the GT 740M baseline
+`blenderplayer.exe` cannot run, Decision 39).
 
 ## Status
 

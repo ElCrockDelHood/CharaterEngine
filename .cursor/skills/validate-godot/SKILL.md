@@ -5,7 +5,7 @@ description: Load the exported skeleton GLB in Godot 4 (headless or editor) and 
 
 # Validate in Godot 4
 
-Requires Godot **4.x standard** build (not .NET). On Intel HD 620 use the
+Requires Godot **4.x standard** build (not .NET). On the baseline GT 740M (and on Intel iGPUs) use the
 **Compatibility (OpenGL 3)** renderer — `runtime/godot/project.godot` already sets it.
 
 ## Headless (CI-style)
@@ -18,7 +18,7 @@ echo "exit=$?"                                             # 0 = passed
 ```
 
 On Windows set the executable path first; on this machine:
-`GODOT="/c/Tools/Godot/Godot_v4.7.2-stable_win64_console.exe"` and use `"$GODOT"` instead of `godot`.
+`GODOT="/c/DEV/Tools/Godot4.7/Godot_v4.7.2-stable_win64_console.exe"` and use `"$GODOT"` instead of `godot`.
 The `_console.exe` variant prints to the terminal; the plain `.exe` does not.
 
 ## In the editor

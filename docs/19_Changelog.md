@@ -32,6 +32,20 @@ All notable changes to Character Engine. Dates are ISO 8601.
   goes onto the source's leg plane); the tucked NinjaJump clips drop from 6.8° to 0.2° and MO-3 passes 84 / 84. The AN-3
   exception is approved by the owner (2026-11-26): all 8 tolerances in force pass.
 
+## [Unreleased] — 2026-11-20 · Baseline PC and tool paths aligned with the owner's machine
+
+### Fixed
+- `scripts/engine_tests.py` (and `batch_export.py`, `install_blender_addon.py`) also discover UPBGE and Godot under
+  `C:/DEV/Tools/UPBGE*` and `C:/DEV/Tools/Godot*` (newest first), where they are installed on the baseline PC;
+  `C:/Tools/...`, `$CE_UPBGE`/`$CE_GODOT` and PATH keep working.
+- `validar_blender_headless.ps1` points to the Blender 3.6 reference (`C:\DEV\Tools\Blender`, Decision 20).
+
+### Changed
+- `docs/06_UPBGE.md`, `docs/07_Godot.md`, README and the Cursor skills describe the baseline PC (ASUS N56VB,
+  GT 740M 2 GB, NVIDIA 388.73; `docs/USER_PROFILE.md`) instead of the Lenovo T470s / Intel HD 620 used for the
+  2026-09-29 runs, which is kept as a historical note. UPBGE 0.50 is marked optional and its blenderplayer limit
+  (Decision 39) is stated where the install is recommended. README states the contract Python runtime 3.10.11.
+
 ## [Unreleased] — 2026-11-05 · Decision 78: jaw pivot at the temporomandibular joint (A32)
 
 ### Changed

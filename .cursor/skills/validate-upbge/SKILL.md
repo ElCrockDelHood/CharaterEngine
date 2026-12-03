@@ -17,7 +17,7 @@ $PY scripts/export_gltf.py
 # flags: --no-fix-tails  (skip rebuilding tails from extras.ce_tail)
 ```
 
-`$UPBGE` = `/c/Tools/UPBGE/upbge-0.50-windows-x64/blender.exe` on this machine (vanilla Blender
+`$UPBGE` = `/c/DEV/Tools/UPBGE0.5/upbge-0.50-windows-x64/blender.exe` on this machine (vanilla Blender
 3.6+/4.x/5.x works too). UPBGE 0.50 prints a harmless `bge_netlogic` `register_class` error in
 background mode; ignore it.
 Everything after `--` goes to the script, not to Blender.

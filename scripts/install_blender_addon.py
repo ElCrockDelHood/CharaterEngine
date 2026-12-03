@@ -34,7 +34,8 @@ def default_targets() -> list[Path]:
                     appdata / "Blender Foundation" / "UPBGE" / "*" / "scripts" / "addons"):
         out += [Path(p) for p in glob.glob(str(pattern))]
     # portable UPBGE install (config next to the executable)
-    for p in glob.glob(r"C:/Tools/UPBGE/**/scripts/addons", recursive=True):
+    for p in (glob.glob(r"C:/DEV/Tools/UPBGE*/**/scripts/addons", recursive=True)
+              + glob.glob(r"C:/Tools/UPBGE/**/scripts/addons", recursive=True)):
         out.append(Path(p))
     return sorted(set(out))
 
