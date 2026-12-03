@@ -10,7 +10,7 @@
    "side": "L",
    "anchors": [
     {
-     "landmark": "proxy_knee_mcl_l_origin",
+     "landmark": "proxy_origin",
      "vertex_or_point": [
       0.0249,
       0.0,
@@ -18,7 +18,7 @@
      ]
     },
     {
-     "landmark": "proxy_knee_mcl_l_insertion",
+     "landmark": "proxy_insertion",
      "vertex_or_point": [
       0.0316,
       0.0,
@@ -26,7 +26,7 @@
      ]
     },
     {
-     "landmark": "proxy_knee_mcl_l_equator",
+     "landmark": "proxy_equator",
      "vertex_or_point": [
       0.02825,
       -0.006,
@@ -36,13 +36,31 @@
    ]
   }
  ],
- "attachments": [],
+ "attachments": [
+  {
+   "ligament": "KNEE_MCL",
+   "origin_bone": "FEMUR",
+   "insertion_bone": "TIBIA"
+  }
+ ],
  "source_units": "m",
  "up": "+Z",
  "forward": "-Y",
  "licence": "Character Engine project-generated proxy (no third-party geometry)",
+ "licence_terms": {
+  "id": "project-generated",
+  "commercial_use": true,
+  "attribution_required": false,
+  "share_alike": false,
+  "internal_only": false
+ },
  "author": "Character Engine, scripts/build_anatomy_proxies.py",
  "origin_url": "scripts/build_anatomy_proxies.py (domain/assets/proxies.py)",
  "provenance": "PLACEHOLDER",
+ "quality_level": "Q0",
+ "template": {
+  "id": "human_male_adult",
+  "stature_m": 1.8
+ },
  "note": "medial epicondyle (half-width ESTIMATE, A20) -> medial tibia; tibial offset PLACEHOLDER"
 }

@@ -1,6 +1,6 @@
 # Judo locomotion for the Q0 vertical slice — proposal
 
-Status: ACCEPTED and implemented (owner 2026-11-26, "ok locomocion judo"; Decision 90). Written as a proposal on
+Status: ACCEPTED and implemented (owner 2026-11-26, "ok locomocion judo"; Decision 91). Written as a proposal on
 2026-11-26; sections 2 and 5 are updated below with what was built. Scope: two judokas on the CE-GAME-v1 game rig in a Godot arena at
 quality level Q0 (GT 740M, `gl_compatibility`). Owner of grips, kuzushi, throws and falls: the judo thread
 (`JUDO_THROWS_PROPOSAL.md`). This document only covers how the fighters move until a throw clip starts.
@@ -89,7 +89,7 @@ Owner: the fighters "se acompañan", "se va hacia la espalda", one turn key gave
 mirrors. Measured causes and the split:
 
 * Ours, fixed: the settle planner made uke retreat whenever tori advanced (the pair drifted towards uke's back); a held key
-  was read again at the end of a turn; the hips turned in two halves. Uke is now a seeded opponent (Decision 91); one press
+  was read again at the end of a turn; the hips turned in two halves. Uke is now a seeded opponent (Decision 92); one press
   is one move; hands close on engagement.
 * The judo thread's data: the stance (`STAND`, nearly straight legs on main, head 7 mm behind the pelvis; their pending
   commit makes it a real jigotai, pelvis 0.855 m, feet ±0.27 m), grips, grip fighting (`kumikata_fight`: reach / cut / break /

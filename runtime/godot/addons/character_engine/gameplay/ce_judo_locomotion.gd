@@ -1,4 +1,4 @@
-## Judo footwork on a CECharacter (Decision 90): plays the Blender-baked clips of data/judo_locomotion.glb and moves
+## Judo footwork on a CECharacter (Decision 91): plays the Blender-baked clips of data/judo_locomotion.glb and moves
 ## the character by the root motion of data/judo_locomotion.json, frame by frame.
 ##
 ## Port of domain/animation/judo_locomotion.py (planner + settle order); the Godot runner replays its reference

@@ -1,4 +1,4 @@
-"""Engine-neutral table of the judo thread's throws for Godot playback (Decision 91).
+"""Engine-neutral table of the judo thread's throws for Godot playback (Decision 92).
 
 Reads, never edits, the judo thread's output: the solved frames of ``judo_clips.frame_table`` (A36) and the throw
 resolution of ``physics/judo.py`` (``ce-throw/1``). Pure Python (no ``bpy``, no I/O); the bake script writes the result.

@@ -1,4 +1,4 @@
-"""Bake the judo footwork clips (Decision 90) with Blender 3.6 into the Godot data folder.
+"""Bake the judo footwork clips (Decision 91) with Blender 3.6 into the Godot data folder.
 
     python scripts/bake_judo_locomotion.py                 # -> runtime/godot/addons/character_engine/data/judo_locomotion.{json,glb}
     python scripts/bake_judo_locomotion.py --check         # exit 1 if the committed JSON is stale (no Blender)

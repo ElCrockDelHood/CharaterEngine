@@ -1,4 +1,4 @@
-## Judo footwork arena (Decision 90, Q0 slice): tori and uke on CE-GAME-v1 step into grip range and hand over to the
+## Judo footwork arena (Decision 91, Q0 slice): tori and uke on CE-GAME-v1 step into grip range and hand over to the
 ## throws' first key (judo thread, A36) with a ce-judo-engage/1 event.
 ##
 ## Kept apart from the Souls arena. Both fighters run CEJudoLocomotion at 60 Hz in _physics_process (tori decides first

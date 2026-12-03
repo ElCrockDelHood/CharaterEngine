@@ -1,4 +1,4 @@
-"""Bake the judo footwork clips (Decision 90) in Blender: one action per clip, every frame keyed.
+"""Bake the judo footwork clips (Decision 91) in Blender: one action per clip, every frame keyed.
 
     blender -b --factory-startup --python runtime/blender/ce_bake_judo_locomotion.py -- --out <judo_locomotion.glb> \
         --spec-sha256 <sha of judo_locomotion.json> [--blend builds/judo_locomotion/judo_locomotion.blend]

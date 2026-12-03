@@ -1,4 +1,4 @@
-## Plays the judo thread's throws on the two fighters (Decision 91): data/judo_throws.{json,glb}.
+## Plays the judo thread's throws on the two fighters (Decision 92): data/judo_throws.{json,glb}.
 ##
 ## Data-driven: the table (ce-judo-throws-godot/1, written by scripts/bake_judo_throws_godot.py from the judo thread's
 ## solve, read-only) gives per throw its phases (runs of frames; repeated labels already merged), the root of both

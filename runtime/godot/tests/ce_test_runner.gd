@@ -16,7 +16,7 @@
 ##     arena spawns them on a fracture and the fight is identical with or without them
 ##   - CESoulsArena builds, maps keys to scenario commands, and plays the Sentinel scenarios like Python
 ##   - Souls clips (baked in Blender): names, lengths, game-rig tracks; retargeted poses equal Python; clip per state
-##   - Judo footwork (Decision 90): baked clips + root motion equal Python on every frame, planted ankles do not slide,
+##   - Judo footwork (Decision 91): baked clips + root motion equal Python on every frame, planted ankles do not slide,
 ##     the settle planner replays the Python scenarios and the arena emits one ce-judo-engage/1 hand-off
 ##   - Block body (Blender capsule mesh): 66-bone skin, <= 4 influences, finite, bound to the skeleton; weapons/markers
 ##   - the D1 reaction library JSON (generated offline in Blender, schema 5) loads: body hits carry a wound, a reaction
@@ -760,7 +760,7 @@ class Runner extends Node:
 			return [ok, "sentinel %s; player %s" % [opp.keys(), ply.keys()]])
 		parena.queue_free()
 
-		# ---- judo footwork (Decision 90: Blender-baked clips + root motion table, planner port) ----
+		# ---- judo footwork (Decision 91: Blender-baked clips + root motion table, planner port) ----
 		var jtable := CEJudoLocomotion.load_table()
 		var jsrc := CEJudoLocomotion.load_source()
 		runner.check("judo footwork: Blender-baked clips, lengths from the table, 66-bone skeleton", func():
@@ -964,7 +964,7 @@ class Runner extends Node:
 				oa.queue_free()
 		runner.check("judo arena keyboard: one press = exactly one move (tap = half step / 22.5 deg, hold = full)", func():
 			return [once_bad.is_empty(), "%d keys, problems %s" % [all_keys.size(), once_bad]])
-		# Throw player + arena states (Decision 91) on a fixture: the footwork clips stand in for a throw, so the state
+		# Throw player + arena states (Decision 92) on a fixture: the footwork clips stand in for a throw, so the state
 		# machine is tested before the judo thread's data is baked. Repeated phase labels are merged by the exporter.
 		var fx_frames := 30
 		var fx_rows := []

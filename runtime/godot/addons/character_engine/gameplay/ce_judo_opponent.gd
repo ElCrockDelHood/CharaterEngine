@@ -1,4 +1,4 @@
-## Judo opponent for the footwork arena (Decision 90): seeks grip range like a fighter, not a mirror.
+## Judo opponent for the footwork arena (Decision 91): seeks grip range like a fighter, not a mirror.
 ##
 ## Owner 2026-11-27: "se acercan los dos por igual ... no se buscan activamente, es todo muy basico y cuadrado". At each
 ## free moment the opponent turns to face the other, then chooses by range: close in (ayumi / tsugi), circle sideways

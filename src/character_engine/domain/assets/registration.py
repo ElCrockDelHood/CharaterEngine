@@ -16,7 +16,7 @@ Guards (numerical, not anatomical tolerances):
   any reflection of a planar set equals a rotation — so the result says ``chirality_checked = False`` and the
   side must come from the asset manifest (``side``) instead.
 
-Fitting tolerances (RMS in mm, …) are not decided here; see ``manifest.TOLERANCES`` (ESTIMATE / pending).
+Fitting tolerances (RMS in mm, …) are not decided here; see ``manifest.fit_tolerances()`` (Decision 89, AN-1 / AN-3).
 """
 
 from __future__ import annotations

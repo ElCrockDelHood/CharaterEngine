@@ -1,4 +1,4 @@
-"""Judo footwork for the Q0 vertical slice (Decision 90): tsugi-ashi, ayumi-ashi and tai-sabaki turns, on CE-GAME-v1.
+"""Judo footwork for the Q0 vertical slice (Decision 91): tsugi-ashi, ayumi-ashi and tai-sabaki turns, on CE-GAME-v1.
 
 Spec: ``docs/architecture/JUDO_LOCOMOTION_Q0_PROPOSAL.md``. Pure Python (no ``bpy``, no I/O). The throws, grips and
 falls belong to the judo thread (``judo_clips.py``, A36); this module only brings the two fighters to the first key of a

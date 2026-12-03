@@ -1,4 +1,4 @@
-"""Godot table of the judo thread's throws (Decision 91): phases, root rows, outcomes, built on a stub solve."""
+"""Godot table of the judo thread's throws (Decision 92): phases, root rows, outcomes, built on a stub solve."""
 
 from __future__ import annotations
 

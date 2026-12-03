@@ -30,6 +30,8 @@ con pesos suaves de calidad; (f) medir y reportar el error del ajuste. Hay que *
 
 ## 3. Contrato de asset (manifiesto)
 
+> **Vigente** (Decisión 90, 2026-12-03) con ajustes: inserciones de ligamentos, `licence_terms` con bloqueo de licencias no comerciales, `quality_level`, procedencia por pieza, `template`, lista cerrada de campos y de landmarks, tolerancias de la Decisión 89. El ejemplo de abajo es el original; el contrato vigente está en `docs/architecture/ASSET_MANIFEST_CONTRACT_REVIEW.md` y en `domain/assets/manifest.py`.
+
 Cada asset entra con un manifiesto JSON (uno por archivo), validado en dominio puro antes de abrir Blender:
 
 ```json

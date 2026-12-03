@@ -69,7 +69,7 @@ class Bench extends Node:
 		await run_judo_arena()
 		finish()
 
-	## The judo arena (Decisions 90 / 91, PF-1 Q0 for the slice): tori and uke with block bodies, footwork, live arms,
+	## The judo arena (Decisions 91 / 92, PF-1 Q0 for the slice): tori and uke with block bodies, footwork, live arms,
 	## the grip fight and the throws (judo thread's data), HUD. The demo throws the five techniques in order; the arena is
 	## stepped once per rendered frame, so every timed frame carries one 60 Hz step and the window covers the approach,
 	## the grip fight, the guard, throws and uke on the mat (states counted in the report).

@@ -1,4 +1,4 @@
-"""Bake the judo thread's throws for Godot (Decision 91): one game-rig armature, one action per throw and fighter.
+"""Bake the judo thread's throws for Godot (Decision 92): one game-rig armature, one action per throw and fighter.
 
     blender -b --factory-startup --python runtime/blender/ce_bake_judo_throws_godot.py -- --rows <rows.json> \
         --out <judo_throws.glb> --spec-sha256 <sha of judo_throws.json>

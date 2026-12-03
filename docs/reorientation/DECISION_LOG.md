@@ -1116,7 +1116,7 @@ assets) stays outside the canonical fingerprint (Decision 52). `assets/anatomy/m
 addon code changed; no asset was downloaded.
 Tests: `tests/unit/test_asset_manifest.py`.
 
-**Date**: 2026-11-04 · **Status**: PROPOSED (contract pending owner approval; F0 code additive)
+**Date**: 2026-11-04 · **Status**: FINAL: contract in force with adjustments by Decision 90 (owner, 2026-12-03)
 
 ---
 
@@ -1699,7 +1699,47 @@ Slide_Exit median 2.8°, p90 4.5°). With this, all 8 tolerances in force pass; 
 
 ---
 
-## 90. JUDO FOOTWORK FOR THE Q0 SLICE: TSUGI-ASHI, AYUMI-ASHI, TAI-SABAKI TURNS, HAND-OFF TO THE THROWS
+## 90. ASSET MANIFEST CONTRACT IN FORCE, WITH ADJUSTMENTS (CLOSES DECISION 61)
+
+**Decision** (owner, 2026-12-03 08:21, card "Aprobar, bloquear licencias NC", after reading
+`docs/architecture/ASSET_MANIFEST_CONTRACT_REVIEW.md`): the asset manifest contract of Decision 61 is **in force**, with
+these adjustments, all in `domain/assets/manifest.py`:
+
+- **Ligaments** name the bones of both ends: `attachments: [{"ligament", "origin_bone", "insertion_bone"}]`, both canonical. The
+  same bone is allowed for both ends: the coracoacromial ligament joins coracoid and acromion.
+- **Structured licence terms** (`licence_terms`, `domain/assets/licence.py`): a licence id from a closed list (SPDX where one
+  exists: CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0, CC-BY-SA-2.1-JP, CC-BY-NC-4.0, CC-BY-NC-SA-4.0, MIT; plus `project-generated` and
+  `proprietary-internal`), `commercial_use`, `attribution_required` with the exact `attribution_text`, `share_alike` and
+  `internal_only`. The flags are checked against the id, so a CC BY-NC asset cannot claim commercial use.
+- **Licence gate** (`licence_gate` / `manifest.gate`), as the owner chose: non-commercial and internal-only assets are
+  **blocked** in game and commercial builds, and only produce a **warning** in Blender. Attributions are listed for `NOTICE`.
+  - **Where it applies today:** a test runs the game gate over every manifest in the repository, so CI turns red if an NC
+    or internal asset is committed.
+  - **Not yet wired:** no export loads manifest assets yet, so the gate is not wired into an exporter; it goes into the
+    asset import of F2 when the first real mesh enters.
+- **Quality level** `quality_level`: Q0 proxy, Q1 game, Q2 work, Q3 cinema (Decision 89 and proposal §6).
+- **Provenance per part:** optional; a part without one inherits the file's.
+- **Template:** `template: {"id", "stature_m"}`, checked against the character templates. `template_mismatch` warns when an
+  adult asset meets a child body or another stature.
+- **Tolerances:** read from Decision 89 (`fit_tolerances()`: AN-1, AN-3). The unapproved copies in the manifest module are
+  removed.
+- **Closed field list:** an unknown field is rejected; `note` and `binding` are optional.
+- **Closed landmark list** (`domain/assets/landmarks.py`), owner's rule: it grows as each asset enters. Today it holds the 19
+  A20 long-bone anchors and the three proxy construction points (`proxy_origin`, `proxy_insertion`, `proxy_equator`).
+- **Skinned binding** for skin, fat and fascia: defined (`binding: "skinned"`; `skin_weight_issues` caps influences at 4 in game
+  and 8 in cinema, weights summing to 1 ± 1e-4) but **not in force**. Such a manifest is rejected until the first real weighted
+  mesh.
+
+**Proxies regenerated:** the 33 manifests of `assets/anatomy/proxies/` now carry Q0, `project-generated` terms,
+`human_male_adult` at 1.80 m, the generic proxy landmarks and, for the 9 ligament proxies, both bones. Only the
+`.manifest.json` files changed: every `.obj` mesh, its SHA-256 and `INDEX.json` are unchanged. All 33 validate and pass the game
+gate. Tests: `tests/unit/test_asset_manifest.py` (68). No canonical data, fingerprint, rig, gameplay or replay changed.
+
+**Date**: 2026-12-03 · **Status**: FINAL
+
+---
+
+## 91. JUDO FOOTWORK FOR THE Q0 SLICE: TSUGI-ASHI, AYUMI-ASHI, TAI-SABAKI TURNS, HAND-OFF TO THE THROWS
 
 **Decision** (owner, 2026-11-26, "ok locomocion judo", on `docs/architecture/JUDO_LOCOMOTION_Q0_PROPOSAL.md`): two judokas on
 CE-GAME-v1 step into grip range in Godot at Q0 and hand over to the throws' first key. Ten clips, all **ASSUMED** (no source
@@ -1733,7 +1773,7 @@ feet float 9.6 mm (the judo thread's working copy already excludes `root`).
 
 ---
 
-## 91. JUDO THROWS IN GODOT: ce-judo-throws-godot/1, ARENA STATES, SEEDED OPPONENT
+## 92. JUDO THROWS IN GODOT: ce-judo-throws-godot/1, ARENA STATES, SEEDED OPPONENT
 
 **Decision** (owner, 2026-11-27, "quiero que debuggiemos todo y que funcione"; coordination: the judo thread owns poses,
 grips, kumite and the balance model, this branch owns playback and gameplay): the judo thread's throws are played in Godot
@@ -1760,10 +1800,10 @@ the engage event and on the HUD; F1 or `-- --demo` runs AI against AI. One press
 
 ### 14.1 Decision Summary
 
-**Total Decisions**: 89 (numbered to 91; 86 is unused and Decision 82 is on branch `physics/cut-blade-dynamics`)
+**Total Decisions**: 90 (numbered to 92; 86 is unused and Decision 82 is on branch `physics/cut-blade-dynamics`)
 **Measured, tolerances pending**: 3 (Decision 63, F2 femur fit; Decision 64, long bones; Decision 66, regions)
-**Proposed Decisions**: 1 (Decision 61, asset manifest contract pending owner approval)
-**Final Decisions**: 78 (+4 deferred; Decision 62 superseded by Decision 76; Decision 65 final topology, offset PLACEHOLDER; Decision 67 value ESTIMATE; Decision 68 values ESTIMATE; Decision 69 proxies)
+**Proposed Decisions**: 0
+**Final Decisions**: 80 (+4 deferred; Decision 62 superseded by Decision 76; Decision 65 final topology, offset PLACEHOLDER; Decision 67 value ESTIMATE; Decision 68 values ESTIMATE; Decision 69 proxies)
 **Open Decisions**: 0 (Decision 17 closed by Decision 33 on 2026-10-24)
 **Deferred Decisions**: 4 (Decisions 29–32, numeric policies NP-003…NP-006)
 **Reversible Decisions**: 8 (base stature value; tissue/wound estimate values; material values; blunt crush and garment values; effective-mass values; head-kinematics / stagger values; per-move striker values; fracture fragment values)

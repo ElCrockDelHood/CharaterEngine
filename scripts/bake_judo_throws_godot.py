@@ -1,4 +1,4 @@
-"""Bake the judo thread's throws for Godot (Decision 91): table + GLB in the Godot data folder.
+"""Bake the judo thread's throws for Godot (Decision 92): table + GLB in the Godot data folder.
 
     python scripts/bake_judo_throws_godot.py                      # all five throws (~15 min solve on the GT 740M PC)
     python scripts/bake_judo_throws_godot.py --only o_soto_gari   # one throw (the table then holds only it)
