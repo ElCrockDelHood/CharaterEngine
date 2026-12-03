@@ -11,6 +11,27 @@ All notable changes to Character Engine. Dates are ISO 8601.
   (`domain/assets/landmarks.py`) and tolerances read from Decision 89. Skinned binding is defined, not in force.
 - The 33 proxy manifests regenerated with the new fields; meshes and their hashes unchanged.
 
+## [Unreleased] — 2026-11-27 · Decision 92: judo throws in Godot, arena states, seeded opponent
+
+### Added
+- `domain/animation/judo_throw_table.py` (`ce-judo-throws-godot/1`) and `scripts/bake_judo_throws_godot.py`: the judo thread's
+  five throws and a provisional grip fight, read-only from `judo_clips` / `physics/judo.py`, baked to
+  `data/judo_throws.{json,glb}`.
+- Godot `CEJudoThrowPlayer`, `CEJudoOpponent` (seeded), `CEJudoArms` (live arms on the approach); arena states approach ->
+  grip fight -> guard -> throw -> down; half steps and 22.5 deg turns; visual guard for hand jumps in the throw data;
+  `-- --demo` / `-- --showcase`. PF-1 Q0 `judo_arena_2_bodies` with throws: 3.88 / 4.49 ms.
+
+## [Unreleased] — 2026-11-26 · Decision 91: judo footwork for the Q0 slice
+
+### Added
+- `domain/animation/judo_locomotion.py`: tsugi-ashi (4 directions), ayumi-ashi, 45 / 90 deg turns and a jigotai idle, built
+  on the judo thread's stance with planted feet (slide 0) and root motion as data; a settle planner and the
+  `ce-judo-engage/1` hand-off to the throws' frame 0. All ASSUMED; MO-3 not measured (no mocap source).
+- `scripts/bake_judo_locomotion.py`, `runtime/blender/ce_bake_judo_locomotion.py`: Blender 3.6 bake to
+  `data/judo_locomotion.{json,glb}`.
+- Godot `CEJudoLocomotion`, `CEJudoArena`, `judo_arena.tscn`; runner checks and the `judo_arena_2_bodies` perf scenario
+  (GT 740M: 2.91 / 4.06 ms).
+
 ## [Unreleased] — 2026-11-25 · Decision 89: quality tolerances, first batch in force
 
 ### Added

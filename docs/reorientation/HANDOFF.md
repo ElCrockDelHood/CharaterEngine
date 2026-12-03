@@ -62,6 +62,19 @@ Documento de arranque para cualquier hilo nuevo. Leer **solo esto** primero; el 
 
 10. Variante F del pie (talón→bola, ANSUR II): con el hilo de animación, junto con el contacto del pie (A29).
 
+**Arena de judo en Godot** (Decisiones 91 y 92, mezclada en `main` el 2026-12-03 desde `motion/judo-locomotion-q0`)
+
+- Estado: acercamiento (pasos tsugi/ayumi, medios pasos, giros 22.5/45/90, brazos vivos con IK) → lucha de agarre
+  provisional → guardia (W/A/S/D kuzushi, F tirón, U ukemi, 1–5 técnica, X soltar) → las 5 técnicas del hilo de judo →
+  uke en el suelo → reinicio. Uke es una IA con semilla (N cambia la semilla, F1 IA contra IA). PF-1 Q0 3.88 / 4.49 ms.
+- Lanzar: `& $env:CE_GODOT --path runtime/godot res://judo_arena.tscn` (desde la raíz del repo); `-- --showcase --seed 2`
+  muestra las 5 técnicas en orden. Rebakear: `python scripts/bake_judo_locomotion.py`, `python scripts/bake_judo_throws_godot.py`
+  (~25 min en la PC del dueño).
+11. Abiertos, del hilo de judo: `kumikata_fight` (reemplaza la lucha provisional), la cadera de tori levantando a uke, la
+    solapa a 0,78 m, saltos de mano en sus datos (en pantalla se suavizan y se cuentan; 7 quedan visibles).
+12. Abiertos, de la arena: el cierre del enganche (≤ 5 cm) se hace con un blend de 0,15 s que desliza los pies de uke; el
+    acercamiento sigue por clips discretos.
+
 **Verificación**: CI de GitHub en verde (lint y tests en Ubuntu y Windows, Python 3.10 y 3.11; export glTF). UPBGE no se corrió en estos cambios. `scripts/export_souls_clips.py --check` compara texto exacto: es válido en Windows, donde se genera el archivo, pero en Linux puede avisar "STALE" por los últimos dígitos.
 
 **Cerrado, no reabrir sin motivo**: manos y pies NO se mueven (A29); licencias de publicación y del código (Decisiones 76, 77).

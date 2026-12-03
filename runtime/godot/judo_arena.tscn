@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/character_engine/gameplay/ce_judo_arena.gd" id="1_judo"]
+
+[node name="JudoArena" type="Node3D"]
+
+[node name="CEJudoArena" type="Node3D" parent="."]
+script = ExtResource("1_judo")
+player_control = true
