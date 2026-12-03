@@ -11,7 +11,7 @@ Documento de arranque para cualquier hilo nuevo. Leer **solo esto** primero; el 
 - Herramientas en `C:\DEV\Tools`: Blender 3.6.23 (referencia), Godot 4.7.2 (tests), UPBGE 0.50 (opcional).
 - Tests: `.venv\Scripts\python.exe scripts\test.py`, `scripts\lint.py`, `scripts\engine_tests.py blender godot`
   (logs en `logs/`). Último estado (2026-11-05): pytest todo verde, lint OK, Blender y Godot en verde (Godot 60/60).
-- Decisiones: `docs/reorientation/DECISION_LOG.md` (última: **89**; siguiente libre: **90**).
+- Decisiones: `docs/reorientation/DECISION_LOG.md` (última: **90**; siguiente libre: **91**).
   Índice de auditorías: `docs/audit/INDEX.md`.
 - Referencias externas (fuera del repo, nunca se commitean): `assets/anatomy/README.md`.
 
@@ -46,7 +46,7 @@ Documento de arranque para cualquier hilo nuevo. Leer **solo esto** primero; el 
 1. `feature/audio-p0`: 4 commits que todavía no están en `main` (worktree `CharaterEngine-audio-p0`). El dueño quiere una sola
    rama al final: decidir si se mezcla (renumerando su Decisión a la siguiente libre) o se descarta.
 2. Tolerancias del ajuste de assets (A19 / A20 / A22 dan la dispersión medida).
-3. Aprobar o no el contrato del manifiesto de assets F0 (Decisión 61, PROPUESTO).
+3. ~~Contrato del manifiesto de assets~~: VIGENTE con ajustes (Decisión 90, 2026-12-03). La compuerta de licencias bloquea assets no comerciales o internos en builds de juego; se engancha a la importación real de mallas en F2.
 4. Opcional: escribir al licenciante de BodyParts3D para cerrar la discrepancia con las cabeceras CC BY-SA 2.1 JP de los OBJ
    (hoy declarada en `NOTICE`, Decisión 76).
 5. Historial: el `LICENSE` anterior, con un dato personal, sigue en commits viejos. No se reescribe salvo pedido explícito.

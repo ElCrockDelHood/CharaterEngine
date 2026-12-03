@@ -14,7 +14,8 @@ the canonical skeleton:
 
 Pure Python, deterministic (fixed tessellation and number formatting): the same skeleton gives the same bytes.
 Nothing here changes the canonical data or the rig; the shapes only *read* the canonical points. Every piece gets an
-asset manifest (``domain/assets/manifest.py``, contract PROPOSED, Decision 61).
+asset manifest (``domain/assets/manifest.py``, Decision 61 in force with Decision 90): Q0, project-generated, made for
+``human_male_adult`` at 1.80 m; a ligament names the two bones it joins.
 """
 
 from __future__ import annotations
@@ -209,6 +210,21 @@ def to_obj(name: str, verts: Sequence[Vec], faces: Sequence[Tuple[int, int, int]
     return ("\n".join(lines) + "\n").encode("utf-8")
 
 
+LICENCE_TERMS = {"id": "project-generated", "commercial_use": True, "attribution_required": False,
+                 "share_alike": False, "internal_only": False}
+TEMPLATE = {"id": "human_male_adult", "stature_m": 1.8}
+
+
+def _attachments(spec: ProxySpec) -> list:
+    """Muscle: origin / insertion of the MUSCLES catalogue. Ligament: the two bones it joins (Decision 90)."""
+    if spec.muscle:
+        return [{"muscle": spec.muscle, "origin_bone": spec.origin.bone, "insertion_bone": spec.insertion.bone}]
+    if spec.layer == "ligament":
+        return [{"ligament": spec.asset_id.removeprefix("proxy_").upper(), "origin_bone": spec.origin.bone,
+                 "insertion_bone": spec.insertion.bone}]
+    return []
+
+
 def build(joints: Joints) -> Dict[str, bytes]:
     """All proxy files: ``<asset_id>.obj`` and ``<asset_id>.manifest.json`` (bytes, deterministic)."""
     files: Dict[str, bytes] = {}
@@ -225,9 +241,9 @@ def build(joints: Joints) -> Dict[str, bytes]:
             axis, u, _ = _frame(a, b)
             mid = _mul(_add(a, b), 0.5)
             r = max(spec.radius_m, BONE_RADIUS_FRACTION * math.dist(a, b) if spec.layer == "bone" else 0.0)
-            anchors = [{"landmark": f"{aid}_origin", "vertex_or_point": list(a)},
-                       {"landmark": f"{aid}_insertion", "vertex_or_point": list(b)},
-                       {"landmark": f"{aid}_equator", "vertex_or_point": list(_add(mid, _mul(u, r)))}]
+            anchors = [{"landmark": "proxy_origin", "vertex_or_point": list(a)},
+                       {"landmark": "proxy_insertion", "vertex_or_point": list(b)},
+                       {"landmark": "proxy_equator", "vertex_or_point": list(_add(mid, _mul(u, r)))}]
             part_side = side if side else "midline"
             part_bone = spec.origin.bone
             if side and part_bone in _AXIAL:          # bilateral muscle on a midline bone: anchor on the sided end
@@ -238,10 +254,10 @@ def build(joints: Joints) -> Dict[str, bytes]:
                 "parts": [{"mesh": aid, "canonical_bone": part_bone, "side": part_side,
                            "anchors": [{**x, "vertex_or_point": [round(c, 6) for c in x["vertex_or_point"]]}
                                        for x in anchors]}],
-                "attachments": ([{"muscle": spec.muscle, "origin_bone": spec.origin.bone,
-                                  "insertion_bone": spec.insertion.bone}] if spec.muscle else []),
+                "attachments": _attachments(spec),
                 "source_units": "m", "up": "+Z", "forward": "-Y",
-                "licence": LICENCE, "author": AUTHOR, "origin_url": ORIGIN, "provenance": spec.provenance,
+                "licence": LICENCE, "licence_terms": LICENCE_TERMS, "author": AUTHOR, "origin_url": ORIGIN,
+                "provenance": spec.provenance, "quality_level": "Q0", "template": TEMPLATE,
                 "note": spec.note,
             }
             files[f"{aid}.manifest.json"] = (json.dumps(manifest, indent=1) + "\n").encode("utf-8")

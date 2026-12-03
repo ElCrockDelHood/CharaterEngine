@@ -1,6 +1,7 @@
 # Revisión del contrato del manifiesto de assets F0 (Decisión 61)
 
-**Estado:** REVISIÓN para que Mariano la lea y decida. La Decisión 61 sigue **PROPUESTA**: este documento no la cambia ·
+**Estado:** APROBADA por Mariano el 2026-12-03 ("Aprobar, bloquear licencias NC"): la Decisión 61 está **VIGENTE** con estos
+ajustes (Decisión 90), y la piel pesada (§3.5) queda definida pero no vigente ·
 **Fecha:** 2026-12-03 · Código: `src/character_engine/domain/assets/manifest.py` · Tests: `tests/unit/test_asset_manifest.py`,
 `tests/unit/test_anatomy_proxies.py` · Propuesta original: `docs/architecture/ASSET_FITTING_PROPOSAL.md` §3, §5 y §8
 

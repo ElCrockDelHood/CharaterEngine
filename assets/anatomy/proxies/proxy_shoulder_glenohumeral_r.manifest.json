@@ -10,7 +10,7 @@
    "side": "R",
    "anchors": [
     {
-     "landmark": "proxy_shoulder_glenohumeral_r_origin",
+     "landmark": "proxy_origin",
      "vertex_or_point": [
       -0.180044,
       0.011872,
@@ -18,7 +18,7 @@
      ]
     },
     {
-     "landmark": "proxy_shoulder_glenohumeral_r_insertion",
+     "landmark": "proxy_insertion",
      "vertex_or_point": [
       -0.2034,
       0.0,
@@ -26,7 +26,7 @@
      ]
     },
     {
-     "landmark": "proxy_shoulder_glenohumeral_r_equator",
+     "landmark": "proxy_equator",
      "vertex_or_point": [
       -0.194441,
       0.011285,
@@ -36,13 +36,31 @@
    ]
   }
  ],
- "attachments": [],
+ "attachments": [
+  {
+   "ligament": "SHOULDER_GLENOHUMERAL",
+   "origin_bone": "SCAPULA",
+   "insertion_bone": "HUMERUS"
+  }
+ ],
  "source_units": "m",
  "up": "+Z",
  "forward": "-Y",
  "licence": "Character Engine project-generated proxy (no third-party geometry)",
+ "licence_terms": {
+  "id": "project-generated",
+  "commercial_use": true,
+  "attribution_required": false,
+  "share_alike": false,
+  "internal_only": false
+ },
  "author": "Character Engine, scripts/build_anatomy_proxies.py",
  "origin_url": "scripts/build_anatomy_proxies.py (domain/assets/proxies.py)",
  "provenance": "PLACEHOLDER",
+ "quality_level": "Q0",
+ "template": {
+  "id": "human_male_adult",
+  "stature_m": 1.8
+ },
  "note": "glenoid rim -> humeral head (A24 joint centre); radius PLACEHOLDER"
 }

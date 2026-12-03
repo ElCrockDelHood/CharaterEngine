@@ -2,6 +2,15 @@
 
 All notable changes to Character Engine. Dates are ISO 8601.
 
+## [Unreleased] — 2026-12-03 · Decision 90: asset manifest contract in force (closes Decision 61)
+
+### Changed
+- `domain/assets/manifest.py`: contract in force with ligament insertions, structured `licence_terms` (`domain/assets/licence.py`)
+  and a licence gate that blocks non-commercial / internal assets in game and commercial builds (warning in Blender),
+  `quality_level` Q0–Q3, per-part provenance, `template` with stature, a closed field list, a closed landmark list
+  (`domain/assets/landmarks.py`) and tolerances read from Decision 89. Skinned binding is defined, not in force.
+- The 33 proxy manifests regenerated with the new fields; meshes and their hashes unchanged.
+
 ## [Unreleased] — 2026-11-25 · Decision 89: quality tolerances, first batch in force
 
 ### Added
