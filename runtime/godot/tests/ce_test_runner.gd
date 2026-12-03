@@ -7,7 +7,8 @@
 ##   - anatomical and T-pose GLB pass the skeleton contract (208 bones, Y-up, ground)
 ##   - T-pose: humerus horizontal, arms spread along X
 ##   - CECharacter loads in-tree, finds canonical bones, reports stature; scaling works
-##   - CEBreathing modifier displaces the sternum over time
+##   - CEBreathing modifier displaces the sternum over time (CECharacter installs CEHarmonic, HARMONIC-001 F1)
+##   - CEHarmonic replays the Python breathing curves (effort, fatigue, temperance) and never touches the legs
 ##   - CEShenmueCombat replays every reference fight identically to the Python simulation (incl. weapons)
 ##   - CESoulsCombat replays the 9 Souls-like reference scenarios identically to Python
 ##   - CEStrikePhysics (Decisions 58/59, opt-in) equals Python on every reference case; in CESoulsCombat it adds
@@ -170,6 +171,47 @@ class Runner extends Node:
 			var moved := sternum0.distance_to(sternum1)
 			return [ch.breathing != null and moved > 1e-4 and moved < 0.05 and absf(ch.breathing.last_offset_m) > 0.0,
 					"moved %.4f m, offset %.4f m after 8 frames" % [moved, ch.breathing.last_offset_m]])
+
+		runner.check("CEHarmonic (HARMONIC-001 F1) replays the Python breathing curves", func():
+			var doc = JSON.parse_string(FileAccess.get_file_as_string(CEHarmonic.DATA_PATH))
+			var h := CEHarmonic.new()
+			var worst := 0.0
+			var n := 0
+			for c in doc["cases"]:
+				var s := CEHarmonic.new_state(int(c["seed"]), float(c["temperance"]), float(c["fatigue"]))
+				var samples: Array = c["samples"]
+				var k := 0
+				for seg in c["segments"]:
+					for i in range(int(seg[3])):
+						s = h.step(s, seg[0], float(seg[1]), int(seg[2]) if i == 0 else 0)
+						if k < samples.size() and int(samples[k]["frame"]) == int(s["frame"]):
+							var pose := h.pose_of(s)
+							for key in samples[k]:
+								var d := absf(float(pose[key]) - float(samples[k][key]))
+								if key == "phase":
+									d = minf(d, 1.0 - d)
+								worst = maxf(worst, d)
+							k += 1
+							n += 1
+			h.free()
+			return [n > 100 and worst < 1e-9, "%d samples, worst difference %s" % [n, str(worst)]])
+		runner.check("CEHarmonic: effort speeds the breath, a hit unsettles it, legs untouched", func():
+			var h := CEHarmonic.new()
+			var rest := CEHarmonic.new_state(1, 0.9, 0.0)
+			var work := CEHarmonic.new_state(1, 0.9, 0.0)
+			for i in range(600):
+				rest = h.step(rest, "idle", 1.0, 0)
+				work = h.step(work, "active", 0.3, 1 if i == 300 else 0)
+			var pr := h.pose_of(rest)
+			var pw := h.pose_of(work)
+			var legs := false
+			for key in h.offset_bones:
+				for bone in h.offset_bones[key]:
+					legs = legs or bone.begins_with("FEMUR") or bone.begins_with("TIBIA") or bone.begins_with("PELVIS")
+			h.free()
+			return [pw["rate_bpm"] > 2.0 * pr["rate_bpm"] and pw["chest_share"] > pr["chest_share"] and not legs,
+					"rest %.1f/min chest %.2f, work %.1f/min chest %.2f" % [pr["rate_bpm"], pr["chest_share"],
+					pw["rate_bpm"], pw["chest_share"]]])
 
 		var marker := ch.add_wound_marker("STERNUM", data.impact("elbow_assault", "STERNUM"))
 		runner.check("wound marker attached to bone with severity colour", func():
@@ -566,6 +608,13 @@ class Runner extends Node:
 			var got := a2.combat.summary()
 			got["scenario_id"] = sid
 			var markers: int = (a2.characters["player"] as CECharacter).wound_markers.size() + (a2.characters["opponent"] as CECharacter).wound_markers.size()
+			var hp = (a2.characters["player"] as CECharacter).breathing
+			var ho = (a2.characters["opponent"] as CECharacter).breathing
+			runner.check("souls arena breathes with the fight (HARMONIC-001 F1): " + sid, func():
+				var ok: bool = hp is CEHarmonic and ho is CEHarmonic and hp.state["frame"] == a2.frames_stepped 						and ho.state["frame"] == a2.frames_stepped and hp.pose["effort"] > 0.0
+				return [ok, "player %.1f/min effort %.2f temperance %.2f; Sentinel %.1f/min effort %.2f temperance %.2f" % [
+						hp.pose["rate_bpm"], hp.pose["effort"], hp.pose["temperance"], ho.pose["rate_bpm"],
+						ho.pose["effort"], ho.pose["temperance"]]])
 			runner.check("souls arena equals Python: " + sid, func():
 				var diff: Array = []
 				var same := CEGameplayData.deep_equal(got, sc["expected"], diff)

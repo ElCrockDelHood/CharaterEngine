@@ -45,6 +45,8 @@ const SENTINEL_COLOR := Color(0.62, 0.34, 0.22)
 @export var animate: bool = true
 ## Turn held weapons out of the bodies after each pose, for the eye only (CEWeaponClearance, Decision 88).
 @export var weapon_clearance: bool = true
+## HARMONIC-001 F1: each character breathes with its combat state, stamina and hits taken (visual only).
+@export var harmonic: bool = true
 var last_clearance_deg: Dictionary = {}      # fighter_id -> angle the weapon was turned this frame
 var hud: Label
 var camera: Camera3D
@@ -110,8 +112,11 @@ func _build_scene() -> void:
 		var ch := CECharacter.new()
 		ch.name = "Character_" + f.fighter_id
 		ch.glb_path = glb_path
-		ch.breathing_enabled = false
+		ch.breathing_enabled = harmonic
+		ch.harmonic_breathing = true
 		add_child(ch)
+		if ch.breathing is CEHarmonic:
+			(ch.breathing as CEHarmonic).external_step = true     # stepped with the combat, below
 		characters[f.fighter_id] = ch
 		ch.equip_weapon(data.weapon(f.weapon["weapon_id"]))
 		if ch.skeleton != null:                # right after each new pose, before the frame is drawn
@@ -171,10 +176,22 @@ func step_once() -> void:
 	combat.feed("player", CESoulsCombat.SoulsInput.from_dict(player_command(combat.frame + 1)))
 	combat.step()
 	frames_stepped += 1
+	_step_harmonic()
 	for fid in animators:
 		var telegraph: bool = fid == sentinel.fighter_id and sentinel.phase == "telegraph"
 		(animators[fid] as CESoulsAnimator).update_from(combat.fighters[fid], combat.frame, _move_start[fid], telegraph)
 	_sync_scene()
+
+
+## One harmonic frame per combat frame, fed from the fighter (never the other way round).
+func _step_harmonic() -> void:
+	for fid in characters:
+		var h = (characters[fid] as CECharacter).breathing
+		if h is CEHarmonic:
+			var f = combat.fighters[fid]
+			h.state_name = f.state_name()
+			h.stamina_ratio = f.stamina / float(combat.t["stamina_max"])
+			h.advance()
 
 
 func _on_event(ev: Dictionary) -> void:
@@ -186,6 +203,8 @@ func _on_event(ev: Dictionary) -> void:
 		return
 	var hit: Dictionary = combat.hits.back()
 	var ch: CECharacter = characters.get(hit["defender"])
+	if ch != null and ch.breathing is CEHarmonic:
+		(ch.breathing as CEHarmonic).hit()
 	if ch != null:
 		ch.add_wound_marker(hit["bone_hit"], {"severity": hit["severity"]})
 

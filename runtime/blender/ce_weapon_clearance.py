@@ -8,7 +8,8 @@ Same fighter as the D1 library (``ce_fight_mockup.make_fighter``: block dummy wi
 sabre on ``SOCKET-hand_grip.R``, ``import_mocap`` with leg grounding, Decision 85). Per frame, every body capsule is
 taken from the same placements the blocks were built from, moved by its collision object's posed matrix, and the sabre
 box becomes a capsule enclosing its cross-section. The distances themselves are pure Python
-(``character_engine.domain.animation.weapon_clearance``). Measurement only: nothing in the scene is corrected.
+(``character_engine.domain.animation.weapon_clearance``). With ``--fix`` the wrist turns where the blade enters the body;
+``clear_wielder`` does the same for the D1 reaction library.
 """
 
 from __future__ import annotations
@@ -153,6 +154,45 @@ def apply_fix(scene, fighter, plan) -> None:
             pb.keyframe_insert("location", frame=p.frame)
             pb.keyframe_insert("rotation_quaternion" if pb.rotation_mode == "QUATERNION" else "rotation_euler",
                                frame=p.frame)
+
+
+def clear_wielder(build, scene, fighter, margin: float = 0.0):
+    """Turn the wrist of ``fighter``'s current action wherever its own blade enters its body; compact record or None.
+
+    Used by the D1 reaction library right after each clip is retargeted, so every scan sees the corrected swing. The
+    keys go into the action itself (armature space), so moving or turning the fighter afterwards keeps them valid.
+    """
+    if f"{fighter['ce_character']}_Sabre_PLACEHOLDER" not in bpy.data.objects:
+        return None
+    # The collision meshes hold the placements of the fighter as built (at the origin, unturned), and
+    # ``bone_points`` is world space: measure and fix with the fighter put back there, then restore it. The
+    # D1 attacker stands turned 180 deg; without this its capsules came out mirrored and missed every contact.
+    saved = fighter.matrix_world.copy()
+    fighter.matrix_world = fighter.matrix_world.__class__.Identity(4)
+    bpy.context.view_layer.update()
+    try:
+        return _clear_at_origin(build, scene, fighter, margin)
+    finally:
+        fighter.matrix_world = saved
+        bpy.context.view_layer.update()
+
+
+def _clear_at_origin(build, scene, fighter, margin: float):
+    act = fighter.animation_data.action
+    f0, f1 = int(act.frame_range[0]), int(act.frame_range[1])
+    placements = rest_placements(build, fighter)
+    before, raw = measure(scene, fighter, placements, f0, f1, margin)
+    record = {"action": act.name, "frames": before["frames"], "frames_before": before["frames_in_violation"],
+              "deepest_before_m": round(min(0.0, before["nearest_gap_m"] or 0.0), 4), "frames_turned": 0,
+              "max_angle_deg": 0.0, "frames_after": before["frames_in_violation"], "not_cleared": []}
+    if before["passed"]:
+        return record
+    plan = plan_wrist_fix(raw, Rules(margin_m=margin))
+    apply_fix(scene, fighter, plan)
+    after, _ = measure(scene, fighter, placements, f0, f1, margin)
+    record.update(frames_turned=len(plan), max_angle_deg=max(p.angle_deg for p in plan),
+                  frames_after=after["frames_in_violation"], not_cleared=[p.frame for p in plan if not p.cleared])
+    return record
 
 
 def shot(scene, fighter, worst, path: Path) -> None:

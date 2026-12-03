@@ -1739,6 +1739,43 @@ gate. Tests: `tests/unit/test_asset_manifest.py` (68). No canonical data, finger
 
 ---
 
+## 93. HARMONIC-001 F1 IN FORCE: BREATHING FROM EFFORT, FATIGUE AND TEMPERANCE; THE D1 FIGHTERS KEEP THEIR BLADES OUT OF THEIR OWN BODIES
+
+(91 and 92 are taken on `motion/judo-locomotion-q0`.)
+
+**Decision** (owner, 2026-12-03, "sigamos adelante que quede lo mejor posible", after the weapon clearance commits a77cd4f
+and cc8edd3):
+
+1. **Wrist fix in the D1 reaction library.** `ce_reaction_library.py` runs `ce_weapon_clearance.clear_wielder` right after
+   every retarget (attacks, stances, reactions): wherever a fighter's own blade enters its body, the wrist turns by the
+   smallest angle that clears it (one axis per episode, 4-frame ramps, 1 deg steps up to 45 deg, PLACEHOLDER); the first
+   0.10 m of the sabre is grip and may rest on the gripping forearm. The fix is measured with the fighter put back at the
+   origin: `bone_points` is world space and the attacker stands turned 180 deg, so measuring in place mirrored its capsules.
+   The document gains `wielder_clearance` (records per fighter and clip); the schema stays 8.
+   - Regenerated library: Sword_Regular_C 6.9 cm into its own foot (6 deg turn), Sword_Heavy_Combo 5.7 cm (5 deg) and the
+     attacker recoil Sword_Regular_A_Rec 5.5 cm (5 deg) now clear; 0 frames left. Three spacing-0.9 m entries change
+     because the corrected swings travel differently: Regular_A vs Idle graze -> none; Regular_C vs Idle none -> body hit
+     (FEMUR_L, Hit_Knockback); Regular_Combo vs Idle graze -> body hit (RADIUS_L, Hit_Chest). Totals 10 body hits, 1
+     graze, 31 none (was 8 / 3 / 31). `--no-wrist-fix` reproduces the old swings.
+   - The D1 attacker's clips differ slightly from the same clips on an unturned fighter (`scripts/weapon_clearance.py`
+     finds Regular_Combo 2.7 cm and Heavy_Combo 0.5 cm there); the library measures the swings it actually plays.
+2. **Harmonic layer F1** (`docs/architecture/HARMONIC-001_SPEC.md`): `domain/animation/harmonic.py` advances effort,
+   fatigue, temperance and a smoothed composure at 60 Hz, deterministic from frame, seed and inputs; the breath rate goes
+   14 -> 40 breaths/min with `max(effort, fatigue)`, wobbles as composure falls, inhales 40 % of the cycle at rest, deepens
+   with fatigue and effort, and moves from belly to chest and shoulders. Output: rest-relative translations of the sternum
+   and ribs, and the clavicles; never a leg bone. Every value ESTIMATE / PLACEHOLDER.
+   - Godot: `CEHarmonic` (port, numbers from `data/harmonic.json`; 243 reference samples replayed with difference 0)
+     replaces the fixed sine in `CECharacter` (`harmonic_breathing = false` restores `CEBreathing`). `CESoulsArena` steps it
+     once per combat frame with state and stamina and reports hits. Visual only: every Souls replay is unchanged.
+   - Recommended answers taken where F1 needs one (the owner's open questions 1, 2 and 5): visual only; temperance = base
+     trait plus hits; belly breathing when composed. F2-F5 follow the spec.
+
+Tests: `tests/unit/test_harmonic.py` (11), weapon clearance (20), reaction library (32), Godot 68/68.
+
+**Date**: 2026-12-03 · **Status**: FINAL (values ESTIMATE / PLACEHOLDER)
+
+---
+
 ## 14. SUMMARY
 
 ### 14.1 Decision Summary

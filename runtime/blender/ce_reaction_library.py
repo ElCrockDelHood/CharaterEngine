@@ -37,6 +37,9 @@ ROOT = mock.ROOT
 ATTACKS = ("Sword_Attack", "Sword_Regular_A", "Sword_Regular_B", "Sword_Regular_C", "Sword_Regular_Combo",
            "Sword_Heavy_Combo", "Sword_Dash")
 STANCES = ("Sword_Idle", "Sword_Block")
+CLEAR_WIELDER = True             # turn the wrist so a fighter's own blade never enters its body (ce_weapon_clearance)
+WIELDER_CLEARANCE: dict = {}     # "fighter:clip" -> wrist-fix record, written into the document
+BUILD = None                     # the registered add-on build module, set by main()
 
 
 def file_sha256(path: Path) -> str:
@@ -72,6 +75,16 @@ def play(props, fighter, lib: Path, clip: str):
     props.armature_name, props.bone_map, props.bvh_path, props.mocap_action = (
         fighter.name, "quaternius_ual", str(lib), clip)
     assert bpy.ops.character_engine.import_mocap() == {"FINISHED"}, clip
+    if CLEAR_WIELDER and BUILD is not None:
+        import ce_weapon_clearance  # lazy: it imports this module
+
+        rec = ce_weapon_clearance.clear_wielder(BUILD, bpy.context.scene, fighter)
+        if rec is not None:
+            WIELDER_CLEARANCE[f"{fighter.name}:{clip}"] = rec
+            if rec["frames_before"]:
+                print(f"[reactions] wrist fix {fighter.name} {clip}: {rec['frames_before']} frames blade in own body "
+                      f"(deepest {-rec['deepest_before_m'] * 100:.1f} cm) -> {rec['frames_after']}, "
+                      f"max turn {rec['max_angle_deg']:.0f} deg", flush=True)
     act = fighter.animation_data.action
     return int(act.frame_range[0]), int(act.frame_range[1]), act.name
 
@@ -253,7 +266,11 @@ def main() -> int:
     ap.add_argument("--save", type=Path, default=None, help="optional .blend of the final scene (inspection)")
     ap.add_argument("--blend-in", type=int, default=4, help="NLA blend-in frames of the attacker reactions (ASSUMED; defender: per clip)")
     ap.add_argument("--no-attacker-reaction", action="store_true", help="attacker keeps playing its clip after a hit")
+    ap.add_argument("--no-wrist-fix", action="store_true",
+                    help="play the clips as retargeted, even where a fighter's own blade enters its body")
     a = ap.parse_args(argv)
+    global CLEAR_WIELDER, BUILD
+    CLEAR_WIELDER = not a.no_wrist_fix
 
     from character_engine.domain.gameplay.reaction_library import (
         SCHEMA_VERSION,
@@ -274,7 +291,7 @@ def main() -> int:
     from character_engine.domain.trauma import assess_wound, blade_contact_to_wound
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    build = mock.load_addon()
+    build = BUILD = mock.load_addon()
     scene = bpy.context.scene
     props = scene.character_engine
     sources = clip_sources(a.lib)
@@ -431,6 +448,14 @@ def main() -> int:
                         "stance shorter than the attack holds its last pose",
                         "contact measured against block-dummy capsules (envelope radii ESTIMATE)",
                         "PLACEHOLDER sabre; no energy model"],
+        "wielder_clearance": {
+            "enabled": CLEAR_WIELDER,
+            "rule": "after each retarget the wrist (CAPITATE_R pivot, carpals together) turns by the smallest angle, "
+                    "one axis per episode, 4-frame ramps, so the blade stays out of its own wielder; the first "
+                    "PLACEHOLDER 0.10 m of the sabre is grip and may rest on the gripping forearm",
+            "provenance": "PLACEHOLDER limits (1 deg steps, max 45 deg)",
+            "clips": WIELDER_CLEARANCE,
+        },
         "entries": entries,
     }
     problems = validate_library(doc)

@@ -26,9 +26,12 @@ const SEVERITY_COLORS := [Color.GRAY, Color(0.2, 0.8, 0.2), Color(0.9, 0.9, 0.1)
 @export var breathing_enabled: bool = true
 @export var breathing_amplitude: float = 1.0
 @export var breathing_rate_hz: float = 0.25
+## HARMONIC-001 F1: breathing that follows effort, fatigue and temperance (CEHarmonic). false = old fixed sine.
+@export var harmonic_breathing: bool = true
+@export var temperance: float = 0.7
 
 var skeleton: Skeleton3D
-var breathing: CEBreathing
+var breathing: SkeletonModifier3D        # CEHarmonic (default) or CEBreathing; both expose last_offset_m
 var wound_markers: Array[Node3D] = []
 var weapon_attachment: BoneAttachment3D = null
 var game_map: Dictionary = {}           # canonical bone -> game bone (empty for the canonical GLB)
@@ -147,10 +150,18 @@ func _apply_stature() -> void:
 func _install_breathing() -> void:
 	if skeleton == null:
 		return
-	breathing = CEBreathing.new()
-	breathing.name = "CEBreathing"
-	breathing.amplitude = breathing_amplitude
-	breathing.rate_hz = breathing_rate_hz
+	if harmonic_breathing:
+		var h := CEHarmonic.new()
+		h.name = "CEHarmonic"
+		h.temperance_base = temperance
+		h.reset()
+		breathing = h
+	else:
+		var b := CEBreathing.new()
+		b.name = "CEBreathing"
+		b.amplitude = breathing_amplitude
+		b.rate_hz = breathing_rate_hz
+		breathing = b
 	skeleton.add_child(breathing)
 
 
