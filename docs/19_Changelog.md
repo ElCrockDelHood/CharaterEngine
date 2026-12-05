@@ -2,6 +2,16 @@
 
 All notable changes to Character Engine. Dates are ISO 8601.
 
+## [Unreleased] — 2026-12-05 · Decision 95: face mesh in two styles
+
+### Added
+- `domain/assets/face_base.py`: neutral base heads, realistic (ESTIMATE, ANSUR II / Drillis) and stylized (ASSUMED),
+  with one shared topology and nine vertex groups; proxies `proxy_face_base_realistic` / `_stylized` and
+  `assets/anatomy/proxies/FACE_TOPOLOGY.json`. No blend shapes: the 52 ARKit shapes are to be sculpted.
+- `docs/architecture/FACE_MESH_TWO_STYLES_PROPOSAL.md`: shared-topology contract, source and licence options, Q tiers,
+  RG-6 measurement on a mesh, effort, owner decisions.
+- `tests/unit/test_face_base.py`. 54 proxy pieces in all; the 52 earlier ones unchanged.
+
 ## [Unreleased] — 2026-12-05 · Decision 94: Q0 modeling proxies
 
 ### Added

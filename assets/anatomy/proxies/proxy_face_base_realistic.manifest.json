@@ -1,0 +1,60 @@
+{
+ "asset_id": "proxy_face_base_realistic",
+ "file": "proxy_face_base_realistic.obj",
+ "sha256": "9dc938f2f32d9abac45e3f68a8151aee437216a05be6f702559319258256fe67",
+ "layer": "skin",
+ "parts": [
+  {
+   "mesh": "proxy_face_base_realistic",
+   "canonical_bone": "CRANIUM",
+   "side": "midline",
+   "anchors": [
+    {
+     "landmark": "proxy_origin",
+     "vertex_or_point": [
+      0.0,
+      -0.00135,
+      1.566
+     ]
+    },
+    {
+     "landmark": "proxy_insertion",
+     "vertex_or_point": [
+      0.0,
+      -0.00135,
+      1.8
+     ]
+    },
+    {
+     "landmark": "proxy_equator",
+     "vertex_or_point": [
+      0.0,
+      -0.102041,
+      1.690346
+     ]
+    }
+   ]
+  }
+ ],
+ "attachments": [],
+ "source_units": "m",
+ "up": "+Z",
+ "forward": "-Y",
+ "licence": "Character Engine project-generated proxy (no third-party geometry)",
+ "licence_terms": {
+  "id": "project-generated",
+  "commercial_use": true,
+  "attribution_required": false,
+  "share_alike": false,
+  "internal_only": false
+ },
+ "author": "Character Engine, scripts/build_anatomy_proxies.py",
+ "origin_url": "scripts/build_anatomy_proxies.py (domain/assets/proxies.py)",
+ "provenance": "ESTIMATE",
+ "quality_level": "Q0",
+ "template": {
+  "id": "human_male_adult",
+  "stature_m": 1.8
+ },
+ "note": "neutral base head, realistic style, shared topology (866 vertices) with the other style; ANSUR II and Drillis dimensions (DERIVED / PROVEN); eye radius and depth, nose protrusion and width, chin narrowing PLACEHOLDER; NO blend shapes: the 52 ARKit shapes are to be sculpted (Decision 95)"
+}

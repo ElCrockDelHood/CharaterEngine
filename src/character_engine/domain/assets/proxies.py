@@ -26,8 +26,9 @@ import math
 from dataclasses import dataclass
 from typing import Dict, List, Mapping, Optional, Sequence, Tuple
 
+from ..rigging.face import ARKIT_52, GAME_FACE_SHAPES
 from ..tissue.muscles import MUSCLES
-from . import envelope
+from . import envelope, face_base
 
 Vec = Tuple[float, float, float]
 Joints = Mapping[str, Tuple[Vec, Vec]]
@@ -288,6 +289,16 @@ def build(joints: Joints) -> Dict[str, bytes]:
         side = None if p["side"] == "midline" else p["side"]
         emit(p["asset_id"], p["name"], "skin", p["bone"], side, p["verts"], p["faces"], p["origin"], p["insertion"],
              p["equator"], p["provenance"], p["note"], [])
+    for p in face_base.pieces(joints):                     # neutral base heads, two styles, one topology (Decision 95)
+        emit(p["asset_id"], p["name"], "skin", "CRANIUM", None, p["verts"], p["faces"], p["origin"], p["insertion"],
+             p["equator"], p["provenance"], p["note"], [])
+    y_head = (joints["FRONTAL"][0][1] + joints["OCCIPITAL"][0][1]) / 2
+    files["FACE_TOPOLOGY.json"] = (json.dumps({
+        "status": "shared topology of the neutral base heads (Decision 95); the 52 ARKit shapes are NOT sculpted yet",
+        "styles": sorted(face_base.STYLES), "vertices": 2 + face_base.RINGS * face_base.SEGMENTS,
+        "triangles": len(face_base.faces()), "regions": face_base.regions(y_head),
+        "shape_names": list(ARKIT_52), "game_shapes": list(GAME_FACE_SHAPES),
+    }, indent=1) + "\n").encode("utf-8")
     files["INDEX.json"] = (json.dumps({"status": "PROXY geometry (A25); replace with sourced meshes when available",
                                        "pieces": index}, indent=1) + "\n").encode("utf-8")
     return files

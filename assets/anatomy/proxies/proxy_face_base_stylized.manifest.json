@@ -1,0 +1,60 @@
+{
+ "asset_id": "proxy_face_base_stylized",
+ "file": "proxy_face_base_stylized.obj",
+ "sha256": "0526327809e888a2e89243d9eee626b9d21494cca1e1f19e40968f6ac875f6e1",
+ "layer": "skin",
+ "parts": [
+  {
+   "mesh": "proxy_face_base_stylized",
+   "canonical_bone": "CRANIUM",
+   "side": "midline",
+   "anchors": [
+    {
+     "landmark": "proxy_origin",
+     "vertex_or_point": [
+      0.0,
+      -0.00135,
+      1.55898
+     ]
+    },
+    {
+     "landmark": "proxy_insertion",
+     "vertex_or_point": [
+      0.0,
+      -0.00135,
+      1.80702
+     ]
+    },
+    {
+     "landmark": "proxy_equator",
+     "vertex_or_point": [
+      0.0,
+      -0.10734,
+      1.690787
+     ]
+    }
+   ]
+  }
+ ],
+ "attachments": [],
+ "source_units": "m",
+ "up": "+Z",
+ "forward": "-Y",
+ "licence": "Character Engine project-generated proxy (no third-party geometry)",
+ "licence_terms": {
+  "id": "project-generated",
+  "commercial_use": true,
+  "attribution_required": false,
+  "share_alike": false,
+  "internal_only": false
+ },
+ "author": "Character Engine, scripts/build_anatomy_proxies.py",
+ "origin_url": "scripts/build_anatomy_proxies.py (domain/assets/proxies.py)",
+ "provenance": "ASSUMED",
+ "quality_level": "Q0",
+ "template": {
+  "id": "human_male_adult",
+  "stature_m": 1.8
+ },
+ "note": "neutral base head, stylized style, shared topology (866 vertices) with the other style; style choice (ASSUMED, the owner's to set): larger and wider-set eyes, smaller nose, narrower chin, head 6 % larger; same topology as the realistic head; NO blend shapes: the 52 ARKit shapes are to be sculpted (Decision 95)"
+}

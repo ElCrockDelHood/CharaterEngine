@@ -54,7 +54,7 @@ def test_build_is_deterministic(joints, files):
 
 def test_expected_pieces_and_labels(files):
     idx = json.loads(files["INDEX.json"])["pieces"]
-    assert len(idx) == 52                                          # 33 (A25) + 19 (Decision 94)
+    assert len(idx) == 54                                          # 33 (A25) + 19 (Decision 94) + 2 (Decision 95)
     by = {p["asset_id"]: p for p in idx}
     for m in ("latissimus_dorsi", "rectus_abdominis", "tibialis_anterior", "peroneus_group"):
         assert by[f"proxy_{m}_l"]["provenance"] == "ESTIMATE" and by[f"proxy_{m}_r"]["layer"] == "muscle"
@@ -75,7 +75,7 @@ def test_expected_pieces_and_labels(files):
 
 def test_every_manifest_validates_and_hashes_its_file(files, nodes):
     manifests = [n for n in files if n.endswith(".manifest.json")]
-    assert len(manifests) == 52
+    assert len(manifests) == 54
     for n in manifests:
         m = json.loads(files[n])
         report = validate_manifest(m, nodes)

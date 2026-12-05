@@ -24,7 +24,7 @@ C1 – C6) are listed in `docs/reorientation/DECISION_LOG.md`. Spanish copies (`
 | A22 | Whole skeleton vs BodyParts3D by regions | 66 | measured, tolerances PENDING |
 | A23 | Hip joint centres 180.2 mm apart | 67 | FINAL (value ESTIMATE) |
 | A24 | Shoulder girdle: shoulder centres 406.8 mm, clavicle SC → AC, scapula AC → AI | 68 | FINAL (values ESTIMATE; clavicle re-parent pending) |
-| A25 | PROXY pieces for anatomy missing from BodyParts3D (muscles, ligaments, coccyx, ossicles); Q0 skin envelope from ANSUR II and three more pieces (`docs/architecture/MODELING_INVENTORY.md`) | 69, 94 | FINAL (ESTIMATE / PLACEHOLDER) |
+| A25 | PROXY pieces for anatomy missing from BodyParts3D (muscles, ligaments, coccyx, ossicles); Q0 skin envelope from ANSUR II and three more pieces (`docs/architecture/MODELING_INVENTORY.md`); neutral base heads in two styles with a shared topology (`docs/architecture/FACE_MESH_TWO_STYLES_PROPOSAL.md`) | 69, 94, 95 | FINAL (ESTIMATE / PLACEHOLDER) |
 | A26 | Spine sagittal curves from BodyParts3D (vertebra by vertebra) | 71 | FINAL (values ESTIMATE; cervical spacing finding pending) |
 | A26a | Clavicle re-parented to STERNUM (`docs/architecture/CLAVICLE_REPARENT_PROPOSAL.md`) | 70 | FINAL |
 | A27 | Vertebral heights from BodyParts3D, contrast Busscher 2010 (CC BY-NC) | 72 | FINAL (values ESTIMATE) |

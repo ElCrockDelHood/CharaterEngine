@@ -520,6 +520,26 @@
    "vertices": 170,
    "triangles": 336,
    "length_m": 0.0648
+  },
+  {
+   "asset_id": "proxy_face_base_realistic",
+   "name": "Neutral base head, realistic style",
+   "layer": "skin",
+   "side": "midline",
+   "provenance": "ESTIMATE",
+   "vertices": 866,
+   "triangles": 1728,
+   "length_m": 0.234
+  },
+  {
+   "asset_id": "proxy_face_base_stylized",
+   "name": "Neutral base head, stylized style",
+   "layer": "skin",
+   "side": "midline",
+   "provenance": "ASSUMED",
+   "vertices": 866,
+   "triangles": 1728,
+   "length_m": 0.24804
   }
  ]
 }

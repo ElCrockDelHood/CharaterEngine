@@ -1889,14 +1889,52 @@ pieces join `assets/anatomy/proxies/` (52 in all).
 
 ---
 
+## 95. FACE MESH IN TWO STYLES: SHARED TOPOLOGY, NEUTRAL BASE HEADS (Q0), 52 ARKIT SHAPES TO BE SCULPTED
+
+**Decision** (owner, 2026-12-05, "quiero los dos estilos para usar uno y tambien el otro en diferentes producciones",
+within the rules relayed the same day: nothing canonical, no download, no invented data): the face mesh comes in a
+**realistic** and a **stylized** style that share **one topology** (vertex count, order, triangles and vertex groups), so
+a shape sculpted on one style transfers to the other and the rig, the clips and the game never depend on the style.
+Proposal and options: `docs/architecture/FACE_MESH_TWO_STYLES_PROPOSAL.md`.
+
+- **Built now** (`domain/assets/face_base.py`, deterministic, Q0, layer skin):
+  - two neutral base heads on one latitude / longitude grid (866 vertices, 1728 triangles);
+  - nine exclusive vertex groups: eyes, brows, nose, mouth, jaw and cheeks;
+  - `assets/anatomy/proxies/FACE_TOPOLOGY.json` with the topology, the groups and the shape names (`ARKIT_52`,
+    `GAME_FACE_SHAPES`).
+- **Provenance:**
+  - realistic: ESTIMATE. Head length and breadth, bizygomatic and interpupillary breadth are DERIVED from ANSUR II
+    (men 1.75–1.85 m, n = 1814). Chin, eye height and vertex are PROVEN (Drillis & Contini). Eye depth, nose and chin
+    are PLACEHOLDER.
+  - stylized: ASSUMED. The style parameters are the owner's to set.
+- **Not built, on purpose:**
+  - the 52 ARKit shapes, which are sculpted rather than computed; the RG-6 head-mesh test stays explicitly skipped;
+  - the production topology with eye and mouth loops. The grid fixes the contract and does not suffice to sculpt; the
+    first sculpted head replaces it in both styles.
+- **Rule for sculpted heads:** a head enters only with the same topology as its pair in the other style and exactly the
+  `ARKIT_52` names. Heads from different sources are retopologised onto one another first.
+- **Q tiers:** Q1 game carries the 20 `GAME_FACE_SHAPES` and Q3 cinema all 52, on the same base topology (Q3
+  subdivides). Style and tier are chosen independently per production.
+- **RG-6 on a mesh (proposed, thresholds not set):** checks the shape count and names per tier, that every shape moves
+  something, locality to its vertex group, left/right mirror symmetry, and parity between styles. Thresholds are measured
+  on the first sculpted head.
+- **Owner decisions pending:** source (own modeling recommended; third-party licences to be read before any download),
+  who sculpts, the stylized parameters, and the order (20 game shapes first, or all 52).
+- **Checks and scope:** `tests/unit/test_face_base.py`. The 52 earlier proxy pieces are byte-identical (54 in all). No
+  canonical data, fingerprint, rig, gameplay or replay changed.
+
+**Date**: 2026-12-05 · **Status**: FINAL for the shared-topology contract and the Q0 heads; the sculpted heads are PROPOSED
+
+---
+
 ## 14. SUMMARY
 
 ### 14.1 Decision Summary
 
-**Total Decisions**: 92 (numbered to 94; 86 is unused and Decision 82 is on branch `physics/cut-blade-dynamics`)
+**Total Decisions**: 93 (numbered to 95; 86 is unused and Decision 82 is on branch `physics/cut-blade-dynamics`)
 **Measured, tolerances pending**: 3 (Decision 63, F2 femur fit; Decision 64, long bones; Decision 66, regions)
 **Proposed Decisions**: 0
-**Final Decisions**: 81 (+4 deferred; Decision 62 superseded by Decision 76; Decision 65 final topology, offset PLACEHOLDER; Decision 67 value ESTIMATE; Decision 68 values ESTIMATE; Decision 69 proxies)
+**Final Decisions**: 82 (+4 deferred; Decision 62 superseded by Decision 76; Decision 65 final topology, offset PLACEHOLDER; Decision 67 value ESTIMATE; Decision 68 values ESTIMATE; Decision 69 proxies)
 **Open Decisions**: 0 (Decision 17 closed by Decision 33 on 2026-10-24)
 **Deferred Decisions**: 4 (Decisions 29–32, numeric policies NP-003…NP-006)
 **Reversible Decisions**: 8 (base stature value; tissue/wound estimate values; material values; blunt crush and garment values; effective-mass values; head-kinematics / stagger values; per-move striker values; fracture fragment values)
