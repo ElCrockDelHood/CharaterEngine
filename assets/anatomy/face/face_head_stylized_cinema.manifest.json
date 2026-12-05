@@ -1,0 +1,68 @@
+{
+ "asset_id": "face_head_stylized_cinema",
+ "file": "face_head_stylized_cinema.glb",
+ "sha256": "0dfd0aae5fb7140fbde7f01443da3df2ab22b7307a5ddab4e9a1ea26398b392c",
+ "layer": "skin",
+ "parts": [
+  {
+   "mesh": "face_head_stylized",
+   "canonical_bone": "CRANIUM",
+   "side": "midline",
+   "anchors": [
+    {
+     "landmark": "face_menton",
+     "vertex_or_point": [
+      0.0,
+      -0.091507,
+      1.566
+     ]
+    },
+    {
+     "landmark": "face_nasion",
+     "vertex_or_point": [
+      0.0,
+      -0.092644,
+      1.681444
+     ]
+    },
+    {
+     "landmark": "face_exocanthion_l",
+     "vertex_or_point": [
+      0.053095,
+      -0.072586,
+      1.682091
+     ]
+    },
+    {
+     "landmark": "face_exocanthion_r",
+     "vertex_or_point": [
+      -0.053095,
+      -0.072586,
+      1.682091
+     ]
+    }
+   ]
+  }
+ ],
+ "source_units": "m",
+ "up": "+Y",
+ "forward": "+Z",
+ "licence": "MIT (ICT-FaceKit: Copyright (c) 2020 USC Institute for Creative Technologies)",
+ "licence_terms": {
+  "id": "MIT",
+  "commercial_use": true,
+  "attribution_required": true,
+  "share_alike": false,
+  "internal_only": false,
+  "attribution_text": "ICT-FaceKit (ICT Face Model Light), Copyright (c) 2020 USC Institute for Creative Technologies, MIT License"
+ },
+ "author": "USC Institute for Creative Technologies (ICT Face Model Light); adapted by Character Engine, scripts/build_face_heads.py",
+ "origin_url": "https://github.com/USC-ICT/ICT-FaceKit/tree/da5f95a607f5e6b37755b38d3385d7f2853732e5",
+ "provenance": "ASSUMED",
+ "quality_level": "Q3",
+ "template": {
+  "id": "human_male_adult",
+  "stature_m": 1.8
+ },
+ "note": "stylized face head, cinema tier, 51 ARKit morph targets (tongueOut has no source); shared topology with the other style (Decision 96). realistic head and shapes through the baby-schema warp: directions from Glocker et al. 2009, magnitudes ASSUMED. The GLB lives outside the repo (C:/DEV/Assets/ICT-FaceKit/out)."
+}

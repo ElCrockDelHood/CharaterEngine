@@ -2,6 +2,20 @@
 
 All notable changes to Character Engine. Dates are ISO 8601.
 
+## [Unreleased] — 2026-12-05 · Decision 96: face heads from ICT-FaceKit, face-capture contract
+
+### Added
+- `domain/assets/face_heads.py`, `scripts/build_face_heads.py`: realistic and stylized heads from the ICT Face Model Light
+  (MIT), one 26 719-vertex topology, 51 ARKit morph targets (20 in game), GLBs outside the repo; contract and Decision 90
+  manifests in `assets/anatomy/face/`.
+- `export/morph_glb.py`: stdlib GLB writer with named morph targets.
+- `domain/rigging/face_capture.py`: `ce-face-capture-1` format, MediaPipe Face Landmarker conversion, keyframes, coverage.
+- `runtime/blender/ce_face_heads_check.py`, `runtime/godot/tools/ce_face_heads_check.gd`: engine checks and a contact sheet.
+- Four face landmarks in the closed list; NOTICE §6 (ICT-FaceKit MIT notice).
+
+### Changed
+- RG-6 is measured on the head meshes: game PASS 20/20, cinema FAIL 51/52 (`tongueOut` has no source; strict xfail).
+
 ## [Unreleased] — 2026-12-05 · Decision 95: face mesh in two styles
 
 ### Added

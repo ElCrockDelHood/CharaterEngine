@@ -12,8 +12,8 @@ What this module builds, deterministically:
 * the vertex groups (eyes, brows, nose, mouth, jaw, cheeks), chosen on the grid itself, so the indices are the same
   for both styles.
 
-What it does **not** build: the 52 ARKit shapes. They are sculpted, not computed; inventing them would make the RG-6
-mesh test pass on fake geometry. Until a sculpted face exists that test stays skipped.
+What it does **not** build: the 52 ARKit shapes; inventing them would make RG-6 pass on fake geometry. Since Decision 96
+the production heads come from ICT-FaceKit (``face_heads.py``); this grid stays as the Q0 proxy.
 
 Sources: head length and breadth, bizygomatic breadth, menton-sellion length and interpupillary breadth from ANSUR II
 (men 1.75-1.85 m, n = 1814; DERIVED); chin, eye height and vertex from Drillis & Contini (PROVEN). Every other depth and

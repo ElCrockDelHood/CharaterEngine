@@ -191,9 +191,22 @@ def test_rg6_face_contract_counts():
     assert tq.judge_rg6(len(ARKIT_52), "cinema").status == tq.PASS
 
 
-@pytest.mark.skip(reason="RG-6 asset part: no head mesh with ARKit blend shapes exists yet (Decision 89)")
-def test_rg6_on_a_head_mesh():
-    pass
+def _face_mesh():
+    return qr.face_mesh_counts(_json(qr.DEFAULTS["face"]))
+
+
+def test_rg6_game_on_the_head_meshes():
+    """Decision 96: the game GLBs of both styles carry the 20 game shapes."""
+    v = tq.judge_rg6(len(GAME_FACE_SHAPES), "game", _face_mesh()["game"])
+    assert v.status == tq.PASS and v.measured["mesh_shapes"] == 20
+
+
+@pytest.mark.xfail(strict=True, reason="RG-6 cinema on the head meshes: 51 of 52 shapes. tongueOut has no source "
+                                       "(absent from ICT-FaceKit and from MediaPipe's capture output, Decision 96)")
+def test_rg6_cinema_on_the_head_meshes():
+    v = tq.judge_rg6(len(ARKIT_52), "cinema", _face_mesh()["cinema"])
+    assert v.measured["mesh_shapes"] == 51
+    assert v.status == tq.PASS
 
 
 def test_rg1_and_pf4_from_the_blender_report():

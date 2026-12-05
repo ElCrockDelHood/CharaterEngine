@@ -203,7 +203,8 @@ def judge_rg6(shapes: int, profile: str, on_mesh: Optional[int] = None) -> Verdi
         return _v("RG-6", profile, PASS, measured,
                   detail="contract only: no head mesh with ARKit shapes exists yet, so the asset part is not measured")
     ok_mesh = on_mesh <= lim["max_shapes"] if profile == "game" else on_mesh == lim["shapes"]
-    return _v("RG-6", profile, PASS if ok_mesh else FAIL, measured)
+    return _v("RG-6", profile, PASS if ok_mesh else FAIL, measured,
+              detail=f"{on_mesh} shapes on the head mesh (Decision 96)")
 
 
 def judge_pf1(adapter: Optional[str], arena: Optional[Mapping[str, float]]) -> Verdict:
@@ -228,9 +229,11 @@ def judge_pf4(seconds: Optional[float]) -> Verdict:
 
 def judge(an1_rows=None, an3_pairs=None, retarget_clips=None, rg1_mm=None, face_game=0, face_cinema=0,
           face_mesh=None, perf_adapter=None, perf_arena=None, pf4_seconds=None) -> Tuple[Verdict, ...]:
-    """All verdicts of the batch in force, in table order."""
+    """All verdicts of the batch in force, in table order. ``face_mesh`` is one count for both profiles or a mapping
+    ``{"game": n, "cinema": n}`` (the game and cinema head meshes carry different shape sets, Decision 96)."""
+    fm = face_mesh if isinstance(face_mesh, Mapping) else {"game": face_mesh, "cinema": face_mesh}
     return (judge_an1(an1_rows), judge_an3(an3_pairs),
             judge_mo2(retarget_clips, "game"), judge_mo2(retarget_clips, "cinema"),
             judge_mo3(retarget_clips, "game"), judge_mo3(retarget_clips, "cinema"),
-            judge_rg1(rg1_mm), judge_rg6(face_game, "game", face_mesh), judge_rg6(face_cinema, "cinema", face_mesh),
+            judge_rg1(rg1_mm), judge_rg6(face_game, "game", fm["game"]), judge_rg6(face_cinema, "cinema", fm["cinema"]),
             judge_pf1(perf_adapter, perf_arena), judge_pf4(pf4_seconds))

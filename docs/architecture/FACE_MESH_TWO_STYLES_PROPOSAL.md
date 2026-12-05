@@ -2,6 +2,22 @@
 
 **Fecha:** 2026-12-05 · **Estado:** PROPUESTA. Solo la parte determinista está construida; ver §6.
 
+> **Actualización (Decisión 96, 2026-12-05).** Mariano respondió: "hacelo vos con ejemplos fiables de internet; las
+> expresiones, con mocap en Blender". Quedó hecho así:
+>
+> - **Fuente:** ICT-FaceKit, ICT Face Model Light (USC ICT, licencia **MIT**). Es un escaneo light-stage con topología
+>   de 26 719 vértices y 53 expresiones escaneadas con nombres ARKit. Reemplaza a la grilla, que queda solo como Q0.
+> - **Realista:** el neutro de ICT llevado a la altura de cabeza de Drillis.
+> - **Estilizado:** el realista, deformado en las direcciones del esquema infantil (Glocker et al. 2009). Las magnitudes
+>   son ASSUMED y te corresponde ajustarlas.
+> - **Formas:** 51 de las 52 (falta `tongueOut`: no está en ICT ni en la salida de MediaPipe); 20 en Juego.
+> - **Expresiones:** vienen de la captura facial (`ce-face-capture-1`, desde MediaPipe Face Landmarker), que se keyea en
+>   Blender.
+> - **RG-6 sobre la malla:** Juego PASS; Cine FAIL 51/52, registrado como xfail estricto.
+> - Las GLB quedan fuera del repo. Ver `assets/anatomy/face/README.md` y la Decisión 96.
+>
+> Las §3 a §8 de abajo quedan como registro de la propuesta original.
+
 **Pedido de Mariano:** "quiero los dos estilos para usar uno y tambien el otro en diferentes producciones".
 
 **Reglas de este trabajo:**

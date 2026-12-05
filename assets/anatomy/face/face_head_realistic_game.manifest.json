@@ -1,0 +1,68 @@
+{
+ "asset_id": "face_head_realistic_game",
+ "file": "face_head_realistic_game.glb",
+ "sha256": "a55b7fe06c7bef8b21157125cfee658d11ab94815ab60547f030341a46fe7288",
+ "layer": "skin",
+ "parts": [
+  {
+   "mesh": "face_head_realistic",
+   "canonical_bone": "CRANIUM",
+   "side": "midline",
+   "anchors": [
+    {
+     "landmark": "face_menton",
+     "vertex_or_point": [
+      0.0,
+      -0.091507,
+      1.566
+     ]
+    },
+    {
+     "landmark": "face_nasion",
+     "vertex_or_point": [
+      0.0,
+      -0.094713,
+      1.685886
+     ]
+    },
+    {
+     "landmark": "face_exocanthion_l",
+     "vertex_or_point": [
+      0.047273,
+      -0.072116,
+      1.682611
+     ]
+    },
+    {
+     "landmark": "face_exocanthion_r",
+     "vertex_or_point": [
+      -0.047273,
+      -0.072116,
+      1.682611
+     ]
+    }
+   ]
+  }
+ ],
+ "source_units": "m",
+ "up": "+Y",
+ "forward": "+Z",
+ "licence": "MIT (ICT-FaceKit: Copyright (c) 2020 USC Institute for Creative Technologies)",
+ "licence_terms": {
+  "id": "MIT",
+  "commercial_use": true,
+  "attribution_required": true,
+  "share_alike": false,
+  "internal_only": false,
+  "attribution_text": "ICT-FaceKit (ICT Face Model Light), Copyright (c) 2020 USC Institute for Creative Technologies, MIT License"
+ },
+ "author": "USC Institute for Creative Technologies (ICT Face Model Light); adapted by Character Engine, scripts/build_face_heads.py",
+ "origin_url": "https://github.com/USC-ICT/ICT-FaceKit/tree/da5f95a607f5e6b37755b38d3385d7f2853732e5",
+ "provenance": "DERIVED",
+ "quality_level": "Q1",
+ "template": {
+  "id": "human_male_adult",
+  "stature_m": 1.8
+ },
+ "note": "realistic face head, game tier, 20 ARKit morph targets (tongueOut has no source); shared topology with the other style (Decision 96). ICT neutral and light-stage expression scans, scaled to the Drillis head height (PROVEN); front-back placement PLACEHOLDER. The GLB lives outside the repo (C:/DEV/Assets/ICT-FaceKit/out)."
+}

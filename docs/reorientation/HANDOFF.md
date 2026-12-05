@@ -11,7 +11,7 @@ Documento de arranque para cualquier hilo nuevo. Leer **solo esto** primero; el 
 - Herramientas en `C:\DEV\Tools`: Blender 3.6.23 (referencia), Godot 4.7.2 (tests), UPBGE 0.50 (opcional).
 - Tests: `.venv\Scripts\python.exe scripts\test.py`, `scripts\lint.py`, `scripts\engine_tests.py blender godot`
   (logs en `logs/`). Último estado (2026-11-05): pytest todo verde, lint OK, Blender y Godot en verde (Godot 60/60).
-- Decisiones: `docs/reorientation/DECISION_LOG.md` (última: **95**; siguiente libre: **96**).
+- Decisiones: `docs/reorientation/DECISION_LOG.md` (última: **96**; siguiente libre: **97**).
   Índice de auditorías: `docs/audit/INDEX.md`.
 - Referencias externas (fuera del repo, nunca se commitean): `assets/anatomy/README.md`.
 
@@ -57,7 +57,10 @@ Documento de arranque para cualquier hilo nuevo. Leer **solo esto** primero; el 
 7. Altura del hombro y base del cuello: diagnosticado, NO mover todavía (`docs/architecture/NECK_BASE_SHOULDER_HEIGHT_PROPOSAL.md`): diferencia ósea o de postura del sujeto BP3D, no de piel; hace falta una fuente poblacional de la columna cervical de pie y la lectura del dueño de Drillis 0,818 H.
 8. Costillas con fuente poblacional; curvas de la columna con una referencia Cobb que permita uso comercial.
 9. Mallas reales para reemplazar los proxies de `assets/anatomy/proxies/` (A25; 54 piezas desde la Decisión 95, con envolvente de piel Q0 desde ANSUR II). Pendientes que necesitan decisión: malla facial con las 52 formas ARKit, grasa (sin fuente), dientes, capa de cartílago (`docs/architecture/MODELING_INVENTORY.md`).
-   Malla facial en dos estilos (Decisión 95): topología común y cabezas neutras Q0 hechas; las 52 formas ARKit se esculpen. Faltan decisiones de Mariano (`docs/architecture/FACE_MESH_TWO_STYLES_PROPOSAL.md` §8).
+   Malla facial en dos estilos (Decisiones 95 y 96): cabezas desde ICT-FaceKit (MIT), realista y estilizada, con la misma
+   topología y 51 formas ARKit (falta `tongueOut`, sin fuente). Las GLB quedan fuera del repo y se regeneran con
+   `scripts/build_face_heads.py`. Pendiente: instalar la captura facial (licencia del modelo MediaPipe), tunear el
+   estilizado y medir el presupuesto de vértices en la GT 740M.
 
 **De otros hilos**
 

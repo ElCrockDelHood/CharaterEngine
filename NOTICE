@@ -102,7 +102,38 @@ Kept in a local folder and not redistributed here:
   all rights reserved. Consulted as references; cited, never copied.
 
 
-6. Software dependencies
+6. ICT-FaceKit (ICT Face Model Light): adapted, MIT notice required
+-------------------------------------------------------------------
+
+ICT-FaceKit, Copyright (c) 2020 USC Institute for Creative Technologies, MIT License.
+
+Source:  https://github.com/USC-ICT/ICT-FaceKit (commit da5f95a607f5e6b37755b38d3385d7f2853732e5)
+Terms:   LICENSE in that repository (MIT), read 2026-12-05. Only the Light model is used; the full
+         ICT Face Model has a separate USC licence and is not used.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software
+and associated documentation files (the "Software"), to deal in the Software without
+restriction, including without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions: The above copyright notice
+and this permission notice shall be included in all copies or substantial portions of the
+Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE
+AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Adaptations (Decision 96): the neutral and 51 expression meshes, rotated and scaled to the
+canonical frame, ARKit renaming (split brow and cheek halves summed), and a stylize warp. The
+meshes (GLB) live outside this repository; the repository holds the topology contract, vertex
+groups and manifests in assets/anatomy/face/. Any build that ships the heads must ship this notice.
+
+MediaPipe (https://github.com/google-ai-edge/mediapipe, Apache License 2.0): only the list of
+its 52 face-blendshape category names is reproduced, in
+src/character_engine/domain/rigging/face_capture.py.
+
+
+7. Software dependencies
 ------------------------
 
 Python and engine dependencies are installed by the user and keep their own licences; see

@@ -28,6 +28,7 @@ DEFAULTS = {
     "a22": ROOT / "docs" / "audit" / "A22_SKELETON_REGIONS_FIT.json",
     "retarget": ROOT / "builds" / "animations" / "quality" / "retarget_report.json",
     "blender": ROOT / "builds" / "tests" / "blender_addon_report.json",
+    "face": ROOT / "assets" / "anatomy" / "face" / "FACE_CONTRACT.json",
     "perf": ROOT / "builds" / "tests" / "godot_perf.json",
 }
 OUT = ROOT / "builds" / "reports" / "quality_tolerances"
@@ -99,6 +100,16 @@ def markdown(verdicts, sources) -> str:
     return "\n".join(lines) + "\n"
 
 
+def face_mesh_counts(contract):
+    """RG-6 on the head meshes (Decision 96): shapes present on the game and cinema GLBs, the worse style counts."""
+    if not contract:
+        return None
+    rg6 = contract["rg6_on_mesh"]
+    present = {s: set(r["present_names"]) for s, r in rg6.items()}
+    worst = min(present.values(), key=len)
+    return {"game": len(set(contract["shapes"]["game"]) & worst), "cinema": len(worst)}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for k, p in DEFAULTS.items():
@@ -111,7 +122,7 @@ def main(argv=None) -> int:
     retarget = _load(a.retarget)
     verdicts = tq.judge(an1_rows=an1_rows(_load(a.a20)), an3_pairs=an3_pairs(_load(a.a22)),
                         retarget_clips=(retarget or {}).get("clips"), rg1_mm=rg1,
-                        face_game=len(GAME_FACE_SHAPES), face_cinema=len(ARKIT_52), face_mesh=None,
+                        face_game=len(GAME_FACE_SHAPES), face_cinema=len(ARKIT_52), face_mesh=face_mesh_counts(_load(a.face)),
                         perf_adapter=adapter, perf_arena=arena, pf4_seconds=pf4)
     report = {"decision": 89, "provenance": tq.PROVENANCE, "sources": {k: str(p) for k, p in sources.items()},
               "verdicts": [v.as_dict() for v in verdicts]}

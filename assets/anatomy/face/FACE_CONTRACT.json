@@ -1,0 +1,2917 @@
+{
+ "decision": 96,
+ "frame": {
+  "metres_per_ict_cm": 0.010601763,
+  "offset_m": [
+   0.0,
+   0.01909,
+   1.646225
+  ],
+  "rule": "menton->top of skin = (1 - 0.870) x 1.80 m (Drillis, PROVEN); menton at 0.870 x 1.80 m; front-back centre of the skin between FRONTAL and OCCIPITAL (PLACEHOLDER)"
+ },
+ "measures": {
+  "realistic": {
+   "ansur_head_breadth_m": 0.1552,
+   "ansur_head_length_m": 0.2018,
+   "head_breadth_m": 0.1679,
+   "head_length_m": 0.2062
+  },
+  "stylized": {
+   "ansur_head_breadth_m": 0.1552,
+   "ansur_head_length_m": 0.2018,
+   "head_breadth_m": 0.1763,
+   "head_length_m": 0.206
+  }
+ },
+ "outputs": {
+  "face_head_realistic_cinema.glb": {
+   "bytes": 17637396,
+   "sha256": "4c26c11becf833b39479824dca9ab8ac13e88ef2da0ef490c0c5d164f101c407"
+  },
+  "face_head_realistic_game.glb": {
+   "bytes": 7687928,
+   "sha256": "a55b7fe06c7bef8b21157125cfee658d11ab94815ab60547f030341a46fe7288"
+  },
+  "face_head_stylized_cinema.glb": {
+   "bytes": 17637380,
+   "sha256": "0dfd0aae5fb7140fbde7f01443da3df2ab22b7307a5ddab4e9a1ea26398b392c"
+  },
+  "face_head_stylized_game.glb": {
+   "bytes": 7687924,
+   "sha256": "2862940dd96c7c45d27b837b9035f9e22c08c6211c96fe730e823bbbbdf2b17d"
+  }
+ },
+ "region_sizes": {
+  "brow_l": 272,
+  "brow_r": 272,
+  "cheek_l": 90,
+  "cheek_r": 90,
+  "eye_l": 674,
+  "eye_r": 674,
+  "jaw": 287,
+  "mouth": 1566,
+  "nose": 1364
+ },
+ "regions": {
+  "brow_l": [
+   [
+    2251,
+    2251
+   ],
+   [
+    2281,
+    2286
+   ],
+   [
+    2294,
+    2302
+   ],
+   [
+    2318,
+    2320
+   ],
+   [
+    2322,
+    2324
+   ],
+   [
+    2360,
+    2361
+   ],
+   [
+    2363,
+    2363
+   ],
+   [
+    2367,
+    2367
+   ],
+   [
+    2509,
+    2511
+   ],
+   [
+    2526,
+    2529
+   ],
+   [
+    2536,
+    2537
+   ],
+   [
+    2542,
+    2543
+   ],
+   [
+    2548,
+    2552
+   ],
+   [
+    2556,
+    2558
+   ],
+   [
+    2562,
+    2563
+   ],
+   [
+    2567,
+    2569
+   ],
+   [
+    2574,
+    2577
+   ],
+   [
+    2590,
+    2590
+   ],
+   [
+    2624,
+    2629
+   ],
+   [
+    2659,
+    2659
+   ],
+   [
+    2674,
+    2677
+   ],
+   [
+    2679,
+    2681
+   ],
+   [
+    2718,
+    2724
+   ],
+   [
+    2729,
+    2737
+   ],
+   [
+    2774,
+    2776
+   ],
+   [
+    2961,
+    2962
+   ],
+   [
+    2976,
+    2979
+   ],
+   [
+    3171,
+    3173
+   ],
+   [
+    3211,
+    3216
+   ],
+   [
+    3223,
+    3231
+   ],
+   [
+    3246,
+    3252
+   ],
+   [
+    3471,
+    3474
+   ],
+   [
+    3530,
+    3531
+   ],
+   [
+    3538,
+    3538
+   ],
+   [
+    3574,
+    3576
+   ],
+   [
+    3614,
+    3616
+   ],
+   [
+    3630,
+    3635
+   ],
+   [
+    3644,
+    3646
+   ],
+   [
+    3825,
+    3825
+   ],
+   [
+    3891,
+    3907
+   ],
+   [
+    3939,
+    3943
+   ],
+   [
+    3945,
+    3954
+   ],
+   [
+    4066,
+    4067
+   ],
+   [
+    4108,
+    4116
+   ],
+   [
+    4145,
+    4152
+   ],
+   [
+    4176,
+    4185
+   ],
+   [
+    4198,
+    4209
+   ],
+   [
+    4219,
+    4226
+   ],
+   [
+    4229,
+    4231
+   ],
+   [
+    4234,
+    4246
+   ],
+   [
+    4248,
+    4252
+   ],
+   [
+    4254,
+    4260
+   ],
+   [
+    4310,
+    4330
+   ]
+  ],
+  "brow_r": [
+   [
+    9,
+    9
+   ],
+   [
+    40,
+    45
+   ],
+   [
+    53,
+    61
+   ],
+   [
+    77,
+    79
+   ],
+   [
+    81,
+    83
+   ],
+   [
+    119,
+    120
+   ],
+   [
+    122,
+    122
+   ],
+   [
+    126,
+    126
+   ],
+   [
+    268,
+    270
+   ],
+   [
+    285,
+    288
+   ],
+   [
+    295,
+    296
+   ],
+   [
+    301,
+    302
+   ],
+   [
+    307,
+    311
+   ],
+   [
+    315,
+    317
+   ],
+   [
+    321,
+    322
+   ],
+   [
+    326,
+    328
+   ],
+   [
+    333,
+    336
+   ],
+   [
+    349,
+    349
+   ],
+   [
+    383,
+    388
+   ],
+   [
+    418,
+    418
+   ],
+   [
+    433,
+    436
+   ],
+   [
+    438,
+    440
+   ],
+   [
+    477,
+    483
+   ],
+   [
+    488,
+    496
+   ],
+   [
+    533,
+    535
+   ],
+   [
+    720,
+    721
+   ],
+   [
+    735,
+    738
+   ],
+   [
+    930,
+    932
+   ],
+   [
+    991,
+    996
+   ],
+   [
+    1003,
+    1011
+   ],
+   [
+    1026,
+    1032
+   ],
+   [
+    1253,
+    1256
+   ],
+   [
+    1313,
+    1314
+   ],
+   [
+    1321,
+    1321
+   ],
+   [
+    1359,
+    1361
+   ],
+   [
+    1400,
+    1402
+   ],
+   [
+    1416,
+    1421
+   ],
+   [
+    1430,
+    1432
+   ],
+   [
+    1616,
+    1616
+   ],
+   [
+    1686,
+    1702
+   ],
+   [
+    1736,
+    1740
+   ],
+   [
+    1742,
+    1751
+   ],
+   [
+    1866,
+    1867
+   ],
+   [
+    1908,
+    1916
+   ],
+   [
+    1945,
+    1952
+   ],
+   [
+    1976,
+    1985
+   ],
+   [
+    1998,
+    2009
+   ],
+   [
+    2022,
+    2029
+   ],
+   [
+    2033,
+    2035
+   ],
+   [
+    2038,
+    2050
+   ],
+   [
+    2053,
+    2057
+   ],
+   [
+    2060,
+    2066
+   ],
+   [
+    2116,
+    2136
+   ]
+  ],
+  "cheek_l": [
+   [
+    2259,
+    2259
+   ],
+   [
+    2265,
+    2265
+   ],
+   [
+    2267,
+    2267
+   ],
+   [
+    2271,
+    2271
+   ],
+   [
+    2431,
+    2432
+   ],
+   [
+    2438,
+    2440
+   ],
+   [
+    2446,
+    2446
+   ],
+   [
+    2461,
+    2461
+   ],
+   [
+    2586,
+    2586
+   ],
+   [
+    2595,
+    2597
+   ],
+   [
+    2599,
+    2599
+   ],
+   [
+    2601,
+    2602
+   ],
+   [
+    2604,
+    2604
+   ],
+   [
+    2639,
+    2640
+   ],
+   [
+    2649,
+    2650
+   ],
+   [
+    2653,
+    2653
+   ],
+   [
+    2656,
+    2656
+   ],
+   [
+    2661,
+    2661
+   ],
+   [
+    2748,
+    2753
+   ],
+   [
+    3145,
+    3150
+   ],
+   [
+    3178,
+    3182
+   ],
+   [
+    3367,
+    3368
+   ],
+   [
+    3372,
+    3374
+   ],
+   [
+    3380,
+    3380
+   ],
+   [
+    3417,
+    3419
+   ],
+   [
+    3421,
+    3429
+   ],
+   [
+    3868,
+    3874
+   ],
+   [
+    4285,
+    4285
+   ],
+   [
+    4343,
+    4348
+   ],
+   [
+    4360,
+    4363
+   ],
+   [
+    4399,
+    4409
+   ]
+  ],
+  "cheek_r": [
+   [
+    18,
+    18
+   ],
+   [
+    24,
+    24
+   ],
+   [
+    26,
+    26
+   ],
+   [
+    30,
+    30
+   ],
+   [
+    190,
+    191
+   ],
+   [
+    197,
+    199
+   ],
+   [
+    205,
+    205
+   ],
+   [
+    220,
+    220
+   ],
+   [
+    345,
+    345
+   ],
+   [
+    354,
+    356
+   ],
+   [
+    358,
+    358
+   ],
+   [
+    360,
+    361
+   ],
+   [
+    363,
+    363
+   ],
+   [
+    398,
+    399
+   ],
+   [
+    408,
+    409
+   ],
+   [
+    412,
+    412
+   ],
+   [
+    415,
+    415
+   ],
+   [
+    420,
+    420
+   ],
+   [
+    507,
+    512
+   ],
+   [
+    904,
+    909
+   ],
+   [
+    938,
+    942
+   ],
+   [
+    1148,
+    1149
+   ],
+   [
+    1153,
+    1155
+   ],
+   [
+    1161,
+    1161
+   ],
+   [
+    1199,
+    1201
+   ],
+   [
+    1203,
+    1211
+   ],
+   [
+    1661,
+    1667
+   ],
+   [
+    2091,
+    2091
+   ],
+   [
+    2150,
+    2155
+   ],
+   [
+    2167,
+    2170
+   ],
+   [
+    2208,
+    2218
+   ]
+  ],
+  "eye_l": [
+   [
+    2292,
+    2292
+   ],
+   [
+    2321,
+    2321
+   ],
+   [
+    2339,
+    2341
+   ],
+   [
+    2343,
+    2348
+   ],
+   [
+    2362,
+    2362
+   ],
+   [
+    2364,
+    2366
+   ],
+   [
+    2368,
+    2369
+   ],
+   [
+    2725,
+    2727
+   ],
+   [
+    2738,
+    2739
+   ],
+   [
+    2761,
+    2773
+   ],
+   [
+    2777,
+    2952
+   ],
+   [
+    2964,
+    2967
+   ],
+   [
+    2980,
+    2981
+   ],
+   [
+    3099,
+    3101
+   ],
+   [
+    3127,
+    3144
+   ],
+   [
+    3151,
+    3170
+   ],
+   [
+    3200,
+    3210
+   ],
+   [
+    3232,
+    3243
+   ],
+   [
+    3253,
+    3266
+   ],
+   [
+    3275,
+    3299
+   ],
+   [
+    3301,
+    3306
+   ],
+   [
+    3308,
+    3339
+   ],
+   [
+    3341,
+    3342
+   ],
+   [
+    3344,
+    3349
+   ],
+   [
+    3376,
+    3379
+   ],
+   [
+    3462,
+    3464
+   ],
+   [
+    3479,
+    3481
+   ],
+   [
+    3539,
+    3556
+   ],
+   [
+    3565,
+    3573
+   ],
+   [
+    3577,
+    3598
+   ],
+   [
+    3605,
+    3606
+   ],
+   [
+    3624,
+    3629
+   ],
+   [
+    3647,
+    3648
+   ],
+   [
+    3721,
+    3800
+   ],
+   [
+    3826,
+    3839
+   ],
+   [
+    4117,
+    4144
+   ],
+   [
+    4161,
+    4175
+   ],
+   [
+    4190,
+    4197
+   ],
+   [
+    4228,
+    4228
+   ],
+   [
+    4232,
+    4233
+   ],
+   [
+    4261,
+    4262
+   ],
+   [
+    4335,
+    4341
+   ],
+   [
+    4356,
+    4357
+   ],
+   [
+    4382,
+    4382
+   ],
+   [
+    4419,
+    4440
+   ],
+   [
+    4442,
+    4442
+   ],
+   [
+    4444,
+    4444
+   ],
+   [
+    4446,
+    4446
+   ],
+   [
+    4448,
+    4448
+   ],
+   [
+    4450,
+    4450
+   ],
+   [
+    4452,
+    4452
+   ],
+   [
+    4454,
+    4454
+   ],
+   [
+    4456,
+    4456
+   ],
+   [
+    4464,
+    4465
+   ],
+   [
+    4470,
+    4470
+   ],
+   [
+    4472,
+    4472
+   ],
+   [
+    4476,
+    4476
+   ],
+   [
+    4478,
+    4478
+   ],
+   [
+    4484,
+    4484
+   ],
+   [
+    6548,
+    6589
+   ]
+  ],
+  "eye_r": [
+   [
+    51,
+    51
+   ],
+   [
+    80,
+    80
+   ],
+   [
+    98,
+    100
+   ],
+   [
+    102,
+    107
+   ],
+   [
+    121,
+    121
+   ],
+   [
+    123,
+    125
+   ],
+   [
+    127,
+    128
+   ],
+   [
+    484,
+    486
+   ],
+   [
+    497,
+    498
+   ],
+   [
+    520,
+    532
+   ],
+   [
+    536,
+    711
+   ],
+   [
+    723,
+    726
+   ],
+   [
+    739,
+    740
+   ],
+   [
+    858,
+    860
+   ],
+   [
+    886,
+    903
+   ],
+   [
+    910,
+    929
+   ],
+   [
+    980,
+    990
+   ],
+   [
+    1012,
+    1023
+   ],
+   [
+    1033,
+    1046
+   ],
+   [
+    1055,
+    1079
+   ],
+   [
+    1081,
+    1086
+   ],
+   [
+    1088,
+    1119
+   ],
+   [
+    1121,
+    1122
+   ],
+   [
+    1124,
+    1129
+   ],
+   [
+    1157,
+    1160
+   ],
+   [
+    1244,
+    1246
+   ],
+   [
+    1261,
+    1263
+   ],
+   [
+    1322,
+    1339
+   ],
+   [
+    1349,
+    1357
+   ],
+   [
+    1362,
+    1383
+   ],
+   [
+    1390,
+    1391
+   ],
+   [
+    1410,
+    1415
+   ],
+   [
+    1433,
+    1434
+   ],
+   [
+    1507,
+    1586
+   ],
+   [
+    1617,
+    1630
+   ],
+   [
+    1917,
+    1944
+   ],
+   [
+    1961,
+    1975
+   ],
+   [
+    1990,
+    1997
+   ],
+   [
+    2032,
+    2032
+   ],
+   [
+    2036,
+    2037
+   ],
+   [
+    2067,
+    2068
+   ],
+   [
+    2142,
+    2148
+   ],
+   [
+    2163,
+    2164
+   ],
+   [
+    2190,
+    2190
+   ],
+   [
+    2228,
+    2249
+   ],
+   [
+    4441,
+    4441
+   ],
+   [
+    4443,
+    4443
+   ],
+   [
+    4445,
+    4445
+   ],
+   [
+    4447,
+    4447
+   ],
+   [
+    4449,
+    4449
+   ],
+   [
+    4451,
+    4451
+   ],
+   [
+    4453,
+    4453
+   ],
+   [
+    4455,
+    4455
+   ],
+   [
+    4458,
+    4458
+   ],
+   [
+    4460,
+    4460
+   ],
+   [
+    4467,
+    4467
+   ],
+   [
+    4471,
+    4471
+   ],
+   [
+    4473,
+    4473
+   ],
+   [
+    4477,
+    4477
+   ],
+   [
+    4483,
+    4483
+   ],
+   [
+    6590,
+    6631
+   ]
+  ],
+  "jaw": [
+   [
+    11,
+    11
+   ],
+   [
+    217,
+    217
+   ],
+   [
+    221,
+    221
+   ],
+   [
+    227,
+    227
+   ],
+   [
+    242,
+    242
+   ],
+   [
+    250,
+    250
+   ],
+   [
+    259,
+    260
+   ],
+   [
+    271,
+    271
+   ],
+   [
+    279,
+    279
+   ],
+   [
+    289,
+    289
+   ],
+   [
+    303,
+    303
+   ],
+   [
+    330,
+    330
+   ],
+   [
+    393,
+    393
+   ],
+   [
+    395,
+    395
+   ],
+   [
+    437,
+    437
+   ],
+   [
+    749,
+    751
+   ],
+   [
+    760,
+    765
+   ],
+   [
+    767,
+    770
+   ],
+   [
+    772,
+    773
+   ],
+   [
+    776,
+    776
+   ],
+   [
+    781,
+    782
+   ],
+   [
+    785,
+    786
+   ],
+   [
+    789,
+    790
+   ],
+   [
+    793,
+    819
+   ],
+   [
+    846,
+    848
+   ],
+   [
+    869,
+    869
+   ],
+   [
+    873,
+    880
+   ],
+   [
+    934,
+    936
+   ],
+   [
+    960,
+    963
+   ],
+   [
+    965,
+    967
+   ],
+   [
+    969,
+    969
+   ],
+   [
+    1408,
+    1408
+   ],
+   [
+    1441,
+    1449
+   ],
+   [
+    1492,
+    1499
+   ],
+   [
+    1669,
+    1683
+   ],
+   [
+    1721,
+    1733
+   ],
+   [
+    2191,
+    2205
+   ],
+   [
+    2252,
+    2252
+   ],
+   [
+    2458,
+    2458
+   ],
+   [
+    2462,
+    2462
+   ],
+   [
+    2468,
+    2468
+   ],
+   [
+    2483,
+    2483
+   ],
+   [
+    2491,
+    2491
+   ],
+   [
+    2500,
+    2501
+   ],
+   [
+    2512,
+    2512
+   ],
+   [
+    2520,
+    2520
+   ],
+   [
+    2530,
+    2530
+   ],
+   [
+    2544,
+    2544
+   ],
+   [
+    2571,
+    2571
+   ],
+   [
+    2634,
+    2634
+   ],
+   [
+    2636,
+    2636
+   ],
+   [
+    2678,
+    2678
+   ],
+   [
+    2990,
+    2992
+   ],
+   [
+    3001,
+    3006
+   ],
+   [
+    3008,
+    3011
+   ],
+   [
+    3013,
+    3014
+   ],
+   [
+    3017,
+    3017
+   ],
+   [
+    3022,
+    3023
+   ],
+   [
+    3026,
+    3027
+   ],
+   [
+    3030,
+    3031
+   ],
+   [
+    3034,
+    3060
+   ],
+   [
+    3087,
+    3089
+   ],
+   [
+    3110,
+    3110
+   ],
+   [
+    3114,
+    3121
+   ],
+   [
+    3174,
+    3176
+   ],
+   [
+    3622,
+    3622
+   ],
+   [
+    3655,
+    3663
+   ],
+   [
+    3706,
+    3713
+   ],
+   [
+    3876,
+    3889
+   ],
+   [
+    3926,
+    3937
+   ],
+   [
+    4383,
+    4396
+   ]
+  ],
+  "mouth": [
+   [
+    0,
+    4
+   ],
+   [
+    7,
+    8
+   ],
+   [
+    10,
+    10
+   ],
+   [
+    93,
+    97
+   ],
+   [
+    110,
+    118
+   ],
+   [
+    130,
+    189
+   ],
+   [
+    192,
+    196
+   ],
+   [
+    200,
+    203
+   ],
+   [
+    206,
+    208
+   ],
+   [
+    212,
+    212
+   ],
+   [
+    216,
+    216
+   ],
+   [
+    350,
+    353
+   ],
+   [
+    357,
+    357
+   ],
+   [
+    389,
+    392
+   ],
+   [
+    394,
+    394
+   ],
+   [
+    396,
+    397
+   ],
+   [
+    400,
+    404
+   ],
+   [
+    407,
+    407
+   ],
+   [
+    410,
+    411
+   ],
+   [
+    413,
+    414
+   ],
+   [
+    416,
+    417
+   ],
+   [
+    444,
+    458
+   ],
+   [
+    462,
+    474
+   ],
+   [
+    499,
+    506
+   ],
+   [
+    513,
+    519
+   ],
+   [
+    741,
+    743
+   ],
+   [
+    752,
+    754
+   ],
+   [
+    766,
+    766
+   ],
+   [
+    771,
+    771
+   ],
+   [
+    774,
+    775
+   ],
+   [
+    881,
+    885
+   ],
+   [
+    964,
+    964
+   ],
+   [
+    968,
+    968
+   ],
+   [
+    1403,
+    1404
+   ],
+   [
+    1406,
+    1407
+   ],
+   [
+    1409,
+    1409
+   ],
+   [
+    1435,
+    1440
+   ],
+   [
+    1450,
+    1452
+   ],
+   [
+    1464,
+    1470
+   ],
+   [
+    1500,
+    1506
+   ],
+   [
+    1644,
+    1653
+   ],
+   [
+    2069,
+    2073
+   ],
+   [
+    2081,
+    2085
+   ],
+   [
+    2334,
+    2338
+   ],
+   [
+    2351,
+    2359
+   ],
+   [
+    2371,
+    2430
+   ],
+   [
+    2433,
+    2437
+   ],
+   [
+    2441,
+    2444
+   ],
+   [
+    2447,
+    2449
+   ],
+   [
+    2453,
+    2453
+   ],
+   [
+    2457,
+    2457
+   ],
+   [
+    2591,
+    2594
+   ],
+   [
+    2598,
+    2598
+   ],
+   [
+    2630,
+    2633
+   ],
+   [
+    2635,
+    2635
+   ],
+   [
+    2637,
+    2638
+   ],
+   [
+    2641,
+    2645
+   ],
+   [
+    2648,
+    2648
+   ],
+   [
+    2651,
+    2652
+   ],
+   [
+    2654,
+    2655
+   ],
+   [
+    2657,
+    2658
+   ],
+   [
+    2685,
+    2699
+   ],
+   [
+    2703,
+    2715
+   ],
+   [
+    2740,
+    2747
+   ],
+   [
+    2754,
+    2760
+   ],
+   [
+    2982,
+    2984
+   ],
+   [
+    2993,
+    2995
+   ],
+   [
+    3007,
+    3007
+   ],
+   [
+    3012,
+    3012
+   ],
+   [
+    3015,
+    3016
+   ],
+   [
+    3122,
+    3126
+   ],
+   [
+    3617,
+    3618
+   ],
+   [
+    3620,
+    3621
+   ],
+   [
+    3623,
+    3623
+   ],
+   [
+    3649,
+    3654
+   ],
+   [
+    3664,
+    3666
+   ],
+   [
+    3678,
+    3684
+   ],
+   [
+    3714,
+    3720
+   ],
+   [
+    3852,
+    3860
+   ],
+   [
+    4263,
+    4267
+   ],
+   [
+    4275,
+    4279
+   ],
+   [
+    4536,
+    4546
+   ],
+   [
+    5512,
+    6547
+   ],
+   [
+    6632,
+    6705
+   ]
+  ],
+  "nose": [
+   [
+    5,
+    6
+   ],
+   [
+    19,
+    23
+   ],
+   [
+    25,
+    25
+   ],
+   [
+    27,
+    29
+   ],
+   [
+    62,
+    76
+   ],
+   [
+    84,
+    92
+   ],
+   [
+    101,
+    101
+   ],
+   [
+    108,
+    109
+   ],
+   [
+    129,
+    129
+   ],
+   [
+    405,
+    406
+   ],
+   [
+    459,
+    461
+   ],
+   [
+    943,
+    959
+   ],
+   [
+    971,
+    971
+   ],
+   [
+    979,
+    979
+   ],
+   [
+    1080,
+    1080
+   ],
+   [
+    1087,
+    1087
+   ],
+   [
+    1130,
+    1147
+   ],
+   [
+    1162,
+    1178
+   ],
+   [
+    1264,
+    1269
+   ],
+   [
+    1302,
+    1308
+   ],
+   [
+    1315,
+    1320
+   ],
+   [
+    1340,
+    1348
+   ],
+   [
+    1387,
+    1389
+   ],
+   [
+    2074,
+    2080
+   ],
+   [
+    2086,
+    2090
+   ],
+   [
+    2171,
+    2189
+   ],
+   [
+    2219,
+    2227
+   ],
+   [
+    2250,
+    2250
+   ],
+   [
+    2260,
+    2264
+   ],
+   [
+    2266,
+    2266
+   ],
+   [
+    2268,
+    2270
+   ],
+   [
+    2303,
+    2317
+   ],
+   [
+    2325,
+    2333
+   ],
+   [
+    2342,
+    2342
+   ],
+   [
+    2349,
+    2350
+   ],
+   [
+    2370,
+    2370
+   ],
+   [
+    2646,
+    2647
+   ],
+   [
+    2700,
+    2702
+   ],
+   [
+    3183,
+    3199
+   ],
+   [
+    3300,
+    3300
+   ],
+   [
+    3307,
+    3307
+   ],
+   [
+    3350,
+    3366
+   ],
+   [
+    3381,
+    3396
+   ],
+   [
+    3482,
+    3487
+   ],
+   [
+    3520,
+    3525
+   ],
+   [
+    3532,
+    3537
+   ],
+   [
+    3557,
+    3564
+   ],
+   [
+    3602,
+    3604
+   ],
+   [
+    4268,
+    4274
+   ],
+   [
+    4280,
+    4284
+   ],
+   [
+    4364,
+    4381
+   ],
+   [
+    4410,
+    4418
+   ],
+   [
+    4457,
+    4457
+   ],
+   [
+    4459,
+    4459
+   ],
+   [
+    4461,
+    4463
+   ],
+   [
+    4466,
+    4466
+   ],
+   [
+    4468,
+    4469
+   ],
+   [
+    4474,
+    4475
+   ],
+   [
+    4479,
+    4482
+   ],
+   [
+    4485,
+    4535
+   ],
+   [
+    4547,
+    5511
+   ]
+  ]
+ },
+ "rg6_on_mesh": {
+  "realistic": {
+   "max_offset_mm": {
+    "browDownLeft": 6.879,
+    "browDownRight": 6.879,
+    "browInnerUp": 6.725,
+    "browOuterUpLeft": 9.138,
+    "browOuterUpRight": 9.138,
+    "cheekPuff": 14.952,
+    "cheekSquintLeft": 6.652,
+    "cheekSquintRight": 6.652,
+    "eyeBlinkLeft": 18.862,
+    "eyeBlinkRight": 18.863,
+    "eyeLookDownLeft": 8.201,
+    "eyeLookDownRight": 8.201,
+    "eyeLookInLeft": 2.625,
+    "eyeLookInRight": 2.625,
+    "eyeLookOutLeft": 2.702,
+    "eyeLookOutRight": 2.703,
+    "eyeLookUpLeft": 3.925,
+    "eyeLookUpRight": 3.925,
+    "eyeSquintLeft": 3.946,
+    "eyeSquintRight": 3.946,
+    "eyeWideLeft": 3.782,
+    "eyeWideRight": 3.782,
+    "jawForward": 11.841,
+    "jawLeft": 9.458,
+    "jawOpen": 44.513,
+    "jawRight": 9.458,
+    "mouthClose": 44.268,
+    "mouthDimpleLeft": 9.393,
+    "mouthDimpleRight": 9.393,
+    "mouthFrownLeft": 6.487,
+    "mouthFrownRight": 6.487,
+    "mouthFunnel": 12.447,
+    "mouthLeft": 19.964,
+    "mouthLowerDownLeft": 4.862,
+    "mouthLowerDownRight": 4.862,
+    "mouthPressLeft": 4.588,
+    "mouthPressRight": 4.588,
+    "mouthPucker": 13.095,
+    "mouthRight": 19.964,
+    "mouthRollLower": 15.062,
+    "mouthRollUpper": 12.319,
+    "mouthShrugLower": 11.995,
+    "mouthShrugUpper": 6.573,
+    "mouthSmileLeft": 16.706,
+    "mouthSmileRight": 16.706,
+    "mouthStretchLeft": 10.89,
+    "mouthStretchRight": 10.89,
+    "mouthUpperUpLeft": 9.323,
+    "mouthUpperUpRight": 9.323,
+    "noseSneerLeft": 10.917,
+    "noseSneerRight": 10.917
+   },
+   "mirror_error": {
+    "browDown": {
+     "max_mm": 0.267,
+     "max_offset_mm": 6.879,
+     "p95_mm": 0.0
+    },
+    "browOuterUp": {
+     "max_mm": 0.342,
+     "max_offset_mm": 9.138,
+     "p95_mm": 0.001
+    },
+    "cheekSquint": {
+     "max_mm": 0.599,
+     "max_offset_mm": 6.652,
+     "p95_mm": 0.023
+    },
+    "eyeBlink": {
+     "max_mm": 2.124,
+     "max_offset_mm": 10.219,
+     "p95_mm": 0.0
+    },
+    "eyeLookDown": {
+     "max_mm": 0.353,
+     "max_offset_mm": 8.201,
+     "p95_mm": 0.0
+    },
+    "eyeLookIn": {
+     "max_mm": 0.655,
+     "max_offset_mm": 2.625,
+     "p95_mm": 0.0
+    },
+    "eyeLookOut": {
+     "max_mm": 0.62,
+     "max_offset_mm": 2.702,
+     "p95_mm": 0.0
+    },
+    "eyeLookUp": {
+     "max_mm": 0.108,
+     "max_offset_mm": 3.878,
+     "p95_mm": 0.0
+    },
+    "eyeSquint": {
+     "max_mm": 0.286,
+     "max_offset_mm": 3.946,
+     "p95_mm": 0.0
+    },
+    "eyeWide": {
+     "max_mm": 0.105,
+     "max_offset_mm": 3.76,
+     "p95_mm": 0.0
+    },
+    "jaw": {
+     "max_mm": 0.563,
+     "max_offset_mm": 9.458,
+     "p95_mm": 0.042
+    },
+    "mouth": {
+     "max_mm": 0.966,
+     "max_offset_mm": 19.964,
+     "p95_mm": 0.14
+    },
+    "mouthDimple": {
+     "max_mm": 0.003,
+     "max_offset_mm": 9.393,
+     "p95_mm": 0.0
+    },
+    "mouthFrown": {
+     "max_mm": 0.365,
+     "max_offset_mm": 6.487,
+     "p95_mm": 0.011
+    },
+    "mouthLowerDown": {
+     "max_mm": 0.21,
+     "max_offset_mm": 4.862,
+     "p95_mm": 0.002
+    },
+    "mouthPress": {
+     "max_mm": 0.362,
+     "max_offset_mm": 4.588,
+     "p95_mm": 0.007
+    },
+    "mouthSmile": {
+     "max_mm": 1.149,
+     "max_offset_mm": 16.706,
+     "p95_mm": 0.037
+    },
+    "mouthStretch": {
+     "max_mm": 0.056,
+     "max_offset_mm": 10.89,
+     "p95_mm": 0.001
+    },
+    "mouthUpperUp": {
+     "max_mm": 0.056,
+     "max_offset_mm": 9.323,
+     "p95_mm": 0.0
+    },
+    "noseSneer": {
+     "max_mm": 0.744,
+     "max_offset_mm": 10.917,
+     "p95_mm": 0.031
+    }
+   },
+   "missing": [
+    "tongueOut"
+   ],
+   "present": 51,
+   "present_names": [
+    "eyeBlinkLeft",
+    "eyeLookDownLeft",
+    "eyeLookInLeft",
+    "eyeLookOutLeft",
+    "eyeLookUpLeft",
+    "eyeSquintLeft",
+    "eyeWideLeft",
+    "eyeBlinkRight",
+    "eyeLookDownRight",
+    "eyeLookInRight",
+    "eyeLookOutRight",
+    "eyeLookUpRight",
+    "eyeSquintRight",
+    "eyeWideRight",
+    "jawForward",
+    "jawLeft",
+    "jawRight",
+    "jawOpen",
+    "mouthClose",
+    "mouthFunnel",
+    "mouthPucker",
+    "mouthLeft",
+    "mouthRight",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthDimpleLeft",
+    "mouthDimpleRight",
+    "mouthStretchLeft",
+    "mouthStretchRight",
+    "mouthRollLower",
+    "mouthRollUpper",
+    "mouthShrugLower",
+    "mouthShrugUpper",
+    "mouthPressLeft",
+    "mouthPressRight",
+    "mouthLowerDownLeft",
+    "mouthLowerDownRight",
+    "mouthUpperUpLeft",
+    "mouthUpperUpRight",
+    "browDownLeft",
+    "browDownRight",
+    "browInnerUp",
+    "browOuterUpLeft",
+    "browOuterUpRight",
+    "cheekPuff",
+    "cheekSquintLeft",
+    "cheekSquintRight",
+    "noseSneerLeft",
+    "noseSneerRight"
+   ],
+   "wanted": 52
+  },
+  "stylized": {
+   "max_offset_mm": {
+    "browDownLeft": 7.976,
+    "browDownRight": 7.976,
+    "browInnerUp": 8.586,
+    "browOuterUpLeft": 9.273,
+    "browOuterUpRight": 9.273,
+    "cheekPuff": 15.183,
+    "cheekSquintLeft": 6.657,
+    "cheekSquintRight": 6.657,
+    "eyeBlinkLeft": 24.036,
+    "eyeBlinkRight": 24.037,
+    "eyeLookDownLeft": 11.082,
+    "eyeLookDownRight": 11.082,
+    "eyeLookInLeft": 3.939,
+    "eyeLookInRight": 3.939,
+    "eyeLookOutLeft": 3.714,
+    "eyeLookOutRight": 3.714,
+    "eyeLookUpLeft": 5.589,
+    "eyeLookUpRight": 5.589,
+    "eyeSquintLeft": 4.745,
+    "eyeSquintRight": 4.745,
+    "eyeWideLeft": 5.385,
+    "eyeWideRight": 5.385,
+    "jawForward": 11.841,
+    "jawLeft": 10.342,
+    "jawOpen": 44.513,
+    "jawRight": 10.342,
+    "mouthClose": 43.716,
+    "mouthDimpleLeft": 9.4,
+    "mouthDimpleRight": 9.4,
+    "mouthFrownLeft": 6.686,
+    "mouthFrownRight": 6.686,
+    "mouthFunnel": 12.496,
+    "mouthLeft": 19.508,
+    "mouthLowerDownLeft": 4.91,
+    "mouthLowerDownRight": 4.91,
+    "mouthPressLeft": 4.614,
+    "mouthPressRight": 4.614,
+    "mouthPucker": 12.94,
+    "mouthRight": 19.508,
+    "mouthRollLower": 14.958,
+    "mouthRollUpper": 12.303,
+    "mouthShrugLower": 11.995,
+    "mouthShrugUpper": 7.515,
+    "mouthSmileLeft": 17.866,
+    "mouthSmileRight": 17.866,
+    "mouthStretchLeft": 11.722,
+    "mouthStretchRight": 11.722,
+    "mouthUpperUpLeft": 10.385,
+    "mouthUpperUpRight": 10.385,
+    "noseSneerLeft": 11.893,
+    "noseSneerRight": 11.893
+   },
+   "mirror_error": {
+    "browDown": {
+     "max_mm": 0.275,
+     "max_offset_mm": 7.976,
+     "p95_mm": 0.0
+    },
+    "browOuterUp": {
+     "max_mm": 0.345,
+     "max_offset_mm": 9.273,
+     "p95_mm": 0.001
+    },
+    "cheekSquint": {
+     "max_mm": 0.693,
+     "max_offset_mm": 6.657,
+     "p95_mm": 0.023
+    },
+    "eyeBlink": {
+     "max_mm": 2.746,
+     "max_offset_mm": 13.834,
+     "p95_mm": 0.0
+    },
+    "eyeLookDown": {
+     "max_mm": 0.456,
+     "max_offset_mm": 11.082,
+     "p95_mm": 0.0
+    },
+    "eyeLookIn": {
+     "max_mm": 0.947,
+     "max_offset_mm": 3.903,
+     "p95_mm": 0.0
+    },
+    "eyeLookOut": {
+     "max_mm": 0.879,
+     "max_offset_mm": 3.69,
+     "p95_mm": 0.0
+    },
+    "eyeLookUp": {
+     "max_mm": 0.138,
+     "max_offset_mm": 5.544,
+     "p95_mm": 0.0
+    },
+    "eyeSquint": {
+     "max_mm": 0.373,
+     "max_offset_mm": 4.745,
+     "p95_mm": 0.0
+    },
+    "eyeWide": {
+     "max_mm": 0.145,
+     "max_offset_mm": 5.331,
+     "p95_mm": 0.0
+    },
+    "jaw": {
+     "max_mm": 0.635,
+     "max_offset_mm": 10.342,
+     "p95_mm": 0.041
+    },
+    "mouth": {
+     "max_mm": 1.127,
+     "max_offset_mm": 19.508,
+     "p95_mm": 0.137
+    },
+    "mouthDimple": {
+     "max_mm": 0.004,
+     "max_offset_mm": 9.4,
+     "p95_mm": 0.0
+    },
+    "mouthFrown": {
+     "max_mm": 0.447,
+     "max_offset_mm": 6.686,
+     "p95_mm": 0.012
+    },
+    "mouthLowerDown": {
+     "max_mm": 0.252,
+     "max_offset_mm": 4.91,
+     "p95_mm": 0.001
+    },
+    "mouthPress": {
+     "max_mm": 0.361,
+     "max_offset_mm": 4.614,
+     "p95_mm": 0.007
+    },
+    "mouthSmile": {
+     "max_mm": 1.263,
+     "max_offset_mm": 17.866,
+     "p95_mm": 0.039
+    },
+    "mouthStretch": {
+     "max_mm": 0.073,
+     "max_offset_mm": 11.722,
+     "p95_mm": 0.001
+    },
+    "mouthUpperUp": {
+     "max_mm": 0.073,
+     "max_offset_mm": 10.385,
+     "p95_mm": 0.0
+    },
+    "noseSneer": {
+     "max_mm": 0.865,
+     "max_offset_mm": 11.893,
+     "p95_mm": 0.036
+    }
+   },
+   "missing": [
+    "tongueOut"
+   ],
+   "present": 51,
+   "present_names": [
+    "eyeBlinkLeft",
+    "eyeLookDownLeft",
+    "eyeLookInLeft",
+    "eyeLookOutLeft",
+    "eyeLookUpLeft",
+    "eyeSquintLeft",
+    "eyeWideLeft",
+    "eyeBlinkRight",
+    "eyeLookDownRight",
+    "eyeLookInRight",
+    "eyeLookOutRight",
+    "eyeLookUpRight",
+    "eyeSquintRight",
+    "eyeWideRight",
+    "jawForward",
+    "jawLeft",
+    "jawRight",
+    "jawOpen",
+    "mouthClose",
+    "mouthFunnel",
+    "mouthPucker",
+    "mouthLeft",
+    "mouthRight",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthDimpleLeft",
+    "mouthDimpleRight",
+    "mouthStretchLeft",
+    "mouthStretchRight",
+    "mouthRollLower",
+    "mouthRollUpper",
+    "mouthShrugLower",
+    "mouthShrugUpper",
+    "mouthPressLeft",
+    "mouthPressRight",
+    "mouthLowerDownLeft",
+    "mouthLowerDownRight",
+    "mouthUpperUpLeft",
+    "mouthUpperUpRight",
+    "browDownLeft",
+    "browDownRight",
+    "browInnerUp",
+    "browOuterUpLeft",
+    "browOuterUpRight",
+    "cheekPuff",
+    "cheekSquintLeft",
+    "cheekSquintRight",
+    "noseSneerLeft",
+    "noseSneerRight"
+   ],
+   "wanted": 52
+  }
+ },
+ "shapes": {
+  "arkit_from_ict": {
+   "browDownLeft": [
+    "browDown_L"
+   ],
+   "browDownRight": [
+    "browDown_R"
+   ],
+   "browInnerUp": [
+    "browInnerUp_L",
+    "browInnerUp_R"
+   ],
+   "browOuterUpLeft": [
+    "browOuterUp_L"
+   ],
+   "browOuterUpRight": [
+    "browOuterUp_R"
+   ],
+   "cheekPuff": [
+    "cheekPuff_L",
+    "cheekPuff_R"
+   ],
+   "cheekSquintLeft": [
+    "cheekSquint_L"
+   ],
+   "cheekSquintRight": [
+    "cheekSquint_R"
+   ],
+   "eyeBlinkLeft": [
+    "eyeBlink_L"
+   ],
+   "eyeBlinkRight": [
+    "eyeBlink_R"
+   ],
+   "eyeLookDownLeft": [
+    "eyeLookDown_L"
+   ],
+   "eyeLookDownRight": [
+    "eyeLookDown_R"
+   ],
+   "eyeLookInLeft": [
+    "eyeLookIn_L"
+   ],
+   "eyeLookInRight": [
+    "eyeLookIn_R"
+   ],
+   "eyeLookOutLeft": [
+    "eyeLookOut_L"
+   ],
+   "eyeLookOutRight": [
+    "eyeLookOut_R"
+   ],
+   "eyeLookUpLeft": [
+    "eyeLookUp_L"
+   ],
+   "eyeLookUpRight": [
+    "eyeLookUp_R"
+   ],
+   "eyeSquintLeft": [
+    "eyeSquint_L"
+   ],
+   "eyeSquintRight": [
+    "eyeSquint_R"
+   ],
+   "eyeWideLeft": [
+    "eyeWide_L"
+   ],
+   "eyeWideRight": [
+    "eyeWide_R"
+   ],
+   "jawForward": [
+    "jawForward"
+   ],
+   "jawLeft": [
+    "jawLeft"
+   ],
+   "jawOpen": [
+    "jawOpen"
+   ],
+   "jawRight": [
+    "jawRight"
+   ],
+   "mouthClose": [
+    "mouthClose"
+   ],
+   "mouthDimpleLeft": [
+    "mouthDimple_L"
+   ],
+   "mouthDimpleRight": [
+    "mouthDimple_R"
+   ],
+   "mouthFrownLeft": [
+    "mouthFrown_L"
+   ],
+   "mouthFrownRight": [
+    "mouthFrown_R"
+   ],
+   "mouthFunnel": [
+    "mouthFunnel"
+   ],
+   "mouthLeft": [
+    "mouthLeft"
+   ],
+   "mouthLowerDownLeft": [
+    "mouthLowerDown_L"
+   ],
+   "mouthLowerDownRight": [
+    "mouthLowerDown_R"
+   ],
+   "mouthPressLeft": [
+    "mouthPress_L"
+   ],
+   "mouthPressRight": [
+    "mouthPress_R"
+   ],
+   "mouthPucker": [
+    "mouthPucker"
+   ],
+   "mouthRight": [
+    "mouthRight"
+   ],
+   "mouthRollLower": [
+    "mouthRollLower"
+   ],
+   "mouthRollUpper": [
+    "mouthRollUpper"
+   ],
+   "mouthShrugLower": [
+    "mouthShrugLower"
+   ],
+   "mouthShrugUpper": [
+    "mouthShrugUpper"
+   ],
+   "mouthSmileLeft": [
+    "mouthSmile_L"
+   ],
+   "mouthSmileRight": [
+    "mouthSmile_R"
+   ],
+   "mouthStretchLeft": [
+    "mouthStretch_L"
+   ],
+   "mouthStretchRight": [
+    "mouthStretch_R"
+   ],
+   "mouthUpperUpLeft": [
+    "mouthUpperUp_L"
+   ],
+   "mouthUpperUpRight": [
+    "mouthUpperUp_R"
+   ],
+   "noseSneerLeft": [
+    "noseSneer_L"
+   ],
+   "noseSneerRight": [
+    "noseSneer_R"
+   ]
+  },
+  "cinema": [
+   "eyeBlinkLeft",
+   "eyeLookDownLeft",
+   "eyeLookInLeft",
+   "eyeLookOutLeft",
+   "eyeLookUpLeft",
+   "eyeSquintLeft",
+   "eyeWideLeft",
+   "eyeBlinkRight",
+   "eyeLookDownRight",
+   "eyeLookInRight",
+   "eyeLookOutRight",
+   "eyeLookUpRight",
+   "eyeSquintRight",
+   "eyeWideRight",
+   "jawForward",
+   "jawLeft",
+   "jawRight",
+   "jawOpen",
+   "mouthClose",
+   "mouthFunnel",
+   "mouthPucker",
+   "mouthLeft",
+   "mouthRight",
+   "mouthSmileLeft",
+   "mouthSmileRight",
+   "mouthFrownLeft",
+   "mouthFrownRight",
+   "mouthDimpleLeft",
+   "mouthDimpleRight",
+   "mouthStretchLeft",
+   "mouthStretchRight",
+   "mouthRollLower",
+   "mouthRollUpper",
+   "mouthShrugLower",
+   "mouthShrugUpper",
+   "mouthPressLeft",
+   "mouthPressRight",
+   "mouthLowerDownLeft",
+   "mouthLowerDownRight",
+   "mouthUpperUpLeft",
+   "mouthUpperUpRight",
+   "browDownLeft",
+   "browDownRight",
+   "browInnerUp",
+   "browOuterUpLeft",
+   "browOuterUpRight",
+   "cheekPuff",
+   "cheekSquintLeft",
+   "cheekSquintRight",
+   "noseSneerLeft",
+   "noseSneerRight"
+  ],
+  "game": [
+   "eyeBlinkLeft",
+   "eyeBlinkRight",
+   "eyeSquintLeft",
+   "eyeSquintRight",
+   "browDownLeft",
+   "browDownRight",
+   "browInnerUp",
+   "browOuterUpLeft",
+   "browOuterUpRight",
+   "jawOpen",
+   "mouthClose",
+   "mouthSmileLeft",
+   "mouthSmileRight",
+   "mouthFrownLeft",
+   "mouthFrownRight",
+   "mouthFunnel",
+   "mouthPucker",
+   "cheekPuff",
+   "noseSneerLeft",
+   "noseSneerRight"
+  ],
+  "ict_extras_not_exported": [
+   "cheekRaiser_L",
+   "cheekRaiser_R",
+   "PupilDilate_L",
+   "PupilDilate_R"
+  ],
+  "missing": [
+   "tongueOut"
+  ]
+ },
+ "source": {
+  "commit": "da5f95a607f5e6b37755b38d3385d7f2853732e5",
+  "copyright": "Copyright (c) 2020 USC Institute for Creative Technologies",
+  "files_sha256": {
+   "browDown_L.obj": "d1dcd14fc085a9e258dec62a4bfe4a31d592cce5d8918a3892c20f480653f4c1",
+   "browDown_R.obj": "66a2c72ab64999af168795f27182d011f52b90958c402d719d3ec8ff7d1c8939",
+   "browInnerUp_L.obj": "81fb1625794ea36fb13303234ce06cef798acfdbc489077e22ae195a705bc92e",
+   "browInnerUp_R.obj": "5e66b46cdad89fd1237273db2b885511688cf37636cedfdde432a4844c9109e7",
+   "browOuterUp_L.obj": "022d5342687e51351f4cad6dd1abd42c3bb1b752d0b235bdc7fc588ab0d79c90",
+   "browOuterUp_R.obj": "1e4722060538b274ed49ed872525d770b5bfd9262b7bce1b6310f49356f5b531",
+   "cheekPuff_L.obj": "f53fd2bdeb8e26d0db8a684ab9c095c6bb113b74575dec329facae2799ff18c6",
+   "cheekPuff_R.obj": "cd5b5d0f3a653a1fa31abeb65daf8fd6ffdf83a4d1bf22333a469b13b96fa801",
+   "cheekSquint_L.obj": "572fe87f2e0cdd0a7ff868b9173d0ff08ee2bc73bf94c17b603f6e5d5b8fbe26",
+   "cheekSquint_R.obj": "a9afa0aac432159e89eb54dbbb3139864b8cc1c4208c3c0e9c420d0d8050b99a",
+   "eyeBlink_L.obj": "f5ed1c3072a400083b7d4f7f5cb3d73882b7ebb95c3232f957394db8cf7fe19e",
+   "eyeBlink_R.obj": "d281ad0af03e89a70abf1214d52c295b3a279c9b35f6795938c4487f467ca003",
+   "eyeLookDown_L.obj": "e7da4fa6509af5da25fab1a34255889a68f06b90fd37f65c6c05e5bdbbe2f755",
+   "eyeLookDown_R.obj": "ac466de6decf619701f3ee7f80fa7371020d325084b41ad7f4b2840e232abf83",
+   "eyeLookIn_L.obj": "1e037332bc059a95d05fcb24728ae297a2d4d268ff0cf623d3647d2a4f86bd31",
+   "eyeLookIn_R.obj": "3d64db0e51ad28e76eff56217da401c5ee563b5e76a207cb192046465bbab14a",
+   "eyeLookOut_L.obj": "235739695136c40b7a2c3239a100ff75b7bfc271ae195aeb55330848c999c9c8",
+   "eyeLookOut_R.obj": "ac10dfa83ccaca7fd76fe96d74f8cbc80582e2ef914d1092827b54f88125650e",
+   "eyeLookUp_L.obj": "72ed342df43489a76e9d468df3ca7f48328f41c924af0c03d88fde9905d82848",
+   "eyeLookUp_R.obj": "d8ade1cab9f7f0c4ef6ec007f33e9c9df90a58c666b9aac5a784192cd389e899",
+   "eyeSquint_L.obj": "ecb8244f083cf55fa9f0277427b8213315176a624d9ac3a09b533c7fbc68917e",
+   "eyeSquint_R.obj": "0dffbbc651b9cdbc346ead32ba102051200c72ed8a93e7b33f07149e18390b8a",
+   "eyeWide_L.obj": "015a995b0f09783683f5575af7e4c939cd758d194d7ca2e8ffacb9ddbabf0078",
+   "eyeWide_R.obj": "4b8207f6013a751ae35affba62cc70bd6b53e046bbe48e8fd5a150450a7789ed",
+   "generic_neutral_mesh.obj": "eedbc2576d8e5ea57f55255b8f98263213a1efb5431d8bfceed1d7aef10271f9",
+   "jawForward.obj": "a0126b2926b69540f478e4c48f05e370868050e6c33718e53c2f17e190a3b239",
+   "jawLeft.obj": "5af90cd941660fb0116948866414e4321035de754b7ebec787f8144445d2d9e9",
+   "jawOpen.obj": "8d84355e10f48b05550980cee385bcd426f4797090da76a20de0535bb2f99f4a",
+   "jawRight.obj": "d719335ad69a8f18797501d4728910c7a467aecbbae260923192b1bf242eec97",
+   "mouthClose.obj": "4a44b94c269407cf1171483d87d99d2cbdea9c66242aabf2ad0f57cb785aa193",
+   "mouthDimple_L.obj": "189f6e01adbf1e13147fe4d505d1f3006e5ce4590ae150064b810274093d29b0",
+   "mouthDimple_R.obj": "4cf674b98d6d34a16fab462fbd9ecb2cb5e39ccaf3f50459b9ac7d59fbd6a215",
+   "mouthFrown_L.obj": "1bfd720ad024e5805ac8472df170c2c96c09e817e02b66f916057d6e2d31ee9b",
+   "mouthFrown_R.obj": "ae3da92fa1dc70010c6bec810338d740287c71b8730694c97876cab5af241f74",
+   "mouthFunnel.obj": "d4f1dba04c1af5fc37452c88cc54a72f1133296c26d9abe0f8adb74dc5c2577f",
+   "mouthLeft.obj": "01fb69aa8ac07c5762719c9bb2eec5372652c9f1e73509a63d01e7e60e28b885",
+   "mouthLowerDown_L.obj": "8847660d51e2a72f2bce6ce9add7d58abab1cef967420db83056891291c0b2de",
+   "mouthLowerDown_R.obj": "b5143ed50d41c91d80ddc8b565f6274eaf514509ec6f895797db34ca92a85b68",
+   "mouthPress_L.obj": "de2bdaf2fa7199294ff7a281cd8f6647bf5ca9a6f84588bd7f7779fff4c61396",
+   "mouthPress_R.obj": "ca8d9973b3231e51b8b76d3e7af7f7f3432959b7c37148fc25e7c643252847b6",
+   "mouthPucker.obj": "9929c31025667683809f70df7dce612f72e3acfc7f9e8acb939f6636509dbc5c",
+   "mouthRight.obj": "e3faaf5ed51715e77122d76e8187d5ba83ea9f54e15e29c52e64f26c52e66bda",
+   "mouthRollLower.obj": "1f577e1129eef4f9e9dc26aa739c6d0f15b27253dee89af3428db6816666e910",
+   "mouthRollUpper.obj": "a69ec7407adfd6a5f4c818179bb4604d9e506c07671976f75ac33ef8f54a1bb0",
+   "mouthShrugLower.obj": "1eedd7831b0408bdcbc9aefe23b11803c54f81da5fc9be1fe81fc7a5117c0b88",
+   "mouthShrugUpper.obj": "2bd3e3f1568366f2fd84717f0f63aee9f56eed4c303fc4f234aadd81d430032c",
+   "mouthSmile_L.obj": "91794e73cef330f1c7d1f4541723544708536b39d5dd6ed35fd8f83f676b7af4",
+   "mouthSmile_R.obj": "3fb3de3da9f8358edbb933a65ce6e44c25a2501f30dcb240daea725b68adac84",
+   "mouthStretch_L.obj": "9187105730bad43023c63e2a91c979091b9289dd8fc1b587885412b8f7a3d2b7",
+   "mouthStretch_R.obj": "d985452085a19d6b3da397ca2cd2f938d8e08761d2e684e87640f3639bdf5f6d",
+   "mouthUpperUp_L.obj": "d49483aca6cbbb7a559edf4865aec62970560ddf3a0d34e5b208488bff59f722",
+   "mouthUpperUp_R.obj": "299e3da0f36ca80c0c74e51900b67bfe6bb5b0101aaf46ce30075064c26a7f02",
+   "noseSneer_L.obj": "47c5d66ddc1ba146480f0e43b1084f439e0e7d2af31bcec3e6a3bffc420ffa4d",
+   "noseSneer_R.obj": "c384c41331124b9cd4b99c1bbe8aef56318cae2b8db6ff0f573a7347ebbe8caa",
+   "vertex_indices.json": "4f9b35306299980dd46bee4a6b79bb95dfae1953693b74b35a64f7febfd081a5"
+  },
+  "forward": "+Z",
+  "licence": "MIT",
+  "name": "ICT-FaceKit, ICT Face Model Light",
+  "units": "cm",
+  "up": "+Y",
+  "url": "https://github.com/USC-ICT/ICT-FaceKit"
+ },
+ "status": "production face topology shared by both styles; shapes are ICT light-stage scans (realistic) and the same scans through the stylize warp (stylized); tongueOut has no source",
+ "stylize": {
+  "directions": "Glocker ML, Langleben DD, Ruparel K, Loughead JW, Gur RC, Sachser N (2009) Baby schema in infant faces induces cuteness perception and motivation for caretaking in adults. Ethology 115(3):257-263 (parameters as described by secondary sources; full text not read)",
+  "flipped_skin_triangles": 0,
+  "magnitudes": "ASSUMED (style choice, the owner's to tune)",
+  "parameters": {
+   "eye_scale": 1.25,
+   "face_width": 1.05,
+   "forehead": 1.1,
+   "mouth_width": 0.88,
+   "nose_scale": 0.8
+  }
+ },
+ "topology": {
+  "landmark_vertices": {
+   "face_cheilion_l": 6213,
+   "face_cheilion_r": 5708,
+   "face_endocanthion_l": 3742,
+   "face_endocanthion_r": 1528,
+   "face_exocanthion_l": 3721,
+   "face_exocanthion_r": 1507,
+   "face_menton": 966,
+   "face_nasion": 978,
+   "face_pronasale": 4857,
+   "face_subnasale": 1147
+  },
+  "parts": {
+   "eye_blend": [
+    24999,
+    25046
+   ],
+   "eye_occlusion": [
+    25047,
+    25350
+   ],
+   "eyelashes": [
+    25351,
+    26718
+   ],
+   "face": [
+    0,
+    9408
+   ],
+   "gums_and_tongue": [
+    14062,
+    17038
+   ],
+   "head_and_neck": [
+    0,
+    14061
+   ],
+   "iris_left": [
+    22221,
+    23020
+   ],
+   "iris_right": [
+    23791,
+    24590
+   ],
+   "lacrimal_fluid": [
+    24591,
+    24998
+   ],
+   "sclera_left": [
+    21451,
+    22220
+   ],
+   "sclera_right": [
+    23021,
+    23790
+   ],
+   "teeth": [
+    17039,
+    21450
+   ]
+  },
+  "triangles": 52220,
+  "triangles_sha256": "ae91bb301a1670c63b6deea786878d71ea0262b9e6306add8faad3687aae3143",
+  "vertices": 26719
+ }
+}

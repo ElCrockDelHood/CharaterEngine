@@ -1927,14 +1927,72 @@ Proposal and options: `docs/architecture/FACE_MESH_TWO_STYLES_PROPOSAL.md`.
 
 ---
 
+## 96. FACE HEADS FROM ICT-FACEKIT (MIT) IN TWO STYLES, ARKIT MORPH TARGETS, EXPRESSIONS BY FACE CAPTURE
+
+**Decision** (owner, 2026-12-05, "hacelo vos con ejemplos fiables de internet, acordate que para las expresiones le podemos
+usar Mocap Blender"; the coordinator relayed his authorisation to download openly licensed sources after reading their
+licence): the production face heads are built from the **ICT Face Model Light** (ICT-FaceKit, USC Institute for Creative
+Technologies, **MIT**, commit `da5f95a`). It is a light-stage scan registered to one topology of 26 719 vertices
+(head and neck, mouth, teeth, gums and tongue, eyeballs, lashes), with 53 expression scans named after ARKit.
+
+- **Shared topology** (continues Decision 95):
+  - the realistic and the stylized head have the same 26 719 vertices, order and 52 220 triangles;
+  - the nine vertex groups of Decision 95 are chosen again on this topology (`assets/anatomy/face/FACE_CONTRACT.json`);
+  - the 866-vertex grid stays only as the Q0 proxy.
+- **Realistic** (DERIVED):
+  - the ICT neutral, rotated to the canonical frame and scaled so that menton → top of the head = 0.13 H (Drillis,
+    PROVEN). Front-back placement is PLACEHOLDER;
+  - against ANSUR II: head length 20.6 cm (ANSUR 20.2) and breadth 16.8 cm (ANSUR 15.5, measured on a surface cut, not
+    with calipers).
+- **Stylized** (ASSUMED):
+  - the realistic head and every expression go through one smooth warp: wider face, taller forehead, larger eyes,
+    smaller nose, narrower mouth;
+  - the **directions** are the baby-schema parameters of Glocker et al. 2009 (read from secondary sources). The
+    **magnitudes** are ASSUMED and the owner's to tune: 1.05, 1.10, 1.25, 0.80 and 0.88;
+  - no skin triangle flips.
+- **Shapes:** ARKit names; ICT `_L` is the subject's left (+X), checked on the geometry. 51 of 52 are present:
+  - `browInnerUp` and `cheekPuff` are the sums of the ICT halves;
+  - **`tongueOut` has no source**. It is neither in ICT nor in MediaPipe's capture output, and no shape is invented;
+  - ICT's `cheekRaiser_*` and `PupilDilate_*` are not exported.
+- **Tiers:** game (Q1) carries the 20 `GAME_FACE_SHAPES`; cinema (Q3) carries 51. The vertex budget on the GT 740M is not
+  measured yet: the game head is the full 26 719-vertex mesh.
+- **Files:**
+  - `scripts/build_face_heads.py` writes four GLBs, with morph targets and `extras.targetNames`, outside the repo
+    (`C:/DEV/Assets/ICT-FaceKit/out`, Decision 46);
+  - the repo gets only the contract and four Decision 90 manifests (MIT, attribution; they pass the game licence gate);
+  - four face landmarks join the closed list (`face_menton`, `face_nasion`, `face_exocanthion_l/r`);
+  - NOTICE §6 carries the MIT notice;
+  - the download is registered in `C:/DEV/Assets/ICT-FaceKit/REGISTRO_DESCARGA.md` (SHA-256 per file, Defender clean).
+- **Expressions by face capture** (`domain/rigging/face_capture.py`):
+  - one neutral file, `ce-face-capture-1`: per-frame ARKit weights in [0, 1], with subject-side Left/Right;
+  - `from_mediapipe` converts MediaPipe Face Landmarker output (52 categories = `_neutral` + 51 ARKit, read from its
+    Apache-2.0 source);
+  - `runtime/blender/ce_face_heads_check.py` keys a capture onto the shape keys in Blender 3.6;
+  - the capture tool itself (webcam → MediaPipe) is **not installed**: its model's licence must be read first;
+  - RG-6 on captured data (`coverage`) reports shapes driven, names the mesh lacks and out-of-range weights.
+- **RG-6 on the mesh** (Decision 89):
+  - game PASS 20/20; cinema **FAIL** 51/52, an `xfail(strict=True)` with the reason, limit not relaxed;
+  - every shape moves (minimum 2.6 mm);
+  - left/right mirror error p95 ≤ 0.14 mm in both styles.
+- **Checked:**
+  - Blender 3.6: four GLBs, 26 719 vertices, 51 / 20 shape keys; a synthetic capture keys 51 shapes; a contact sheet is
+    rendered;
+  - Godot 4.7: the same counts through `GLTFDocument` (`runtime/godot/tools/ce_face_heads_check.gd`);
+  - tests in `tests/unit/test_face_heads.py`.
+  - No canonical data, fingerprint, rig, gameplay or replay changed.
+
+**Date**: 2026-12-05 · **Status**: FINAL (realistic DERIVED, stylized ASSUMED, tongueOut missing)
+
+---
+
 ## 14. SUMMARY
 
 ### 14.1 Decision Summary
 
-**Total Decisions**: 93 (numbered to 95; 86 is unused and Decision 82 is on branch `physics/cut-blade-dynamics`)
+**Total Decisions**: 94 (numbered to 96; 86 is unused and Decision 82 is on branch `physics/cut-blade-dynamics`)
 **Measured, tolerances pending**: 3 (Decision 63, F2 femur fit; Decision 64, long bones; Decision 66, regions)
 **Proposed Decisions**: 0
-**Final Decisions**: 82 (+4 deferred; Decision 62 superseded by Decision 76; Decision 65 final topology, offset PLACEHOLDER; Decision 67 value ESTIMATE; Decision 68 values ESTIMATE; Decision 69 proxies)
+**Final Decisions**: 83 (+4 deferred; Decision 62 superseded by Decision 76; Decision 65 final topology, offset PLACEHOLDER; Decision 67 value ESTIMATE; Decision 68 values ESTIMATE; Decision 69 proxies)
 **Open Decisions**: 0 (Decision 17 closed by Decision 33 on 2026-10-24)
 **Deferred Decisions**: 4 (Decisions 29–32, numeric policies NP-003…NP-006)
 **Reversible Decisions**: 8 (base stature value; tissue/wound estimate values; material values; blunt crush and garment values; effective-mass values; head-kinematics / stagger values; per-move striker values; fracture fragment values)

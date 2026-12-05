@@ -51,8 +51,10 @@ repository already measured and production judgement, not from a published norm 
   - **Earlier definitions:** the plain knee offset (first run), then the offset relative to rest (amendment 1).
 - **MO-2 and MO-3** count one value per clip, from the root-motion variant when the library has one; the two variants gave
   identical values in the 2026-11-25 run.
-- **RG-6:** the contract counts are judged now. The count on a head mesh is not measured, because no head mesh with ARKit
-  shapes exists yet. That test is skipped with this reason.
+- **RG-6:** the contract counts are judged, and since Decision 96 also the count on the head meshes
+  (`assets/anatomy/face/FACE_CONTRACT.json`, the worse of the two styles). Game: 20 of 20, PASS. Cinema: 51 of 52,
+  **FAIL**: `tongueOut` has no source (neither ICT-FaceKit nor MediaPipe's capture has it). The test is an
+  `xfail(strict=True)` with that reason; the limit is not relaxed.
 - **PF-1:** judged only on Q0 hardware (the GT 740M); a report from other hardware gives NOT_MEASURED.
 
 ## Results on 2026-11-25 (`main` + this change)
@@ -66,7 +68,7 @@ repository already measured and production judgement, not from a published norm 
 | MO-3 | game | **PASS** | 2026-11-26, amendments 3 and 4: 84 of 84 pass, worst Slide_Exit median 2.8° / p90 4.5°. Landings fixed (Jump_Land p90 78.0 → 2.7°); tucked jumps fixed in the retarget (NinjaJump_Idle median 6.85 → 0.20°, NinjaJump_Start 6.73 → 0.20°) |
 | MO-3 | cinema | **PASS** | 84 of 84 pass |
 | RG-1 | all | **PASS** | 0.0553 mm (IK rest 0.0019 mm) |
-| RG-6 | game / cinema | **PASS (contract)** | 20 / 52 names; the asset part is not measurable yet |
+| RG-6 | game / cinema | **PASS (contract)**; on the mesh (2026-12-05, Decision 96): game **PASS** 20 / 20, cinema **FAIL** 51 / 52 | `tongueOut` missing, no source |
 | PF-1 | game, Q0 | **PASS** | GT 740M: mean 11.08 ms, p95 13.71 ms (2026-10-30: 2.93 / 4.18 ms) |
 | PF-4 | cinema, Q0 | **PASS** | 3.46 s |
 
