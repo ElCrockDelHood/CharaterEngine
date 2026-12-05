@@ -1,6 +1,8 @@
 # Propuesta: tolerancias del ajuste de assets por perfil y nivel de calidad
 
-**Estado:** PROPUESTA, no aplicada. No cambia ningún umbral vigente: AN-1 (RMS ≤ 4 mm por hueso) y AN-3 (media ≤ 2,5 mm,
+**Estado:** recomendación APLICADA por Mariano el 2026-12-05 (enmienda 5 a la Decisión 89): los objetivos de §3 y §4 están en
+`QUALITY_TOLERANCES.md` como NO VIGENTES (FT-1 a FT-3), y el largo máximo de §2 ya se mide (`long_bone_fit.maximum_length`). No
+cambia ningún umbral vigente: AN-1 (RMS ≤ 4 mm por hueso) y AN-3 (media ≤ 2,5 mm,
 p95 ≤ 6 mm por par) siguen como están en la Decisión 89 · **Fecha:** 2026-12-03 · Todos los valores propuestos son
 **ESTIMATE**: salen de la dispersión medida y de criterio de producción, no de una norma publicada · Datos: A19, A20 (ajuste
 rehecho el 2026-11-25 sobre el esqueleto actual) y A22 (medición de A32, 2026-11-05), un solo sujeto de BodyParts3D 4.0

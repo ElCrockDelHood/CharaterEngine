@@ -46,6 +46,7 @@ from character_engine.domain.assets.long_bone_fit import (  # noqa: E402
     derive_targets,
     end_point,
     extract_anchors,
+    maximum_length,
 )
 from character_engine.domain.assets.registration import determinant, register, spread_ratio  # noqa: E402
 
@@ -53,6 +54,8 @@ CANONICAL = ROOT / "src" / "character_engine" / "data" / "anatomy" / "human_adul
 MAPPING = ROOT / "docs" / "audit" / "A18_BP3D_BONE_MAPPING.json"
 MM = 0.001
 STATURE_M = 1.80
+SUBJECT_STATURE_M = 1.72      # the BodyParts3D subject (A22, A30)
+STATURE_SCALE = STATURE_M / SUBJECT_STATURE_M
 PROPOSED_RMS_MM = 2.0           # proposal §5, ESTIMATE, pending owner — compared, never enforced
 
 
@@ -188,6 +191,8 @@ def fit_bone(bone, bp3d, mapping, joints, trotter):
         fitted[s] = [reg.apply(p) for p in verts[s]]
         _set_verts(objs[s], fitted[s], f"{bone}_{s}_BP3D_fitted")
         length = axial_extent(fitted[s], head, tail)
+        max_len = maximum_length(fitted[s])[0]                     # osteometric maximum length (D89 amendment 5)
+        subject_len = maximum_length(verts[s])[0] * STATURE_SCALE   # the subject's bone at 1.80 m, before fitting
         out[s] = {
             "anchor_extraction": info, "target_provenance": prov,
             "scale": reg.scale, "det_rotation": determinant(reg.rotation),
@@ -200,6 +205,10 @@ def fit_bone(bone, bp3d, mapping, joints, trotter):
             "fitted_length_along_bone_axis_m": length,
             "length_error_pct_vs_trotter": None if trotter is None else 100 * (length - trotter) / trotter,
             "along_axis_stretch_to_trotter": None if trotter is None else trotter / length,
+            "maximum_length_m": max_len,
+            "max_length_error_pct_vs_trotter": None if trotter is None else 100 * (max_len - trotter) / trotter,
+            "subject_maximum_length_at_1p80_m": subject_len,
+            "subject_max_length_error_pct_vs_trotter": None if trotter is None else 100 * (subject_len - trotter) / trotter,
             "roll_error_deg": _roll(rule, anchors, reg, head, tail, s),
         }
 

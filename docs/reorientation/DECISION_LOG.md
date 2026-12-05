@@ -1697,6 +1697,29 @@ and the rig are unchanged. Results on the 86 clips: NinjaJump_Idle_Loop median 6
 unchanged on every clip; clip QA statuses, checks and loop seams unchanged. **MO-3: 84 / 84 pass in game and cinema** (worst
 Slide_Exit median 2.8°, p90 4.5°). With this, all 8 tolerances in force pass; AN-3 with its approved exception.
 
+**Amendment 5** (owner, 2026-12-05 14:22, card: the recommendation of `docs/architecture/FIT_TOLERANCES_PROPOSAL.md`; no limit in
+force changed): AN-1 stays at ≤ 4 mm for game, with a visible risk: RADIUS_R passes at 3.99 mm, 0.01 mm under the limit. New
+**targets, not in force** (one BodyParts3D subject only; see QUALITY_TOLERANCES.md):
+
+- **Fitted-asset mirror symmetry:** game mean ≤ 3 mm and p95 ≤ 8 mm; cinema the same as AN-3. Today only the tibia fails in game
+  (5.18 / 10.80 mm); tibia, radius and ulna fail in cinema.
+- **Shape deviation:** fit scale over the stature ratio (×1.0468), deviation ≤ 10 % game / ≤ 5 % cinema; today tibia (+14 %)
+  and humerus (+12 %) fail in game, fibula (+9 %) too in cinema. Roll ≤ 5° / ≤ 2°: only the tibia (4.6°) fails, in cinema.
+
+**AN-2 measured, still a target:** `long_bone_fit.maximum_length` is the osteometric maximum length, the bone's largest
+point-to-point distance (an osteometric board turns the bone to the maximum), which is Trotter's definition. The F2 fit records
+it for the fitted asset and for the subject's own bone scaled to 1.80 m. Results on the 12 bone sides (2026-12-05):
+
+- **Close to the old measure:** it differs from the along-axis extent by under 0.4 %.
+- **Fitted asset against Trotter:** −4.9 % to +13.1 %; within ≤ 5 % (game) 6 / 12, within ≤ 3 % (cinema) 2 / 12.
+- **The subject's bone before fitting:** femur −1.8 %, tibia −0.65 %, fibula −0.35 %, all within 3 %. The arms are short:
+  humerus −8.9 %, radius −6.6 %, ulna −6.7 %.
+
+So the +13 % of the fitted tibia comes from the canonical tibia segment (Drillis & Contini joint heights), which is longer
+than Trotter's tibia for that stature; the subject's tibia agrees with Trotter. Nothing canonical changes (Decision 16):
+osteometry sizes meshes, it never moves joints. Trotter's tibia carries a known measuring ambiguity (malleolus), not
+resolved here.
+
 ---
 
 ## 90. ASSET MANIFEST CONTRACT IN FORCE, WITH ADJUSTMENTS (CLOSES DECISION 61)

@@ -234,6 +234,50 @@ def derive_targets(rule: BoneRule, anchors: Mapping[str, Vec], head: Vec, tail: 
     return targets, prov
 
 
+def _principal_axis(verts: Sequence[Vec], iterations: int = 60) -> Vec:
+    """Unit direction of largest spread (power iteration on the covariance matrix)."""
+    n = len(verts)
+    c = [sum(p[i] for p in verts) / n for i in range(3)]
+    cov = [[sum((p[i] - c[i]) * (p[j] - c[j]) for p in verts) / n for j in range(3)] for i in range(3)]
+    v = (1.0, 1.0, 1.0)
+    for _ in range(iterations):
+        w = tuple(sum(cov[i][j] * v[j] for j in range(3)) for i in range(3))
+        nw = math.hypot(*w)
+        if nw < 1e-18:
+            return (0.0, 0.0, 1.0)
+        v = tuple(x / nw for x in w)
+    return v
+
+
+def maximum_length(verts: Sequence[Vec], ends_fraction: float = 0.15) -> Tuple[float, Vec, Vec]:
+    """Osteometric maximum length (Decision 89 amendment 5): the largest distance between two points of the bone.
+
+    On an osteometric board the bone is turned until the two parallel blocks are as far apart as they can be, so the
+    measure is the bone's diameter, not its extent between the canonical joints (``axial_extent``). That is the
+    definition behind Trotter & Gleser's long-bone lengths (maximum length, Martin M1). Only the vertices within
+    ``ends_fraction`` of each end of the principal axis are compared, which is exact for elongated bones and is
+    checked against the full search in the tests. Returns (length, end point, end point)."""
+    pts = list(verts)
+    if len(pts) < 2:
+        return 0.0, (pts[0] if pts else (0.0, 0.0, 0.0)), (pts[0] if pts else (0.0, 0.0, 0.0))
+    if len(pts) <= 400:
+        candidates_a = candidates_b = pts
+    else:
+        axis = _principal_axis(pts)
+        proj = [_dot(p, axis) for p in pts]
+        lo, hi = min(proj), max(proj)
+        cut = ends_fraction * (hi - lo)
+        candidates_a = [p for p, t in zip(pts, proj) if t <= lo + cut]
+        candidates_b = [p for p, t in zip(pts, proj) if t >= hi - cut]
+    best, ends = -1.0, (pts[0], pts[0])
+    for a in candidates_a:
+        for b in candidates_b:
+            d = math.dist(a, b)
+            if d > best:
+                best, ends = d, (a, b)
+    return best, ends[0], ends[1]
+
+
 def axial_extent(verts: Sequence[Vec], head: Vec, tail: Vec) -> float:
     """Length of the vertex cloud along the canonical bone axis (max − min projection)."""
     axis = _norm(_sub(head, tail))

@@ -116,10 +116,17 @@ exclusion would hide the pair if another reference mesh fixed it or made it wors
 
 ## Targets (not in force)
 
+The fitting targets FT-1 to FT-3 (amendment 5, 2026-12-05) come from **one BodyParts3D subject**: they need a second
+subject or a statistical shape model before they can be in force (`FIT_TOLERANCES_PROPOSAL.md` §5). **Risk on AN-1:**
+RADIUS_R passes at 3.99 mm against the 4 mm limit in force.
+
 | ID | Name | Threshold (game / cinema) | In force when |
 |----|------|---------------------------|---------------|
 | AN-1 target | Per-bone fit | ≤ 2 mm | measured anchors closed (canonical epicondyles) |
-| AN-2 | Long-bone length against Trotter | ≤ 5 % | measured with Trotter's definition (maximum length) |
+| AN-2 | Long-bone length against Trotter (osteometric maximum length, `long_bone_fit.maximum_length`) | ≤ 5 % / ≤ 3 % | measured 2026-12-05 (amendment 5): fitted asset −4.9 to +13.1 %, 6 / 12 within 5 %, 2 / 12 within 3 %; the subject's own bone is within 3 % for femur, tibia and fibula, −7 to −9 % for the arm bones. Not in force: the canonical tibia segment is longer than Trotter's tibia (+13 % after fitting) |
+| FT-1 | Fitted-asset mirror symmetry (left fitted, mirrored, against right fitted) | mean ≤ 3 mm and p95 ≤ 8 mm / mean ≤ 2.5 mm and p95 ≤ 6 mm | **one subject only**; today game fails the tibia (5.18 / 10.80); cinema fails tibia, radius (p95 6.68), ulna (p95 6.12) |
+| FT-2 | Shape deviation: fit scale over the stature ratio (×1.0468) | ≤ 10 % / ≤ 5 % | **one subject only**; today game fails tibia (+14 %), humerus (+12 %); cinema also fibula (+9 %) |
+| FT-3 | Roll of the fitted bone about its axis | ≤ 5° / ≤ 2° | **one subject only**; today only the tibia (4.6° / 3.0°) fails, in cinema |
 | AN-4 | Global joint centres against the reference | ≤ 20 mm per centre | re-measured after A23 / A24 |
 | AN-5 | Canonical data without unauthorised changes | exact equality | already in force (Decision 52, fingerprints) |
 | AN-6 | Provenance of every value | 100 % with a state | already in force (source registry tests) |

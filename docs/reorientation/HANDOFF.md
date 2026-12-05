@@ -45,7 +45,7 @@ Documento de arranque para cualquier hilo nuevo. Leer **solo esto** primero; el 
 
 1. `feature/audio-p0`: 4 commits que todavía no están en `main` (worktree `CharaterEngine-audio-p0`). El dueño quiere una sola
    rama al final: decidir si se mezcla (renumerando su Decisión a la siguiente libre) o se descarta.
-2. Tolerancias del ajuste de assets (A19 / A20 / A22 dan la dispersión medida).
+2. Tolerancias del ajuste de assets: AN-1 ≤ 4 mm vigente (radio D a 0,01 mm del límite); simetría del asset ajustado, desvío de forma y roll como objetivos no vigentes (FT-1 a FT-3, un solo sujeto); largo máximo medido (AN-2: 6 / 12 dentro de 5 %). Falta un segundo sujeto o modelo estadístico de forma con licencia comercial (descarga con OK).
 3. ~~Contrato del manifiesto de assets~~: VIGENTE con ajustes (Decisión 90, 2026-12-03). La compuerta de licencias bloquea assets no comerciales o internos en builds de juego; se engancha a la importación real de mallas en F2.
 4. Opcional: escribir al licenciante de BodyParts3D para cerrar la discrepancia con las cabeceras CC BY-SA 2.1 JP de los OBJ
    (hoy declarada en `NOTICE`, Decisión 76).

@@ -63,7 +63,9 @@ def summary(res: dict) -> dict:
                 for n, i in x["anchor_extraction"].items()}
             rows.append({"bone": bone, "side": s, "rms_mm": x["rms_mm"], "max_residual_mm": max(x["residuals_mm"].values()),
                          "scale": x["scale"], "length_error_pct": x["length_error_pct_vs_trotter"],
-                         "roll_error_deg": x["roll_error_deg"], "spread_ratio": x["spread_ratio"]})
+                         "roll_error_deg": x["roll_error_deg"], "spread_ratio": x["spread_ratio"],
+                         "max_length_error_pct": x.get("max_length_error_pct_vs_trotter"),
+                         "subject_max_length_error_pct": x.get("subject_max_length_error_pct_vs_trotter")})
     mirrors = [b["mirror"]["raw_mirrored_left_vs_real_right"] for b in res["bones"].values()]
     dispersion = {
         "anchor_rms_mm": _stats([r["rms_mm"] for r in rows]),

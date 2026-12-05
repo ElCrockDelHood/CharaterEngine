@@ -2,6 +2,14 @@
 
 All notable changes to Character Engine. Dates are ISO 8601.
 
+## [Unreleased] — 2026-12-05 · Decision 89 amendment 5: fitting targets and osteometric maximum length
+
+### Added
+- `long_bone_fit.maximum_length`: osteometric maximum length (Trotter's definition), recorded by the F2 fit for the fitted asset
+  and for the subject's bone at 1.80 m.
+- Targets not in force in QUALITY_TOLERANCES.md: FT-1 fitted-asset mirror symmetry, FT-2 shape deviation, FT-3 roll (one subject
+  only); AN-2 measured (6 / 12 within 5 %). AN-1 unchanged, RADIUS_R at 3.99 mm noted as a risk.
+
 ## [Unreleased] — 2026-12-03 · Decision 90: asset manifest contract in force (closes Decision 61)
 
 ### Changed

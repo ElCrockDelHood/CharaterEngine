@@ -11,6 +11,7 @@ from character_engine.domain.assets.long_bone_fit import (
     derive_targets,
     end_point,
     extract_anchors,
+    maximum_length,
 )
 from character_engine.domain.assets.registration import register, spread_ratio
 
@@ -99,3 +100,35 @@ def test_targets_keep_head_and_tail_and_register(bone):
 def test_axial_extent_along_the_canonical_axis():
     pts = [(0.0, 0.0, 0.1), (0.05, 0.02, 0.6), (0.0, 0.0, 0.3)]
     assert axial_extent(pts, (0.0, 0.0, 1.0), (0.0, 0.0, 0.0)) == pytest.approx(0.5)
+
+
+def _bone_cloud(n_ring=24, n_len=40, length=0.45, radius=0.012, head_radius=0.024):
+    """An elongated bone: a shaft plus a sphere-ish head at the top, offset sideways (like a femoral head)."""
+    pts = []
+    for i in range(n_len):
+        z = length * i / (n_len - 1)
+        for k in range(n_ring):
+            a = 2 * math.pi * k / n_ring
+            pts.append((radius * math.cos(a), radius * math.sin(a), z))
+    for i in range(12):
+        for k in range(n_ring):
+            u, a = math.pi * i / 11, 2 * math.pi * k / n_ring
+            pts.append((0.04 + head_radius * math.sin(u) * math.cos(a), head_radius * math.sin(u) * math.sin(a),
+                        length + 0.02 + head_radius * math.cos(u)))
+    return pts
+
+
+def test_maximum_length_is_the_bone_diameter_not_the_extent_between_joints():
+    """Decision 89 amendment 5: osteometric maximum length = largest distance between two points of the bone."""
+    pts = _bone_cloud()
+    assert len(pts) > 400                                         # the end-candidate search is used
+    best, a, b = maximum_length(pts)
+    brute = max(math.dist(p, q) for i, p in enumerate(pts) for q in pts[i + 1:])
+    assert best == pytest.approx(brute, abs=1e-12) and math.dist(a, b) == pytest.approx(best)
+    along_z = axial_extent(pts, (0.0, 0.0, 0.0), (0.0, 0.0, 1.0))
+    assert best > along_z                                        # the offset head makes the diameter longer
+
+
+def test_maximum_length_small_and_degenerate_clouds():
+    assert maximum_length([])[0] == 0.0 and maximum_length([(1.0, 2.0, 3.0)])[0] == 0.0
+    assert maximum_length([(0, 0, 0), (0, 3.0, 4.0), (0, 1.0, 1.0)])[0] == pytest.approx(5.0)
