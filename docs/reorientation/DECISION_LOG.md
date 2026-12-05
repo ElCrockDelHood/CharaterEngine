@@ -1856,14 +1856,47 @@ Tests: `tests/unit/test_harmonic.py` (11), weapon clearance (20), reaction libra
 
 ---
 
+## 94. Q0 MODELING PROXIES: SKIN ENVELOPE FROM ANSUR II, PATELLAR LIGAMENT, QUADRICEPS TENDON, ILIOTIBIAL BAND
+
+**Decision** (owner, 2026-12-05 14:35, "lo que tengas que modificar con modelado, hacelo", within the rules relayed the same
+day: proxies by deterministic script, Decision 90 manifests, nothing canonical, no new download): 19 project-generated Q0
+pieces join `assets/anatomy/proxies/` (52 in all).
+
+- **Skin envelope** (`domain/assets/envelope.py`, layer skin, ESTIMATE): torso, neck, cranial vault, and per side thigh, lower
+  leg, upper arm, forearm and ear.
+  - **Dimensions:** DERIVED from ANSUR II, men 1.75–1.85 m, n = 1814, mean ratio to stature × 1.80 m; `scripts/ansur_envelope_ratios.py --check`
+    recomputes them from the CSV kept outside the repo.
+  - **Heights:** chin and vertex PROVEN.
+  - **PLACEHOLDER**, and stated in each manifest: the torso section centres (midway between sternum and spine where the
+    sternum exists, 4 cm in front of the spine below it), the axilla section (chest dimensions), the calf and forearm
+    section heights, and the ear's antero-posterior position.
+  - **Shape and measurement caveats:** elliptical and round sections are a shape assumption. The biceps and forearm
+    circumferences were measured flexed.
+- **Ligament, tendon and fascia** (PLACEHOLDER geometry, all absent from BodyParts3D): patellar ligament (PATELLA → TIBIA),
+  quadriceps tendon (catalogue COXAL → PATELLA), iliotibial band (layer fascia). Muscle and tendon attachments now always
+  come from the `MUSCLES` catalogue.
+- **Checks:** all 80 trunk skeleton points in range are inside the torso. The cranial vault holds the skull except the nose,
+  the chin and the FRONTAL tail (expected at Q0: the face waits for a face mesh). The ears touch the head at tragion
+  height. Every piece is closed and outward. All 52 manifests validate and pass the game licence gate. The 33 earlier
+  pieces are byte-identical.
+- **Proposals, not modeled** (`docs/architecture/MODELING_INVENTORY.md`): face mesh with the 52 ARKit shapes (the mesh part
+  of RG-6), subcutaneous fat (no skinfold source), teeth, thoracolumbar fascia, shoulders, hands and feet in the envelope,
+  a `cartilage` layer (contract change), skinned binding in force.
+- Tests: `tests/unit/test_skin_envelope.py`, `tests/unit/test_anatomy_proxies.py`. No canonical data, fingerprint, rig,
+  gameplay or replay changed.
+
+**Date**: 2026-12-05 · **Status**: FINAL (geometry ESTIMATE / PLACEHOLDER, Q0)
+
+---
+
 ## 14. SUMMARY
 
 ### 14.1 Decision Summary
 
-**Total Decisions**: 91 (numbered to 93; 86 is unused and Decision 82 is on branch `physics/cut-blade-dynamics`)
+**Total Decisions**: 92 (numbered to 94; 86 is unused and Decision 82 is on branch `physics/cut-blade-dynamics`)
 **Measured, tolerances pending**: 3 (Decision 63, F2 femur fit; Decision 64, long bones; Decision 66, regions)
 **Proposed Decisions**: 0
-**Final Decisions**: 80 (+4 deferred; Decision 62 superseded by Decision 76; Decision 65 final topology, offset PLACEHOLDER; Decision 67 value ESTIMATE; Decision 68 values ESTIMATE; Decision 69 proxies)
+**Final Decisions**: 81 (+4 deferred; Decision 62 superseded by Decision 76; Decision 65 final topology, offset PLACEHOLDER; Decision 67 value ESTIMATE; Decision 68 values ESTIMATE; Decision 69 proxies)
 **Open Decisions**: 0 (Decision 17 closed by Decision 33 on 2026-10-24)
 **Deferred Decisions**: 4 (Decisions 29–32, numeric policies NP-003…NP-006)
 **Reversible Decisions**: 8 (base stature value; tissue/wound estimate values; material values; blunt crush and garment values; effective-mass values; head-kinematics / stagger values; per-move striker values; fracture fragment values)

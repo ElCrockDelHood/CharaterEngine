@@ -1,0 +1,60 @@
+{
+ "asset_id": "proxy_skin_ear_l",
+ "file": "proxy_skin_ear_l.obj",
+ "sha256": "6153feed69412e6cafc601b3ab88902968d7b609645f48fba54c09887c4c8a5c",
+ "layer": "skin",
+ "parts": [
+  {
+   "mesh": "proxy_skin_ear_l",
+   "canonical_bone": "TEMPORAL",
+   "side": "L",
+   "anchors": [
+    {
+     "landmark": "proxy_origin",
+     "vertex_or_point": [
+      0.08919,
+      -0.00135,
+      1.63512
+     ]
+    },
+    {
+     "landmark": "proxy_insertion",
+     "vertex_or_point": [
+      0.08919,
+      -0.00135,
+      1.69992
+     ]
+    },
+    {
+     "landmark": "proxy_equator",
+     "vertex_or_point": [
+      0.1008,
+      -0.00135,
+      1.66752
+     ]
+    }
+   ]
+  }
+ ],
+ "attachments": [],
+ "source_units": "m",
+ "up": "+Z",
+ "forward": "-Y",
+ "licence": "Character Engine project-generated proxy (no third-party geometry)",
+ "licence_terms": {
+  "id": "project-generated",
+  "commercial_use": true,
+  "attribution_required": false,
+  "share_alike": false,
+  "internal_only": false
+ },
+ "author": "Character Engine, scripts/build_anatomy_proxies.py",
+ "origin_url": "scripts/build_anatomy_proxies.py (domain/assets/proxies.py)",
+ "provenance": "ESTIMATE",
+ "quality_level": "Q0",
+ "template": {
+  "id": "human_male_adult",
+  "stature_m": 1.8
+ },
+ "note": "ANSUR II ear length, breadth and protrusion, at tragion height (DERIVED); on the head envelope's side; antero-posterior position at the head centre (PLACEHOLDER); ellipsoid; skin and cartilage in one piece"
+}

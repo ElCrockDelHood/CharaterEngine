@@ -1,0 +1,60 @@
+{
+ "asset_id": "proxy_skin_upperarm_l",
+ "file": "proxy_skin_upperarm_l.obj",
+ "sha256": "d4073af11cb6fa8b9f3fb5af3ef28a5f7654f7452c2588e092b01bf62eede7a2",
+ "layer": "skin",
+ "parts": [
+  {
+   "mesh": "proxy_skin_upperarm_l",
+   "canonical_bone": "HUMERUS",
+   "side": "L",
+   "anchors": [
+    {
+     "landmark": "proxy_origin",
+     "vertex_or_point": [
+      0.2034,
+      0.0,
+      1.4724
+     ]
+    },
+    {
+     "landmark": "proxy_insertion",
+     "vertex_or_point": [
+      0.2331,
+      0.0,
+      1.1566
+     ]
+    },
+    {
+     "landmark": "proxy_equator",
+     "vertex_or_point": [
+      0.276004,
+      0.0,
+      1.3145
+     ]
+    }
+   ]
+  }
+ ],
+ "attachments": [],
+ "source_units": "m",
+ "up": "+Z",
+ "forward": "-Y",
+ "licence": "Character Engine project-generated proxy (no third-party geometry)",
+ "licence_terms": {
+  "id": "project-generated",
+  "commercial_use": true,
+  "attribution_required": false,
+  "share_alike": false,
+  "internal_only": false
+ },
+ "author": "Character Engine, scripts/build_anatomy_proxies.py",
+ "origin_url": "scripts/build_anatomy_proxies.py (domain/assets/proxies.py)",
+ "provenance": "ESTIMATE",
+ "quality_level": "Q0",
+ "template": {
+  "id": "human_male_adult",
+  "stature_m": 1.8
+ },
+ "note": "ANSUR II biceps circumference, measured flexed: larger than a relaxed arm (DERIVED, overestimate); round sections"
+}

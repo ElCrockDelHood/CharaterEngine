@@ -1,0 +1,60 @@
+{
+ "asset_id": "proxy_iliotibial_band_r",
+ "file": "proxy_iliotibial_band_r.obj",
+ "sha256": "e89057ada7dacc929d7f0eb7d3b5fdd006d3f7b9ca7dc30728a3c7f99caedc1d",
+ "layer": "fascia",
+ "parts": [
+  {
+   "mesh": "proxy_iliotibial_band_r",
+   "canonical_bone": "COXAL",
+   "side": "R",
+   "anchors": [
+    {
+     "landmark": "proxy_origin",
+     "vertex_or_point": [
+      -0.1399,
+      0.0,
+      1.03824
+     ]
+    },
+    {
+     "landmark": "proxy_insertion",
+     "vertex_or_point": [
+      -0.1016,
+      -0.015,
+      0.474496
+     ]
+    },
+    {
+     "landmark": "proxy_equator",
+     "vertex_or_point": [
+      -0.12075,
+      -0.013498,
+      0.756528
+     ]
+    }
+   ]
+  }
+ ],
+ "attachments": [],
+ "source_units": "m",
+ "up": "+Z",
+ "forward": "-Y",
+ "licence": "Character Engine project-generated proxy (no third-party geometry)",
+ "licence_terms": {
+  "id": "project-generated",
+  "commercial_use": true,
+  "attribution_required": false,
+  "share_alike": false,
+  "internal_only": false
+ },
+ "author": "Character Engine, scripts/build_anatomy_proxies.py",
+ "origin_url": "scripts/build_anatomy_proxies.py (domain/assets/proxies.py)",
+ "provenance": "PLACEHOLDER",
+ "quality_level": "Q0",
+ "template": {
+  "id": "human_male_adult",
+  "stature_m": 1.8
+ },
+ "note": "iliac crest (lateral) -> Gerdy's tubercle; offsets and width PLACEHOLDER; BodyParts3D has only the tensor fasciae latae (Decision 94)"
+}

@@ -262,6 +262,66 @@
    "length_m": 0.031122
   },
   {
+   "asset_id": "proxy_patellar_ligament_l",
+   "name": "Patellar ligament",
+   "layer": "ligament",
+   "side": "L",
+   "provenance": "PLACEHOLDER",
+   "vertices": 134,
+   "triangles": 264,
+   "length_m": 0.06588
+  },
+  {
+   "asset_id": "proxy_patellar_ligament_r",
+   "name": "Patellar ligament",
+   "layer": "ligament",
+   "side": "R",
+   "provenance": "PLACEHOLDER",
+   "vertices": 134,
+   "triangles": 264,
+   "length_m": 0.06588
+  },
+  {
+   "asset_id": "proxy_quadriceps_tendon_l",
+   "name": "Quadriceps tendon",
+   "layer": "tendon",
+   "side": "L",
+   "provenance": "PLACEHOLDER",
+   "vertices": 134,
+   "triangles": 264,
+   "length_m": 0.025774
+  },
+  {
+   "asset_id": "proxy_quadriceps_tendon_r",
+   "name": "Quadriceps tendon",
+   "layer": "tendon",
+   "side": "R",
+   "provenance": "PLACEHOLDER",
+   "vertices": 134,
+   "triangles": 264,
+   "length_m": 0.025774
+  },
+  {
+   "asset_id": "proxy_iliotibial_band_l",
+   "name": "Iliotibial band (fascia lata)",
+   "layer": "fascia",
+   "side": "L",
+   "provenance": "PLACEHOLDER",
+   "vertices": 134,
+   "triangles": 264,
+   "length_m": 0.565243
+  },
+  {
+   "asset_id": "proxy_iliotibial_band_r",
+   "name": "Iliotibial band (fascia lata)",
+   "layer": "fascia",
+   "side": "R",
+   "provenance": "PLACEHOLDER",
+   "vertices": 134,
+   "triangles": 264,
+   "length_m": 0.565243
+  },
+  {
    "asset_id": "proxy_coccyx",
    "name": "Coccyx",
    "layer": "bone",
@@ -330,6 +390,136 @@
    "vertices": 134,
    "triangles": 264,
    "length_m": 0.0067
+  },
+  {
+   "asset_id": "proxy_skin_torso",
+   "name": "Skin envelope, torso",
+   "layer": "skin",
+   "side": "midline",
+   "provenance": "ESTIMATE",
+   "vertices": 146,
+   "triangles": 288,
+   "length_m": 0.607264
+  },
+  {
+   "asset_id": "proxy_skin_neck",
+   "name": "Skin envelope, neck",
+   "layer": "skin",
+   "side": "midline",
+   "provenance": "ESTIMATE",
+   "vertices": 74,
+   "triangles": 144,
+   "length_m": 0.091542
+  },
+  {
+   "asset_id": "proxy_skin_head",
+   "name": "Skin envelope, head (cranial vault)",
+   "layer": "skin",
+   "side": "midline",
+   "provenance": "ESTIMATE",
+   "vertices": 266,
+   "triangles": 528,
+   "length_m": 0.234
+  },
+  {
+   "asset_id": "proxy_skin_thigh_l",
+   "name": "Skin envelope, thigh",
+   "layer": "skin",
+   "side": "L",
+   "provenance": "ESTIMATE",
+   "vertices": 134,
+   "triangles": 264,
+   "length_m": 0.334628
+  },
+  {
+   "asset_id": "proxy_skin_shank_l",
+   "name": "Skin envelope, lower leg",
+   "layer": "skin",
+   "side": "L",
+   "provenance": "ESTIMATE",
+   "vertices": 134,
+   "triangles": 264,
+   "length_m": 0.4123
+  },
+  {
+   "asset_id": "proxy_skin_upperarm_l",
+   "name": "Skin envelope, upper arm",
+   "layer": "skin",
+   "side": "L",
+   "provenance": "ESTIMATE",
+   "vertices": 134,
+   "triangles": 264,
+   "length_m": 0.317194
+  },
+  {
+   "asset_id": "proxy_skin_forearm_l",
+   "name": "Skin envelope, forearm",
+   "layer": "skin",
+   "side": "L",
+   "provenance": "ESTIMATE",
+   "vertices": 134,
+   "triangles": 264,
+   "length_m": 0.2409
+  },
+  {
+   "asset_id": "proxy_skin_ear_l",
+   "name": "External ear (auricle)",
+   "layer": "skin",
+   "side": "L",
+   "provenance": "ESTIMATE",
+   "vertices": 170,
+   "triangles": 336,
+   "length_m": 0.0648
+  },
+  {
+   "asset_id": "proxy_skin_thigh_r",
+   "name": "Skin envelope, thigh",
+   "layer": "skin",
+   "side": "R",
+   "provenance": "ESTIMATE",
+   "vertices": 134,
+   "triangles": 264,
+   "length_m": 0.334628
+  },
+  {
+   "asset_id": "proxy_skin_shank_r",
+   "name": "Skin envelope, lower leg",
+   "layer": "skin",
+   "side": "R",
+   "provenance": "ESTIMATE",
+   "vertices": 134,
+   "triangles": 264,
+   "length_m": 0.4123
+  },
+  {
+   "asset_id": "proxy_skin_upperarm_r",
+   "name": "Skin envelope, upper arm",
+   "layer": "skin",
+   "side": "R",
+   "provenance": "ESTIMATE",
+   "vertices": 134,
+   "triangles": 264,
+   "length_m": 0.317194
+  },
+  {
+   "asset_id": "proxy_skin_forearm_r",
+   "name": "Skin envelope, forearm",
+   "layer": "skin",
+   "side": "R",
+   "provenance": "ESTIMATE",
+   "vertices": 134,
+   "triangles": 264,
+   "length_m": 0.2409
+  },
+  {
+   "asset_id": "proxy_skin_ear_r",
+   "name": "External ear (auricle)",
+   "layer": "skin",
+   "side": "R",
+   "provenance": "ESTIMATE",
+   "vertices": 170,
+   "triangles": 336,
+   "length_m": 0.0648
   }
  ]
 }

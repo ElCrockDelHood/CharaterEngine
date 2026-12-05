@@ -27,6 +27,7 @@ from dataclasses import dataclass
 from typing import Dict, List, Mapping, Optional, Sequence, Tuple
 
 from ..tissue.muscles import MUSCLES
+from . import envelope
 
 Vec = Tuple[float, float, float]
 Joints = Mapping[str, Tuple[Vec, Vec]]
@@ -110,6 +111,18 @@ SPECS: Tuple[ProxySpec, ...] = (
     ProxySpec("proxy_shoulder_glenohumeral", "Glenohumeral ligaments (capsule band)", "ligament",
               Point("SCAPULA", 0.12), Point("HUMERUS", 0.0), BROAD_LIGAMENT_RADIUS_M, "PLACEHOLDER",
               "glenoid rim -> humeral head (A24 joint centre); radius PLACEHOLDER"),
+    ProxySpec("proxy_patellar_ligament", "Patellar ligament", "ligament", Point("PATELLA", 0.5, (0.0, 0.0, -0.025)),
+              Point("TIBIA", 0.10, (0.0, -0.040, 0.0)), BROAD_LIGAMENT_RADIUS_M, "PLACEHOLDER",
+              "patellar apex -> tibial tuberosity; both offsets PLACEHOLDER; absent from BodyParts3D (Decision 94)"),
+    ProxySpec("proxy_quadriceps_tendon", "Quadriceps tendon", "tendon", Point("FEMUR", 0.88, (0.0, -0.035, 0.0)),
+              Point("PATELLA", 0.5, (0.0, 0.0, 0.025)), MUSCLES["QUADRICEPS_L"].radius_m * 0.25, "PLACEHOLDER",
+              "distal tendon of the QUADRICEPS (catalogue COXAL -> PATELLA, PROVEN topology); geometry from the distal "
+              "femur to the patellar base, offsets and radius PLACEHOLDER; absent from BodyParts3D (Decision 94)",
+              "QUADRICEPS"),
+    ProxySpec("proxy_iliotibial_band", "Iliotibial band (fascia lata)", "fascia", Point("COXAL", 0.2, (0.040, 0.0, 0.0)),
+              Point("TIBIA", 0.03, (0.035, -0.015, 0.0)), BROAD_LIGAMENT_RADIUS_M, "PLACEHOLDER",
+              "iliac crest (lateral) -> Gerdy's tubercle; offsets and width PLACEHOLDER; BodyParts3D has only the "
+              "tensor fasciae latae (Decision 94)"),
     ProxySpec("proxy_coccyx", "Coccyx", "bone", Point("COCCYX", 0.0), Point("COCCYX", 1.0), 0.0, "PLACEHOLDER",
               "absent from BodyParts3D; ellipsoid on the canonical segment", bilateral=False),
     ProxySpec("proxy_malleus", "Malleus", "bone", Point("MALLEUS", 0.0), Point("MALLEUS", 1.0), 0.0, "PLACEHOLDER",
@@ -197,7 +210,7 @@ def shape_for(spec: ProxySpec, a: Vec, b: Vec):
             x = (s - tf) / max(1e-9, 1.0 - 2.0 * tf)
             return spec.radius_m * max(0.25, math.sin(math.pi * x))
         return tube(a, b, r)
-    if spec.layer == "ligament":
+    if spec.layer in ("ligament", "tendon", "fascia"):
         return tube(a, b, lambda s: spec.radius_m)
     rad = BONE_RADIUS_FRACTION * length
     return tube(a, b, lambda s: rad * math.sin(math.pi * s))
@@ -217,8 +230,10 @@ TEMPLATE = {"id": "human_male_adult", "stature_m": 1.8}
 
 def _attachments(spec: ProxySpec) -> list:
     """Muscle: origin / insertion of the MUSCLES catalogue. Ligament: the two bones it joins (Decision 90)."""
-    if spec.muscle:
-        return [{"muscle": spec.muscle, "origin_bone": spec.origin.bone, "insertion_bone": spec.insertion.bone}]
+    if spec.muscle:                     # the catalogue's bones: a tendon covers only part of its muscle
+        m = MUSCLES[f"{spec.muscle}_L"]
+        strip = lambda b: b[:-2] if b.endswith(("_L", "_R")) else b   # noqa: E731
+        return [{"muscle": spec.muscle, "origin_bone": strip(m.origin_bone), "insertion_bone": strip(m.insertion_bone)}]
     if spec.layer == "ligament":
         return [{"ligament": spec.asset_id.removeprefix("proxy_").upper(), "origin_bone": spec.origin.bone,
                  "insertion_bone": spec.insertion.bone}]
@@ -229,41 +244,50 @@ def build(joints: Joints) -> Dict[str, bytes]:
     """All proxy files: ``<asset_id>.obj`` and ``<asset_id>.manifest.json`` (bytes, deterministic)."""
     files: Dict[str, bytes] = {}
     index = []
+
+    def emit(aid, name, layer, bone, side, verts, faces, a, b, equator, provenance, note, attachments):
+        header = [f"{name} ({side or 'midline'}) PROXY, layer {layer}, provenance {provenance}",
+                  note, LICENCE, "units m, Z-up, -Y forward, left = +X (canonical frame)"]
+        obj = to_obj(aid, verts, faces, header)
+        files[f"{aid}.obj"] = obj
+        anchors = [{"landmark": "proxy_origin", "vertex_or_point": list(a)},
+                   {"landmark": "proxy_insertion", "vertex_or_point": list(b)},
+                   {"landmark": "proxy_equator", "vertex_or_point": list(equator)}]
+        part_side = side if side else "midline"
+        manifest = {
+            "asset_id": aid, "file": f"{aid}.obj", "sha256": hashlib.sha256(obj).hexdigest(),
+            "layer": layer,
+            "parts": [{"mesh": aid, "canonical_bone": bone, "side": part_side,
+                       "anchors": [{**x, "vertex_or_point": [round(c, 6) for c in x["vertex_or_point"]]}
+                                   for x in anchors]}],
+            "attachments": attachments,
+            "source_units": "m", "up": "+Z", "forward": "-Y",
+            "licence": LICENCE, "licence_terms": LICENCE_TERMS, "author": AUTHOR, "origin_url": ORIGIN,
+            "provenance": provenance, "quality_level": "Q0", "template": TEMPLATE,
+            "note": note,
+        }
+        files[f"{aid}.manifest.json"] = (json.dumps(manifest, indent=1) + "\n").encode("utf-8")
+        index.append({"asset_id": aid, "name": name, "layer": layer, "side": part_side,
+                      "provenance": provenance, "vertices": len(verts), "triangles": len(faces),
+                      "length_m": round(math.dist(a, b), 6)})
+
     for spec in SPECS:
         for side in (("L", "R") if spec.bilateral else (None,)):
             aid = spec.asset_id + (f"_{side.lower()}" if side else "")
             a, b = resolve(spec.origin, joints, side), resolve(spec.insertion, joints, side)
             verts, faces = shape_for(spec, a, b)
-            header = [f"{spec.name} ({side or 'midline'}) PROXY, layer {spec.layer}, provenance {spec.provenance}",
-                      spec.note, LICENCE, "units m, Z-up, -Y forward, left = +X (canonical frame)"]
-            obj = to_obj(aid, verts, faces, header)
-            files[f"{aid}.obj"] = obj
             axis, u, _ = _frame(a, b)
             mid = _mul(_add(a, b), 0.5)
             r = max(spec.radius_m, BONE_RADIUS_FRACTION * math.dist(a, b) if spec.layer == "bone" else 0.0)
-            anchors = [{"landmark": "proxy_origin", "vertex_or_point": list(a)},
-                       {"landmark": "proxy_insertion", "vertex_or_point": list(b)},
-                       {"landmark": "proxy_equator", "vertex_or_point": list(_add(mid, _mul(u, r)))}]
-            part_side = side if side else "midline"
             part_bone = spec.origin.bone
             if side and part_bone in _AXIAL:          # bilateral muscle on a midline bone: anchor on the sided end
                 part_bone = spec.insertion.bone
-            manifest = {
-                "asset_id": aid, "file": f"{aid}.obj", "sha256": hashlib.sha256(obj).hexdigest(),
-                "layer": spec.layer,
-                "parts": [{"mesh": aid, "canonical_bone": part_bone, "side": part_side,
-                           "anchors": [{**x, "vertex_or_point": [round(c, 6) for c in x["vertex_or_point"]]}
-                                       for x in anchors]}],
-                "attachments": _attachments(spec),
-                "source_units": "m", "up": "+Z", "forward": "-Y",
-                "licence": LICENCE, "licence_terms": LICENCE_TERMS, "author": AUTHOR, "origin_url": ORIGIN,
-                "provenance": spec.provenance, "quality_level": "Q0", "template": TEMPLATE,
-                "note": spec.note,
-            }
-            files[f"{aid}.manifest.json"] = (json.dumps(manifest, indent=1) + "\n").encode("utf-8")
-            index.append({"asset_id": aid, "name": spec.name, "layer": spec.layer, "side": part_side,
-                          "provenance": spec.provenance, "vertices": len(verts), "triangles": len(faces),
-                          "length_m": round(math.dist(a, b), 6)})
+            emit(aid, spec.name, spec.layer, part_bone, side, verts, faces, a, b, _add(mid, _mul(u, r)),
+                 spec.provenance, spec.note, _attachments(spec))
+    for p in envelope.pieces(joints, tube):                # skin envelope from ANSUR II (Decision 94)
+        side = None if p["side"] == "midline" else p["side"]
+        emit(p["asset_id"], p["name"], "skin", p["bone"], side, p["verts"], p["faces"], p["origin"], p["insertion"],
+             p["equator"], p["provenance"], p["note"], [])
     files["INDEX.json"] = (json.dumps({"status": "PROXY geometry (A25); replace with sourced meshes when available",
                                        "pieces": index}, indent=1) + "\n").encode("utf-8")
     return files

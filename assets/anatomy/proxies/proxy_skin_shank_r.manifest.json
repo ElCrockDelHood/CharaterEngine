@@ -1,0 +1,60 @@
+{
+ "asset_id": "proxy_skin_shank_r",
+ "file": "proxy_skin_shank_r.obj",
+ "sha256": "38a27a42c26d277f70ab57ac0850b8f31a8184d88fec9ee1221b8dd04a5eee0a",
+ "layer": "skin",
+ "parts": [
+  {
+   "mesh": "proxy_skin_shank_r",
+   "canonical_bone": "TIBIA",
+   "side": "R",
+   "anchors": [
+    {
+     "landmark": "proxy_origin",
+     "vertex_or_point": [
+      -0.0666,
+      0.0,
+      0.487
+     ]
+    },
+    {
+     "landmark": "proxy_insertion",
+     "vertex_or_point": [
+      -0.0666,
+      0.0,
+      0.0747
+     ]
+    },
+    {
+     "landmark": "proxy_equator",
+     "vertex_or_point": [
+      -0.129969,
+      0.0,
+      0.28085
+     ]
+    }
+   ]
+  }
+ ],
+ "attachments": [],
+ "source_units": "m",
+ "up": "+Z",
+ "forward": "-Y",
+ "licence": "Character Engine project-generated proxy (no third-party geometry)",
+ "licence_terms": {
+  "id": "project-generated",
+  "commercial_use": true,
+  "attribution_required": false,
+  "share_alike": false,
+  "internal_only": false
+ },
+ "author": "Character Engine, scripts/build_anatomy_proxies.py",
+ "origin_url": "scripts/build_anatomy_proxies.py (domain/assets/proxies.py)",
+ "provenance": "ESTIMATE",
+ "quality_level": "Q0",
+ "template": {
+  "id": "human_male_adult",
+  "stature_m": 1.8
+ },
+ "note": "ANSUR II calf and ankle circumferences (DERIVED), ankle at lateral-malleolus height; calf section at t = 0.3 of the tibia (PLACEHOLDER); round sections"
+}

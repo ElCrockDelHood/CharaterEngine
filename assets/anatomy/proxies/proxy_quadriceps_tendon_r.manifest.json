@@ -1,0 +1,66 @@
+{
+ "asset_id": "proxy_quadriceps_tendon_r",
+ "file": "proxy_quadriceps_tendon_r.obj",
+ "sha256": "9e66e50cba8740c7b7e72a42c8205215b9d53309dd99b426e591e24effc17425",
+ "layer": "tendon",
+ "parts": [
+  {
+   "mesh": "proxy_quadriceps_tendon_r",
+   "canonical_bone": "FEMUR",
+   "side": "R",
+   "anchors": [
+    {
+     "landmark": "proxy_origin",
+     "vertex_or_point": [
+      -0.06942,
+      -0.035,
+      0.586336
+     ]
+    },
+    {
+     "landmark": "proxy_insertion",
+     "vertex_or_point": [
+      -0.0666,
+      -0.03995,
+      0.5612
+     ]
+    },
+    {
+     "landmark": "proxy_equator",
+     "vertex_or_point": [
+      -0.06801,
+      -0.048513,
+      0.575942
+     ]
+    }
+   ]
+  }
+ ],
+ "attachments": [
+  {
+   "muscle": "QUADRICEPS",
+   "origin_bone": "COXAL",
+   "insertion_bone": "PATELLA"
+  }
+ ],
+ "source_units": "m",
+ "up": "+Z",
+ "forward": "-Y",
+ "licence": "Character Engine project-generated proxy (no third-party geometry)",
+ "licence_terms": {
+  "id": "project-generated",
+  "commercial_use": true,
+  "attribution_required": false,
+  "share_alike": false,
+  "internal_only": false
+ },
+ "author": "Character Engine, scripts/build_anatomy_proxies.py",
+ "origin_url": "scripts/build_anatomy_proxies.py (domain/assets/proxies.py)",
+ "provenance": "PLACEHOLDER",
+ "quality_level": "Q0",
+ "template": {
+  "id": "human_male_adult",
+  "stature_m": 1.8
+ },
+ "note": "distal tendon of the QUADRICEPS (catalogue COXAL -> PATELLA, PROVEN topology); geometry from the distal femur to the patellar base, offsets and radius PLACEHOLDER; absent from BodyParts3D (Decision 94)"
+}

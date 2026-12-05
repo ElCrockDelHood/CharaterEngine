@@ -54,7 +54,7 @@ def test_build_is_deterministic(joints, files):
 
 def test_expected_pieces_and_labels(files):
     idx = json.loads(files["INDEX.json"])["pieces"]
-    assert len(idx) == 33
+    assert len(idx) == 52                                          # 33 (A25) + 19 (Decision 94)
     by = {p["asset_id"]: p for p in idx}
     for m in ("latissimus_dorsi", "rectus_abdominis", "tibialis_anterior", "peroneus_group"):
         assert by[f"proxy_{m}_l"]["provenance"] == "ESTIMATE" and by[f"proxy_{m}_r"]["layer"] == "muscle"
@@ -64,11 +64,18 @@ def test_expected_pieces_and_labels(files):
     assert by["proxy_coccyx"]["side"] == "midline" and by["proxy_coccyx"]["provenance"] == "PLACEHOLDER"
     for o in ("malleus", "incus", "stapes"):
         assert by[f"proxy_{o}_r"]["layer"] == "bone"
+    assert by["proxy_patellar_ligament_l"]["layer"] == "ligament"
+    assert by["proxy_quadriceps_tendon_r"]["layer"] == "tendon"
+    assert by["proxy_iliotibial_band_l"]["layer"] == "fascia"
+    for k in ("torso", "neck", "head"):
+        assert by[f"proxy_skin_{k}"]["layer"] == "skin" and by[f"proxy_skin_{k}"]["provenance"] == "ESTIMATE"
+    for k in ("thigh", "shank", "upperarm", "forearm", "ear"):
+        assert by[f"proxy_skin_{k}_l"]["layer"] == by[f"proxy_skin_{k}_r"]["layer"] == "skin"
 
 
 def test_every_manifest_validates_and_hashes_its_file(files, nodes):
     manifests = [n for n in files if n.endswith(".manifest.json")]
-    assert len(manifests) == 33
+    assert len(manifests) == 52
     for n in manifests:
         m = json.loads(files[n])
         report = validate_manifest(m, nodes)

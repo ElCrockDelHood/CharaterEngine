@@ -11,7 +11,7 @@ Documento de arranque para cualquier hilo nuevo. Leer **solo esto** primero; el 
 - Herramientas en `C:\DEV\Tools`: Blender 3.6.23 (referencia), Godot 4.7.2 (tests), UPBGE 0.50 (opcional).
 - Tests: `.venv\Scripts\python.exe scripts\test.py`, `scripts\lint.py`, `scripts\engine_tests.py blender godot`
   (logs en `logs/`). Último estado (2026-11-05): pytest todo verde, lint OK, Blender y Godot en verde (Godot 60/60).
-- Decisiones: `docs/reorientation/DECISION_LOG.md` (última: **90**; siguiente libre: **91**).
+- Decisiones: `docs/reorientation/DECISION_LOG.md` (última: **94**; siguiente libre: **95**).
   Índice de auditorías: `docs/audit/INDEX.md`.
 - Referencias externas (fuera del repo, nunca se commitean): `assets/anatomy/README.md`.
 
@@ -56,7 +56,7 @@ Documento de arranque para cualquier hilo nuevo. Leer **solo esto** primero; el 
 6. ~~Pivote de la mandíbula en la ATM~~: hecho (A32, Decisión 78). Queda el deslizamiento del cóndilo, para el trabajo de cara.
 7. Altura del hombro y base del cuello: diagnosticado, NO mover todavía (`docs/architecture/NECK_BASE_SHOULDER_HEIGHT_PROPOSAL.md`): diferencia ósea o de postura del sujeto BP3D, no de piel; hace falta una fuente poblacional de la columna cervical de pie y la lectura del dueño de Drillis 0,818 H.
 8. Costillas con fuente poblacional; curvas de la columna con una referencia Cobb que permita uso comercial.
-9. Mallas reales para reemplazar los proxies de `assets/anatomy/proxies/` (A25).
+9. Mallas reales para reemplazar los proxies de `assets/anatomy/proxies/` (A25; 52 piezas desde la Decisión 94, con envolvente de piel Q0 desde ANSUR II). Pendientes que necesitan decisión: malla facial con las 52 formas ARKit, grasa (sin fuente), dientes, capa de cartílago (`docs/architecture/MODELING_INVENTORY.md`).
 
 **De otros hilos**
 

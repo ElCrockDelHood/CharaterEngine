@@ -2,6 +2,15 @@
 
 All notable changes to Character Engine. Dates are ISO 8601.
 
+## [Unreleased] — 2026-12-05 · Decision 94: Q0 modeling proxies
+
+### Added
+- `domain/assets/envelope.py`: Q0 skin envelope (torso, neck, cranial vault, limbs, ears) sized from ANSUR II, placement
+  PLACEHOLDER where unsourced; `scripts/ansur_envelope_ratios.py` recomputes the ratios from the CSV.
+- Proxies: patellar ligament, quadriceps tendon, iliotibial band. 52 proxy pieces in all; the 33 earlier ones unchanged.
+- `docs/architecture/MODELING_INVENTORY.md`: what was modeled, what exists in BodyParts3D, what needs a decision (face mesh
+  with 52 ARKit shapes, fat, teeth, cartilage layer).
+
 ## [Unreleased] — 2026-12-05 · Decision 89 amendment 5: fitting targets and osteometric maximum length
 
 ### Added

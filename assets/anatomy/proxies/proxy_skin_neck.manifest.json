@@ -1,0 +1,60 @@
+{
+ "asset_id": "proxy_skin_neck",
+ "file": "proxy_skin_neck.obj",
+ "sha256": "3b85e9eaecc0eff1616e39eada3044220ec2d2e9a9bb2817ae88c2cb09c9824d",
+ "layer": "skin",
+ "parts": [
+  {
+   "mesh": "proxy_skin_neck",
+   "canonical_bone": "CERVICAL_4",
+   "side": "midline",
+   "anchors": [
+    {
+     "landmark": "proxy_origin",
+     "vertex_or_point": [
+      0.0,
+      -0.00178,
+      1.47636
+     ]
+    },
+    {
+     "landmark": "proxy_insertion",
+     "vertex_or_point": [
+      0.0,
+      -0.020341,
+      1.566
+     ]
+    },
+    {
+     "landmark": "proxy_equator",
+     "vertex_or_point": [
+      0.067022,
+      -0.017482,
+      1.52118
+     ]
+    }
+   ]
+  }
+ ],
+ "attachments": [],
+ "source_units": "m",
+ "up": "+Z",
+ "forward": "-Y",
+ "licence": "Character Engine project-generated proxy (no third-party geometry)",
+ "licence_terms": {
+  "id": "project-generated",
+  "commercial_use": true,
+  "attribution_required": false,
+  "share_alike": false,
+  "internal_only": false
+ },
+ "author": "Character Engine, scripts/build_anatomy_proxies.py",
+ "origin_url": "scripts/build_anatomy_proxies.py (domain/assets/proxies.py)",
+ "provenance": "ESTIMATE",
+ "quality_level": "Q0",
+ "template": {
+  "id": "human_male_adult",
+  "stature_m": 1.8
+ },
+ "note": "ANSUR II neck-base and neck circumferences (DERIVED) from suprasternale to the chin (0.87 H, PROVEN); round sections; centre 0.015 m in front of the cervical bodies (PLACEHOLDER)"
+}

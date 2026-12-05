@@ -1,0 +1,60 @@
+{
+ "asset_id": "proxy_skin_thigh_r",
+ "file": "proxy_skin_thigh_r.obj",
+ "sha256": "6a4fddb90759d415a30f834b153751ee557f21a6ab42dd3b2baca51d14343376",
+ "layer": "skin",
+ "parts": [
+  {
+   "mesh": "proxy_skin_thigh_r",
+   "canonical_bone": "FEMUR",
+   "side": "R",
+   "anchors": [
+    {
+     "landmark": "proxy_origin",
+     "vertex_or_point": [
+      -0.085392,
+      0.0,
+      0.8703
+     ]
+    },
+    {
+     "landmark": "proxy_insertion",
+     "vertex_or_point": [
+      -0.0666,
+      0.0,
+      0.5362
+     ]
+    },
+    {
+     "landmark": "proxy_equator",
+     "vertex_or_point": [
+      -0.177152,
+      0.0,
+      0.70325
+     ]
+    }
+   ]
+  }
+ ],
+ "attachments": [],
+ "source_units": "m",
+ "up": "+Z",
+ "forward": "-Y",
+ "licence": "Character Engine project-generated proxy (no third-party geometry)",
+ "licence_terms": {
+  "id": "project-generated",
+  "commercial_use": true,
+  "attribution_required": false,
+  "share_alike": false,
+  "internal_only": false
+ },
+ "author": "Character Engine, scripts/build_anatomy_proxies.py",
+ "origin_url": "scripts/build_anatomy_proxies.py (domain/assets/proxies.py)",
+ "provenance": "ESTIMATE",
+ "quality_level": "Q0",
+ "template": {
+  "id": "human_male_adult",
+  "stature_m": 1.8
+ },
+ "note": "ANSUR II thigh circumference at crotch height and lower-thigh circumference (DERIVED); round sections on the femur axis; lower-thigh section at t = 0.9 (PLACEHOLDER)"
+}

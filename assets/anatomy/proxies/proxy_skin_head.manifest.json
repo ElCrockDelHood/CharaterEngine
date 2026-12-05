@@ -1,0 +1,60 @@
+{
+ "asset_id": "proxy_skin_head",
+ "file": "proxy_skin_head.obj",
+ "sha256": "db1055d0b1a8074d2a04ba448de404b3159f07984240c509fe57a1ede9dc8648",
+ "layer": "skin",
+ "parts": [
+  {
+   "mesh": "proxy_skin_head",
+   "canonical_bone": "CRANIUM",
+   "side": "midline",
+   "anchors": [
+    {
+     "landmark": "proxy_origin",
+     "vertex_or_point": [
+      0.0,
+      -0.00135,
+      1.566
+     ]
+    },
+    {
+     "landmark": "proxy_insertion",
+     "vertex_or_point": [
+      0.0,
+      -0.00135,
+      1.8
+     ]
+    },
+    {
+     "landmark": "proxy_equator",
+     "vertex_or_point": [
+      0.07758,
+      -0.00135,
+      1.683
+     ]
+    }
+   ]
+  }
+ ],
+ "attachments": [],
+ "source_units": "m",
+ "up": "+Z",
+ "forward": "-Y",
+ "licence": "Character Engine project-generated proxy (no third-party geometry)",
+ "licence_terms": {
+  "id": "project-generated",
+  "commercial_use": true,
+  "attribution_required": false,
+  "share_alike": false,
+  "internal_only": false
+ },
+ "author": "Character Engine, scripts/build_anatomy_proxies.py",
+ "origin_url": "scripts/build_anatomy_proxies.py (domain/assets/proxies.py)",
+ "provenance": "ESTIMATE",
+ "quality_level": "Q0",
+ "template": {
+  "id": "human_male_adult",
+  "stature_m": 1.8
+ },
+ "note": "ANSUR II head length and breadth (DERIVED); height from the chin (0.87 H) to the vertex (1.80 m), PROVEN; ellipsoid (shape assumption); centred between FRONTAL and OCCIPITAL (A30, ESTIMATE); the face (nose, chin) is not covered at Q0: it waits for a face mesh (proposal in docs/architecture/MODELING_INVENTORY.md)"
+}
