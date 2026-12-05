@@ -62,8 +62,13 @@ def build(ict: Path) -> tuple:
     sha["vertex_indices.json"] = hashlib.sha256((src / "vertex_indices.json").read_bytes()).hexdigest()
     lm_list = vidx["idx_to_landmark_verts"]
     ict_shapes = {n: load(n)[0] for n in fh.ICT_EXPRESSIONS}
-    ict_shapes.update({"tongueOut": fh.tongue_out(neutral_ict)})                # hand-modelled, PLACEHOLDER
     tris = fh.triangles(faces)
+    ict_shapes["tongueOut"] = fh.tongue_out(neutral_ict, ict_shapes["jawOpen"], tris)   # hand-modelled, PLACEHOLDER
+    lo_g, hi_g = fh.ICT_PARTS["gums_and_tongue"]
+    tongue_check = dict(fh.tongue_clearance(neutral_ict, ict_shapes["jawOpen"], ict_shapes["tongueOut"], tris),
+                        moved_vertices=sum(a != b for a, b in zip(neutral_ict, ict_shapes["tongueOut"])),
+                        moved_outside_gums_and_tongue=sum(a != b for i, (a, b) in enumerate(zip(neutral_ict,
+                                                          ict_shapes["tongueOut"])) if not lo_g <= i <= hi_g))
 
     k, offset = fh.realistic_frame(neutral_ict, lm_list, y_head())
     real = fh.transform(neutral_ict, k, offset)
@@ -103,7 +108,12 @@ def build(ict: Path) -> tuple:
         "regions": {n: fh.runs(v) for n, v in regions.items()},
         "region_sizes": {n: len(v) for n, v in regions.items()},
         "shapes": {"arkit_from_ict": {n: list(v) for n, v in fh.ARKIT_FROM_ICT.items()},
-                   "missing": list(fh.MISSING), "hand_modelled": {"tongueOut": {"provenance": "PLACEHOLDER", "parameters_ict_cm": fh.TONGUE}},
+                   "missing": list(fh.MISSING), "hand_modelled": {"tongueOut": {
+                       "provenance": "PLACEHOLDER",
+                       "provenance_note": "magnitudes PLACEHOLDER (no normative protrusion length found); the dorsum "
+                                          "is found on the ICT mesh; narrowing from constant volume (Kier & Smith "
+                                          "1985)",
+                       "sculpted_on": "jawOpen", "parameters_ict_cm": fh.TONGUE, "check_with_jawOpen": tongue_check}},
                    "ict_extras_not_exported": list(fh.ICT_EXTRAS),
                    "game": list(GAME_FACE_SHAPES), "cinema": list(TIERS["cinema"][1])},
         "frame": {"metres_per_ict_cm": round(k, 9), "offset_m": [round(c, 6) for c in offset],

@@ -43,16 +43,16 @@ def test_arkit_mapping_covers_52_names_one_hand_modelled():
     assert not set(fh.ICT_EXTRAS) & set(fh.ICT_EXPRESSIONS)
 
 
-def test_tongue_out_moves_only_the_tongue_forward():
-    lo, hi = fh.ICT_PARTS["gums_and_tongue"]
-    neutral = [(0.0, 0.0, 0.0)] * fh.ICT_VERTICES
-    neutral[lo] = (0.0, -3.3, 9.0)                 # tongue tip
-    neutral[lo + 1] = (0.0, -3.3, 3.0)             # behind the root: stays
-    neutral[lo + 2] = (0.0, -1.0, 8.0)             # palate: stays
-    neutral[100] = (0.0, -3.3, 9.0)                # face skin at the same place: stays (not in the part)
-    out = fh.tongue_out(neutral)
-    assert out[lo][2] > 9.0 + 2.5 and out[lo][1] < -3.3
-    assert out[lo + 1] == neutral[lo + 1] and out[lo + 2] == neutral[lo + 2] and out[100] == neutral[100]
+def test_tongue_out_clears_the_teeth_with_the_jaw_open(contract):
+    t = contract["shapes"]["hand_modelled"]["tongueOut"]
+    assert t["provenance"] == "PLACEHOLDER" and t["sculpted_on"] == "jawOpen"
+    c = t["check_with_jawOpen"]
+    assert c["dorsum_vertices"] > 100
+    assert c["min_height_over_incisor_edge_cm"] >= fh.TONGUE["clearance_cm"] - 0.02     # passes over the incisors
+    assert c["tip_ahead_of_incisor_edge_cm"] >= fh.TONGUE["reach_cm"] - 0.02            # and out of the mouth
+    before, after = c["half_width_before_after_cm"]
+    assert after < before                                                              # constant volume: narrower
+    assert c["flipped_triangles"] == 0 and c["moved_outside_gums_and_tongue"] == 0
 
 
 def test_split_shapes_are_summed_as_offsets():

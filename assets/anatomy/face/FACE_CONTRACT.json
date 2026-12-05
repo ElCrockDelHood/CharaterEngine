@@ -1689,8 +1689,8 @@
  },
  "outputs": {
   "face_head_realistic_cinema.glb": {
-   "bytes": 17958272,
-   "sha256": "e1c14d8e1ca09404bbd23c561ebfa17f53be18ee37ee9f9492e5380545887228"
+   "bytes": 17958308,
+   "sha256": "b0ff2e1c800d70ffdf9223d8b1665304677c435de5dd4557c565c9e564d183cf"
   },
   "face_head_realistic_game.glb": {
    "bytes": 7687932,
@@ -1702,7 +1702,7 @@
   },
   "face_head_stylized_cinema.glb": {
    "bytes": 17958296,
-   "sha256": "cb1a5ec461da1c1e823c3c399fce8a0dde20f0fed292c3a8a91354d0de942996"
+   "sha256": "e5044122572107c486d3848beb09187b0827fb1dd1a1f5a5ed21770f8e69d8be"
   },
   "face_head_stylized_game.glb": {
    "bytes": 7687928,
@@ -3818,7 +3818,7 @@
     "mouthUpperUpRight": 9.323,
     "noseSneerLeft": 10.917,
     "noseSneerRight": 10.917,
-    "tongueOut": 31.997
+    "tongueOut": 32.147
    },
    "mirror_error": {
     "browDown": {
@@ -4033,7 +4033,7 @@
     "mouthUpperUpRight": 10.385,
     "noseSneerLeft": 11.893,
     "noseSneerRight": 11.893,
-    "tongueOut": 32.086
+    "tongueOut": 32.176
    },
    "mirror_error": {
     "browDown": {
@@ -4435,16 +4435,36 @@
   ],
   "hand_modelled": {
    "tongueOut": {
-    "parameters_ict_cm": {
-     "centre_y": -3.3,
-     "drop_cm": 0.6,
-     "half_height": 0.75,
-     "half_width": 2.2,
-     "push_cm": 3.0,
-     "root_z": 4.0,
-     "tip_z": 9.2
+    "check_with_jawOpen": {
+     "dorsum_vertices": 168,
+     "flipped_triangles": 0,
+     "half_width_before_after_cm": [
+      1.944,
+      1.842
+     ],
+     "min_height_over_incisor_edge_cm": 0.9,
+     "moved_outside_gums_and_tongue": 0,
+     "moved_vertices": 369,
+     "tip_ahead_of_incisor_edge_cm": 2.2
     },
-    "provenance": "PLACEHOLDER"
+    "parameters_ict_cm": {
+     "clearance_cm": 0.9,
+     "dorsum_ny": 0.3,
+     "dorsum_ymin": -4.3,
+     "droop_cm": 0.6,
+     "fold_rings": 5,
+     "fold_weights": [
+      0.833,
+      0.667,
+      0.5,
+      0.333,
+      0.167
+     ],
+     "reach_cm": 2.2
+    },
+    "provenance": "PLACEHOLDER",
+    "provenance_note": "magnitudes PLACEHOLDER (no normative protrusion length found); the dorsum is found on the ICT mesh; narrowing from constant volume (Kier & Smith 1985)",
+    "sculpted_on": "jawOpen"
    }
   },
   "ict_extras_not_exported": [

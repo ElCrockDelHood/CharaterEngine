@@ -129,7 +129,7 @@ meshes (GLB) live outside this repository; the repository holds the topology con
 groups and manifests in assets/anatomy/face/. Any build that ships the heads must ship this notice.
 Decision 97 adds a game LOD1 of both styles (Blender collapse decimation of the same meshes, shapes
 transferred by barycentric binding) and a hand-modelled tongueOut shape (PLACEHOLDER, not from
-ICT-FaceKit) moving the ICT tongue vertices.
+ICT-FaceKit). It moves only the ICT tongue dorsum and its floor fold, and is sculpted on the jawOpen scan.
 
 MediaPipe (https://github.com/google-ai-edge/mediapipe, Apache License 2.0, Copyright The
 MediaPipe Authors): the list of its 52 face-blendshape category names is reproduced in

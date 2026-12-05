@@ -2045,6 +2045,34 @@ items):
      Trotter, Wu/ISB, Glocker, Posselt/Abushouk), the references used outside the game, Godot and Blender.
    - `NOTICE` §6 gains the MediaPipe model and the LOD; §7 gains the Godot runtime notice.
 
+**Amendment 1** (owner, 2026-12-05: "hace lo de tongue y también en los créditos poné los DAWs que usamos"; then
+"abrí mi REAPER y fijate todo lo que uso"):
+
+- **tongueOut remodelled.**
+  - The tongue is now found on the ICT mesh. Its dorsum is grown from the front midline over upward-facing
+    gums-and-tongue vertices, giving 168 vertices. The first version's ellipsoid had also caught gum tissue.
+  - It is sculpted on the jawOpen scan: in that pose the dorsum is laid along a curve from the root that passes 0.9 cm
+    above the lower incisor edge and ends 2.2 cm in front of it, 0.6 cm lower, over the lower lip. The delta is that
+    target minus the scan.
+  - The tongue narrows as it lengthens by sqrt(L0/L1). This is the constant-volume rule of a muscular hydrostat (Kier &
+    Smith 1985), the only physical rule used.
+  - The floor fold follows over five rings with a linear fall-off.
+  - Checked in the contract (`check_with_jawOpen`) and by a test:
+    - the dorsum passes 0.90 cm above the incisor edge and the tip ends 2.20 cm in front of it;
+    - the half-width goes from 1.94 to 1.84 cm;
+    - no triangle flips, and nothing outside the gums-and-tongue part moves.
+  - The magnitudes stay **PLACEHOLDER**: no published normative protrusion length was found.
+  - MediaPipe cannot capture the tongue, so tongueOut is keyed by hand.
+- **Audio tools credited.** At the owner's request Claude inspected his REAPER read-only: the version file, the
+  recent-FX list and the FX of the two recent projects. The registration file was not read.
+  - REAPER 7.78 with ReaPlugs; the JSFX Liteon/deesser (GPL, credit to its author required) and Stillwell 4x4 EQ;
+    AudioRealism ADM1x 1.6.0; iZotope RX 12.
+  - These are in NOTICE §8 and in two new credits (11 in all).
+  - `scripts/scan_reaper.py --check` fails if REAPER reports an uncredited FX. It runs on the owner's PC only.
+  - Flags for the owner:
+    - the REAPER discounted licence covers commercial revenue up to USD 20 000 a year;
+    - the ADM1x and RX 12 EULAs were not found on this PC.
+
 **Checked:**
 
 - Blender 3.6 and Godot 4.7 load all six GLBs: 52 / 20 / 20 shapes; 26 719 or 8 301 vertices.

@@ -63,29 +63,169 @@ ICT_EXTRAS: Tuple[str, ...] = ("cheekRaiser_L", "cheekRaiser_R", "PupilDilate_L"
 MISSING: Tuple[str, ...] = ()
 #: Shapes with no scan, modelled by hand here (owner, 2026-12-05: "tongueOut ... ok", modelled by hand). PLACEHOLDER.
 HAND_MODELLED: Tuple[str, ...] = ("tongueOut",)
-# tongueOut, in ICT cm (+Y up, +Z forward): the tongue body is the gums-and-tongue vertices inside an ellipsoid around
-# the tongue midline (read off the ICT neutral: tongue top at y ~ -3.0, root z ~ 4, tip z ~ 9; palate and floor
-# excluded). They move forward up to PUSH and down up to DROP, growing from root to tip. Every number is PLACEHOLDER.
-TONGUE = {"root_z": 4.0, "tip_z": 9.2, "centre_y": -3.3, "half_height": 0.75, "half_width": 2.2,
-          "push_cm": 3.0, "drop_cm": 0.6}
+# tongueOut (Decision 97, remodelled at the owner's request "hace lo de tongue"), in ICT cm (+Y up, +Z forward).
+# * The tongue is found on the ICT mesh, not guessed: the dorsum is grown over the gums-and-tongue part from its most
+#   forward midline vertex, across vertices whose normal points up (n_y > DORSUM_NY) and that lie above DORSUM_YMIN.
+#   ICT models the tongue as one surface (the dorsum, 168 vertices); FOLD_RINGS rings around it (the floor fold under
+#   the tip) follow with a fall-off so the surface stretches instead of tearing.
+# * It is sculpted on the jawOpen scan, as tongue shapes are in production, because tongueOut is used with the mouth
+#   open: in that pose the dorsum is re-laid along a quadratic curve that starts at the root, carries the dorsum
+#   CLEARANCE_CM above the lower incisor edge (room for the tongue body under the dorsum surface, which is all ICT
+#   models) and ends REACH_CM in front of the edge, DROOP_CM lower (over the lower lip).
+#   The delta is that target minus the jawOpen scan, so jawOpen + tongueOut reproduces the sculpt.
+# * Width: the tongue is a muscular hydrostat, its volume is constant (Kier & Smith 1985, Zool J Linn Soc 83:307), so
+#   as it lengthens by a factor L1/L0 it narrows by sqrt(L0/L1). That is the only physical rule used.
+# Every magnitude (clearance, reach, droop) is PLACEHOLDER: no published normative protrusion length was found.
+TONGUE = {"dorsum_ny": 0.3, "dorsum_ymin": -4.3, "fold_rings": 5, "fold_weights": [0.833, 0.667, 0.5, 0.333, 0.167],
+          "clearance_cm": 0.9, "reach_cm": 2.2, "droop_cm": 0.6}
 
 
-def tongue_out(ict_neutral: Sequence[Vec]) -> List[Vec]:
-    """Hand-modelled tongueOut target (absolute ICT positions); only gums-and-tongue vertices move."""
-    t = TONGUE
+def _adjacency(tris: Sequence[Tuple[int, int, int]]) -> Dict[int, set]:
+    adj: Dict[int, set] = {}
+    for a, b, c in tris:
+        for p, q in ((a, b), (b, c), (c, a)):
+            adj.setdefault(p, set()).add(q)
+            adj.setdefault(q, set()).add(p)
+    return adj
+
+
+def tongue_dorsum(ict_neutral: Sequence[Vec], tris: Sequence[Tuple[int, int, int]]) -> List[int]:
+    """Vertex indices of the ICT tongue dorsum (see the TONGUE comment)."""
     lo, hi = ICT_PARTS["gums_and_tongue"]
+    part_tris = [t for t in tris if all(lo <= i <= hi for i in t)]
+    acc: Dict[int, List[float]] = {}
+    for a, b, c in part_tris:
+        p, q, r = ict_neutral[a], ict_neutral[b], ict_neutral[c]
+        u = (q[0] - p[0], q[1] - p[1], q[2] - p[2])
+        w = (r[0] - p[0], r[1] - p[1], r[2] - p[2])
+        n = (u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0])
+        for k in (a, b, c):
+            s = acc.setdefault(k, [0.0, 0.0, 0.0])
+            s[0] += n[0]
+            s[1] += n[1]
+            s[2] += n[2]
+    normals = {k: tuple(c / (math.sqrt(sum(x * x for x in v)) or 1.0) for c in v) for k, v in acc.items()}
+    adj = _adjacency(part_tris)
+    seed = max((i for i in range(lo, hi + 1) if i in normals and abs(ict_neutral[i][0]) < 0.2 and normals[i][1] > TONGUE["dorsum_ny"]
+                and ict_neutral[i][1] > TONGUE["dorsum_ymin"] and ict_neutral[i][2] < 9.8),
+               key=lambda i: ict_neutral[i][2])
+    sel, stack = {seed}, [seed]
+    while stack:
+        for n in adj.get(stack.pop(), ()):
+            if n not in sel and n in normals and normals[n][1] > TONGUE["dorsum_ny"] and ict_neutral[n][1] > TONGUE["dorsum_ymin"]:
+                sel.add(n)
+                stack.append(n)
+    return sorted(sel)
+
+
+def lower_incisor_edge(ict_neutral: Sequence[Vec], ict_jaw_open: Sequence[Vec]) -> Tuple[float, float]:
+    """(y, z) of the lower incisor edge in the jawOpen scan: the highest moving tooth vertex near the midline."""
+    lo, hi = ICT_PARTS["teeth"]
+    low = [i for i in range(lo, hi + 1) if math.dist(ict_neutral[i], ict_jaw_open[i]) > 0.1
+           and abs(ict_neutral[i][0]) < 0.6 and ict_neutral[i][2] > 9.5]
+    e = max(low, key=lambda i: ict_jaw_open[i][1])
+    return ict_jaw_open[e][1], ict_jaw_open[e][2]
+
+
+def tongue_out(ict_neutral: Sequence[Vec], ict_jaw_open: Sequence[Vec],
+               tris: Sequence[Tuple[int, int, int]]) -> List[Vec]:
+    """Hand-modelled tongueOut target (absolute ICT positions, neutral + delta); only the tongue and its fold move."""
+    t = TONGUE
+    dorsum = tongue_dorsum(ict_neutral, tris)
+    J = ict_jaw_open
+    # midline axis of the dorsum in the jawOpen pose (y-z plane): root = back end, tip = front end
+    root = min(dorsum, key=lambda i: J[i][2])
+    tip = max(dorsum, key=lambda i: J[i][2])
+    r = (J[root][1], J[root][2])
+    q = (J[tip][1], J[tip][2])
+    ax = (q[0] - r[0], q[1] - r[1])
+    l0 = math.hypot(*ax)
+    u = (ax[0] / l0, ax[1] / l0)                        # along the tongue
+    nrm = (u[1], -u[0]) if u[1] > 0 else (-u[1], u[0])  # up-ish normal in (y, z)
+    if nrm[0] < 0:
+        nrm = (-nrm[0], -nrm[1])
+    ey, ez = lower_incisor_edge(ict_neutral, J)
+    p0 = r
+    p2 = (ey - t["droop_cm"], ez + t["reach_cm"])
+    p1 = [0.0, ez - 0.5]                                # control point over the lower incisors; its height is solved
+    def bez(s):
+        a, b, c = (1 - s) ** 2, 2 * s * (1 - s), s * s
+        return (a * p0[0] + b * p1[0] + c * p2[0], a * p0[1] + b * p1[1] + c * p2[1])
+
+    def bez_d(s):
+        return (2 * (1 - s) * (p1[0] - p0[0]) + 2 * s * (p2[0] - p1[0]),
+                2 * (1 - s) * (p1[1] - p0[1]) + 2 * s * (p2[1] - p1[1]))
+
+    def place(py) -> Dict[int, Vec]:
+        p1[0] = py
+        l1 = sum(math.dist(bez(k / 64), bez((k + 1) / 64)) for k in range(64))
+        narrow = math.sqrt(l0 / l1) if l1 > l0 else 1.0
+        targets: Dict[int, Vec] = {}
+        for i in dorsum:
+            x, y, z = J[i]
+            s = max(0.0, min(1.0, ((y - r[0]) * u[0] + (z - r[1]) * u[1]) / l0))
+            h = (y - r[0]) * nrm[0] + (z - r[1]) * nrm[1]       # height above the axis, kept
+            c, d = bez(s), bez_d(s)
+            dl = math.hypot(*d)
+            nn = (d[1] / dl, -d[0] / dl)
+            if nn[0] < 0:
+                nn = (-nn[0], -nn[1])
+            w = s * s * (3 - 2 * s)                             # root stays, the front narrows fully
+            targets[i] = (x * (1 - w * (1 - narrow)), c[0] + h * nn[0], c[1] + h * nn[1])
+        return targets
+
+    def over_edge(targets) -> float:                            # lowest dorsum point crossing the incisor edge
+        near = [p[1] - ey for p in targets.values() if abs(p[2] - ez) < 0.25 and abs(p[0]) < 1.0]
+        return min(near) if near else -1.0
+
+    a_, b_ = ey - 5.0, ey + 8.0                                 # solve the control height: dorsum CLEARANCE above
+    for _ in range(40):
+        m = 0.5 * (a_ + b_)
+        a_, b_ = (m, b_) if over_edge(place(m)) < t["clearance_cm"] else (a_, m)
+    targets = place(0.5 * (a_ + b_))
     out = list(ict_neutral)
-    for i in range(lo, hi + 1):
-        x, y, z = ict_neutral[i]
-        if z < t["root_z"] - 0.5:
-            continue
-        r = (x / t["half_width"]) ** 2 + ((y - t["centre_y"]) / t["half_height"]) ** 2
-        if r >= 1.0:
-            continue
-        along = min(1.0, max(0.0, (z - t["root_z"]) / (t["tip_z"] - t["root_z"])))
-        w = (along * along * (3 - 2 * along)) * (1.0 - r) ** 0.5
-        out[i] = (x, y - t["drop_cm"] * w, z + t["push_cm"] * w)
+    delta: Dict[int, Vec] = {i: (p[0] - J[i][0], p[1] - J[i][1], p[2] - J[i][2]) for i, p in targets.items()}
+    # fold rings: follow the nearest dorsum vertex with a fall-off
+    lo, hi = ICT_PARTS["gums_and_tongue"]
+    adj = _adjacency([tr for tr in tris if all(lo <= k <= hi for k in tr)])
+    frontier, seen = list(dorsum), set(dorsum)
+    for ring in range(t["fold_rings"]):
+        nxt = []
+        for i in frontier:
+            for n in adj.get(i, ()):
+                if n in seen:
+                    continue
+                src = min((k for k in adj[n] if k in delta), key=lambda k: math.dist(J[k], J[n]), default=None)
+                if src is None:
+                    continue
+                wgt = t["fold_weights"][ring]
+                delta[n] = tuple(wgt * c for c in delta[src])
+                seen.add(n)
+                nxt.append(n)
+        frontier = nxt
+    for i, d in delta.items():
+        out[i] = (ict_neutral[i][0] + d[0], ict_neutral[i][1] + d[1], ict_neutral[i][2] + d[2])
     return out
+
+
+def tongue_clearance(ict_neutral: Sequence[Vec], ict_jaw_open: Sequence[Vec], ict_tongue: Sequence[Vec],
+                     tris: Sequence[Tuple[int, int, int]]) -> Dict[str, float]:
+    """jawOpen + tongueOut checked against the lower incisors and lip, in cm: how far the tongue passes above the
+    incisor edge where it crosses it (> 0 = no collision), how far the tip ends in front of the edge, the narrowing,
+    and how many tongue triangles flip."""
+    dorsum = tongue_dorsum(ict_neutral, tris)
+    pose = [tuple(j[k] + t_[k] - n[k] for k in range(3)) for n, j, t_ in zip(ict_neutral, ict_jaw_open, ict_tongue)]
+    ey, ez = lower_incisor_edge(ict_neutral, ict_jaw_open)
+    near = [pose[i][1] - ey for i in dorsum if abs(pose[i][2] - ez) < 0.25 and abs(pose[i][0]) < 1.0]
+    tip = max(dorsum, key=lambda i: pose[i][2])
+    xs0 = [abs(ict_jaw_open[i][0]) for i in dorsum]
+    xs1 = [abs(pose[i][0]) for i in dorsum]
+    lo, hi = ICT_PARTS["gums_and_tongue"]
+    flips = flipped_triangles(ict_jaw_open, pose, [t for t in tris if all(lo <= k <= hi for k in t)], lo, hi)
+    return {"dorsum_vertices": len(dorsum), "min_height_over_incisor_edge_cm": round(min(near), 3) if near else None,
+            "tip_ahead_of_incisor_edge_cm": round(pose[tip][2] - ez, 3),
+            "half_width_before_after_cm": [round(max(xs0), 3), round(max(xs1), 3)],
+            "flipped_triangles": flips}
 
 
 def _ict_names(arkit: str) -> Tuple[str, ...]:

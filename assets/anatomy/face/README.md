@@ -29,8 +29,11 @@ of each file and the Defender scan. The output goes to `C:/DEV/Assets/ICT-FaceKi
 
 **`tongueOut` (Decision 97)** is hand-modelled and marked **PLACEHOLDER**.
 
-- No source has this shape. It moves the ICT tongue vertices forward by 3 cm, with a smooth fall-off from the root.
-- The parameters are in `FACE_CONTRACT.json` → `shapes.hand_modelled`.
+- No source has this shape. It moves only the ICT tongue dorsum (168 vertices found on the mesh) and its floor fold.
+- It is sculpted on the jawOpen scan, so it is meant to be used with the mouth open:
+  - the dorsum passes 0.9 cm above the lower incisor edge and ends 2.2 cm in front of it, over the lower lip;
+  - it narrows as it lengthens (constant volume, Kier & Smith 1985).
+- The parameters and the measured clearance are in `FACE_CONTRACT.json` → `shapes.hand_modelled`.
 - It exists so that cinema RG-6 can count 52/52. A modeller can replace it at any time.
 
 What this folder holds:

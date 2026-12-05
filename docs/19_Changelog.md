@@ -17,6 +17,10 @@ All notable changes to Character Engine. Dates are ISO 8601.
 ### Changed
 - `tongueOut` is hand-modelled (PLACEHOLDER), so cinema RG-6 now gives PASS 52/52.
 - The Godot `run/main_scene` is now the credits screen.
+- `tongueOut` is remodelled on the ICT tongue dorsum and sculpted on jawOpen: it clears the incisors by 0.9 cm and narrows
+  at constant volume.
+- The credits add the owner's REAPER 7.78 and audio plugins (NOTICE §8); `scripts/scan_reaper.py --check` guards against
+  uncredited plugins.
 - `NOTICE` §6 covers the MediaPipe model and §7 the Godot runtime.
 
 ## [Unreleased] — 2026-12-05 · Decision 96: face heads from ICT-FaceKit, face-capture contract
