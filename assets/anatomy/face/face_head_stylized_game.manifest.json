@@ -1,7 +1,7 @@
 {
  "asset_id": "face_head_stylized_game",
  "file": "face_head_stylized_game.glb",
- "sha256": "2862940dd96c7c45d27b837b9035f9e22c08c6211c96fe730e823bbbbdf2b17d",
+ "sha256": "e81c64a75fa45c85b50e0786e0bd911501863987146a8ea266cd3535e7fa3d6a",
  "layer": "skin",
  "parts": [
   {
@@ -64,5 +64,5 @@
   "id": "human_male_adult",
   "stature_m": 1.8
  },
- "note": "stylized face head, game tier, 20 ARKit morph targets (tongueOut has no source); shared topology with the other style (Decision 96). realistic head and shapes through the baby-schema warp: directions from Glocker et al. 2009, magnitudes ASSUMED. The GLB lives outside the repo (C:/DEV/Assets/ICT-FaceKit/out)."
+ "note": "stylized face head, game tier, 20 ARKit morph targets (tongueOut hand-modelled, PLACEHOLDER); shared topology with the other style (Decision 96). realistic head and shapes through the baby-schema warp: directions from Glocker et al. 2009, magnitudes ASSUMED. The GLB lives outside the repo (C:/DEV/Assets/ICT-FaceKit/out)."
 }

@@ -1,4 +1,4 @@
-# Godot 4 check of the face heads (Decision 96): load each GLB at runtime with GLTFDocument and count the blend shapes.
+# Godot 4 check of the face heads (Decision 96): load each GLB at runtime with GLTFDocument and count the blend shapes (game LOD1 since Decision 97).
 #   godot --headless --path runtime/godot --script res://tools/ce_face_heads_check.gd -- C:/DEV/Assets/ICT-FaceKit/out
 extends SceneTree
 
@@ -9,7 +9,7 @@ func _init() -> void:
 	var report := {}
 	var ok := true
 	for style in ["realistic", "stylized"]:
-		for tier in ["game", "cinema"]:
+		for tier in ["game", "game_lod1", "cinema"]:
 			var path := "%s/face_head_%s_%s.glb" % [dir, style, tier]
 			var doc := GLTFDocument.new()
 			var state := GLTFState.new()

@@ -127,10 +127,19 @@ Adaptations (Decision 96): the neutral and 51 expression meshes, rotated and sca
 canonical frame, ARKit renaming (split brow and cheek halves summed), and a stylize warp. The
 meshes (GLB) live outside this repository; the repository holds the topology contract, vertex
 groups and manifests in assets/anatomy/face/. Any build that ships the heads must ship this notice.
+Decision 97 adds a game LOD1 of both styles (Blender collapse decimation of the same meshes, shapes
+transferred by barycentric binding) and a hand-modelled tongueOut shape (PLACEHOLDER, not from
+ICT-FaceKit) moving the ICT tongue vertices.
 
-MediaPipe (https://github.com/google-ai-edge/mediapipe, Apache License 2.0): only the list of
-its 52 face-blendshape category names is reproduced, in
-src/character_engine/domain/rigging/face_capture.py.
+MediaPipe (https://github.com/google-ai-edge/mediapipe, Apache License 2.0, Copyright The
+MediaPipe Authors): the list of its 52 face-blendshape category names is reproduced in
+src/character_engine/domain/rigging/face_capture.py. Since Decision 97 the capture tool
+scripts/face_capture.py uses the Face Landmarker model (face_landmarker.task, float16 v1) and the
+mediapipe Python package; both stay outside the repository (C:/DEV/Assets/MediaPipe, with its
+REGISTRO_DESCARGA.md, and a separate venv). The model cards (BlazeFace short range, Face Mesh V2,
+Blendshape V2) state "Licensed under Apache License, Version 2.0", read 2026-12-05; they put
+surveillance and identity recognition out of scope, and the tool only measures expressions.
+Nothing from the model ships in the game.
 
 
 7. Software dependencies
@@ -138,4 +147,10 @@ src/character_engine/domain/rigging/face_capture.py.
 
 Python and engine dependencies are installed by the user and keep their own licences; see
 pyproject.toml. They are not part of the current tree. Blender, UPBGE and Godot are separate
-tools with their own licences.
+tools with their own licences. A shipped game build includes the Godot Engine runtime, MIT
+License, Copyright (c) 2014-present Godot Engine contributors, (c) 2007-2014 Juan Linietsky,
+Ariel Manzur (https://godotengine.org/license); its notice must ship with the build.
+
+Every section above is listed on the start-up credits screen (runtime/godot/credits/, Decision 97),
+generated from src/character_engine/domain/assets/credits.py and the asset manifests and checked
+against this file by tests/unit/test_credits.py.

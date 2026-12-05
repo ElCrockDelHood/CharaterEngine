@@ -15,6 +15,11 @@
 >   Blender.
 > - **RG-6 sobre la malla:** Juego PASS; Cine FAIL 51/52, registrado como xfail estricto.
 > - Las GLB quedan fuera del repo. Ver `assets/anatomy/face/README.md` y la Decisión 96.
+> - **Decisión 97:**
+>   - `tongueOut` modelado a mano como PLACEHOLDER: Cine queda en 52/52 PASS;
+>   - captura MediaPipe instalada (Apache 2.0);
+>   - LOD1 de juego de 8 301 vértices: dos cabezas cuestan unos 1,4 ms en la GT 740M;
+>   - las magnitudes del estilizado siguen siendo ASSUMED.
 >
 > Las §3 a §8 de abajo quedan como registro de la propuesta original.
 

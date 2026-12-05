@@ -15,8 +15,9 @@ two heads that keep **one topology and one vertex order**:
 
 ARKit names: ICT ``_L`` / ``_R`` are the subject's left / right (``_L`` moves +X vertices, the canonical left), the same
 convention MediaPipe documents for its 52 outputs. ``browInnerUp`` and ``cheekPuff`` are single shapes in ARKit and split
-in ICT: their ARKit shape is the sum of both halves. ``tongueOut`` exists in neither ICT nor MediaPipe's output, so it
-is **missing** (no shape is invented); ``cheekRaiser_*`` and ``PupilDilate_*`` are ICT extras outside ARKit.
+in ICT: their ARKit shape is the sum of both halves. ``tongueOut`` exists in neither ICT nor MediaPipe's output; since
+Decision 97 it is **modelled by hand** (:func:`tongue_out`, PLACEHOLDER, owner's OK), never presented as scan data.
+``cheekRaiser_*`` and ``PupilDilate_*`` are ICT extras outside ARKit.
 """
 
 from __future__ import annotations
@@ -59,7 +60,32 @@ LANDMARK_SLOTS: Mapping[str, int] = {
 }
 
 ICT_EXTRAS: Tuple[str, ...] = ("cheekRaiser_L", "cheekRaiser_R", "PupilDilate_L", "PupilDilate_R")
-MISSING: Tuple[str, ...] = ("tongueOut",)
+MISSING: Tuple[str, ...] = ()
+#: Shapes with no scan, modelled by hand here (owner, 2026-12-05: "tongueOut ... ok", modelled by hand). PLACEHOLDER.
+HAND_MODELLED: Tuple[str, ...] = ("tongueOut",)
+# tongueOut, in ICT cm (+Y up, +Z forward): the tongue body is the gums-and-tongue vertices inside an ellipsoid around
+# the tongue midline (read off the ICT neutral: tongue top at y ~ -3.0, root z ~ 4, tip z ~ 9; palate and floor
+# excluded). They move forward up to PUSH and down up to DROP, growing from root to tip. Every number is PLACEHOLDER.
+TONGUE = {"root_z": 4.0, "tip_z": 9.2, "centre_y": -3.3, "half_height": 0.75, "half_width": 2.2,
+          "push_cm": 3.0, "drop_cm": 0.6}
+
+
+def tongue_out(ict_neutral: Sequence[Vec]) -> List[Vec]:
+    """Hand-modelled tongueOut target (absolute ICT positions); only gums-and-tongue vertices move."""
+    t = TONGUE
+    lo, hi = ICT_PARTS["gums_and_tongue"]
+    out = list(ict_neutral)
+    for i in range(lo, hi + 1):
+        x, y, z = ict_neutral[i]
+        if z < t["root_z"] - 0.5:
+            continue
+        r = (x / t["half_width"]) ** 2 + ((y - t["centre_y"]) / t["half_height"]) ** 2
+        if r >= 1.0:
+            continue
+        along = min(1.0, max(0.0, (z - t["root_z"]) / (t["tip_z"] - t["root_z"])))
+        w = (along * along * (3 - 2 * along)) * (1.0 - r) ** 0.5
+        out[i] = (x, y - t["drop_cm"] * w, z + t["push_cm"] * w)
+    return out
 
 
 def _ict_names(arkit: str) -> Tuple[str, ...]:
@@ -74,9 +100,10 @@ def _ict_names(arkit: str) -> Tuple[str, ...]:
     return (arkit,)
 
 
-#: ARKit shape -> the ICT expression meshes whose offsets are summed. ``tongueOut`` is absent (see :data:`MISSING`).
+#: ARKit shape -> the ICT expression meshes whose offsets are summed (``tongueOut`` comes from :func:`tongue_out`).
 ARKIT_FROM_ICT: Mapping[str, Tuple[str, ...]] = {a: _ict_names(a) for a in ARKIT_52 if a not in MISSING}
-ICT_EXPRESSIONS: Tuple[str, ...] = tuple(sorted({n for names in ARKIT_FROM_ICT.values() for n in names}))
+ICT_EXPRESSIONS: Tuple[str, ...] = tuple(sorted({n for names in ARKIT_FROM_ICT.values() for n in names}
+                                                - set(HAND_MODELLED)))
 
 
 @dataclass(frozen=True)
@@ -340,3 +367,112 @@ def transform(points: Sequence[Vec], k: float, offset: Vec, frame: Optional[Warp
               style: Stylize = STYLIZED) -> List[Vec]:
     out = [ict_to_canonical(p, k, offset) for p in points]
     return [stylize_point(p, frame, style) for p in out] if frame is not None else out
+
+
+# --- game LOD: decimated topology, shapes transferred by barycentric binding (Decision 97) ----------------------------
+
+def _closest_on_triangle(p: Vec, a: Vec, b: Vec, c: Vec) -> Tuple[float, float, float]:
+    """Barycentric (u, v, w) of the closest point to ``p`` on triangle abc (Ericson, Real-Time Collision Detection)."""
+    def sub(x, y):
+        return (x[0] - y[0], x[1] - y[1], x[2] - y[2])
+
+    def dot(x, y):
+        return x[0] * y[0] + x[1] * y[1] + x[2] * y[2]
+    ab, ac, ap = sub(b, a), sub(c, a), sub(p, a)
+    d1, d2 = dot(ab, ap), dot(ac, ap)
+    if d1 <= 0 and d2 <= 0:
+        return (1.0, 0.0, 0.0)
+    bp = sub(p, b)
+    d3, d4 = dot(ab, bp), dot(ac, bp)
+    if d3 >= 0 and d4 <= d3:
+        return (0.0, 1.0, 0.0)
+    vc = d1 * d4 - d3 * d2
+    if vc <= 0 and d1 >= 0 and d3 <= 0:
+        v = d1 / (d1 - d3)
+        return (1 - v, v, 0.0)
+    cp = sub(p, c)
+    d5, d6 = dot(ab, cp), dot(ac, cp)
+    if d6 >= 0 and d5 <= d6:
+        return (0.0, 0.0, 1.0)
+    vb = d5 * d2 - d1 * d6
+    if vb <= 0 and d2 >= 0 and d6 <= 0:
+        w = d2 / (d2 - d6)
+        return (1 - w, 0.0, w)
+    va = d3 * d6 - d5 * d4
+    if va <= 0 and (d4 - d3) >= 0 and (d5 - d6) >= 0:
+        w = (d4 - d3) / ((d4 - d3) + (d5 - d6))
+        return (0.0, 1 - w, w)
+    denom = 1.0 / (va + vb + vc)
+    v, w = vb * denom, vc * denom
+    return (1 - v - w, v, w)
+
+
+def _tri_normal(v: Sequence[Vec], t: Tuple[int, int, int]) -> Vec:
+    a, b, c = v[t[0]], v[t[1]], v[t[2]]
+    u = (b[0] - a[0], b[1] - a[1], b[2] - a[2])
+    w = (c[0] - a[0], c[1] - a[1], c[2] - a[2])
+    n = (u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0])
+    length = math.sqrt(n[0] ** 2 + n[1] ** 2 + n[2] ** 2) or 1.0
+    return (n[0] / length, n[1] / length, n[2] / length)
+
+
+Binding = Tuple[int, float, float, float, float]      # triangle, u, v, w, offset along the triangle normal
+
+
+def bind(points: Sequence[Vec], verts: Sequence[Vec], tris: Sequence[Tuple[int, int, int]],
+         cell: float = 0.006) -> List[Binding]:
+    """Each point -> its closest triangle of the full mesh, as barycentric weights and a normal offset."""
+    grid: Dict[Tuple[int, int, int], List[int]] = {}
+    for k, t in enumerate(tris):
+        xs = [verts[i] for i in t]
+        lo = [math.floor(min(p[a] for p in xs) / cell) for a in range(3)]
+        hi = [math.floor(max(p[a] for p in xs) / cell) for a in range(3)]
+        for gx in range(lo[0], hi[0] + 1):
+            for gy in range(lo[1], hi[1] + 1):
+                for gz in range(lo[2], hi[2] + 1):
+                    grid.setdefault((gx, gy, gz), []).append(k)
+    out: List[Binding] = []
+    for p in points:
+        key = tuple(math.floor(c / cell) for c in p)
+        best = None
+        for reach in (1, 2, 4, 8):
+            cand = set()
+            for dx in range(-reach, reach + 1):
+                for dy in range(-reach, reach + 1):
+                    for dz in range(-reach, reach + 1):
+                        cand.update(grid.get((key[0] + dx, key[1] + dy, key[2] + dz), ()))
+            for k in cand:
+                a, b, c = (verts[i] for i in tris[k])
+                u, v, w = _closest_on_triangle(p, a, b, c)
+                q = tuple(u * a[j] + v * b[j] + w * c[j] for j in range(3))
+                d = math.dist(p, q)
+                if best is None or d < best[0]:
+                    best = (d, k, u, v, w, q)
+            if best is not None and best[0] <= reach * cell:
+                break
+        _, k, u, v, w, q = best
+        n = _tri_normal(verts, tris[k])
+        off = sum((p[j] - q[j]) * n[j] for j in range(3))
+        out.append((k, u, v, w, off))
+    return out
+
+
+def apply_binding(binding: Sequence[Binding], verts: Sequence[Vec], tris: Sequence[Tuple[int, int, int]]) -> List[Vec]:
+    out = []
+    for k, u, v, w, off in binding:
+        a, b, c = (verts[i] for i in tris[k])
+        n = _tri_normal(verts, tris[k])
+        out.append(tuple(u * a[j] + v * b[j] + w * c[j] + off * n[j] for j in range(3)))
+    return out  # type: ignore[return-value]
+
+
+def lod_regions(binding: Sequence[Binding], tris: Sequence[Tuple[int, int, int]],
+                full_regions: Mapping[str, Sequence[int]]) -> Dict[str, List[int]]:
+    """LOD vertex groups: a LOD vertex takes the group of the full vertex with the largest barycentric weight."""
+    member = {i: name for name, idx in full_regions.items() for i in idx}
+    out: Dict[str, List[int]] = {name: [] for name in full_regions}
+    for j, (k, u, v, w, _) in enumerate(binding):
+        i = tris[k][max(range(3), key=lambda m: (u, v, w)[m])]
+        if i in member:
+            out[member[i]].append(j)
+    return out

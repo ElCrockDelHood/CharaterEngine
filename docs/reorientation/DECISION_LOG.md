@@ -1985,11 +1985,82 @@ Technologies, **MIT**, commit `da5f95a`). It is a light-stage scan registered to
 
 ---
 
+## 97. FACE CAPTURE INSTALLED, TONGUEOUT PLACEHOLDER, GAME LOD1, START-UP CREDITS SCREEN
+
+**Decision** (owner, 2026-12-05: "1 ok, 2 ok, 3 ok, 4 ok, y todo lo que usemos que tenga su respectivo creditos durante 5
+segundo contados y luego que se pueda continuar, siempre en la primera plana del ingreso"; the coordinator relayed the
+items):
+
+1. **Stylize magnitudes** stay as in Decision 96: ASSUMED, the owner's to tune later.
+2. **Face capture installed.**
+   - The model licence was read before the download. The three model cards (BlazeFace short range, Face Mesh V2,
+     Blendshape V2) state Apache License 2.0. They put surveillance and identity recognition out of scope.
+   - What was downloaded:
+     - `face_landmarker.task` (float16 v1, SHA-256 `64184e22…`);
+     - `mediapipe` 1.3.0 with permissive dependencies, in its own venv (`C:/DEV/Tools/face_capture_venv`);
+     - Defender found nothing;
+     - the register is `C:/DEV/Assets/MediaPipe/REGISTRO_DESCARGA.md`.
+   - `scripts/face_capture.py` takes a webcam, a video or still images and writes `ce-face-capture-1`. Frames are not
+     stored.
+   - Loopback test: MediaPipe read renders of the posed heads (both styles) and recovered the posed shapes. For example,
+     `eyeBlink` scored 0.66–0.71 and `mouthPucker` 0.80 (realistic) and 0.99 (stylized).
+3. **`tongueOut` hand-modelled, PLACEHOLDER.**
+   - The ICT gums-and-tongue vertices inside an ellipsoid around the tongue move forward 3 cm and drop 0.6 cm, with a
+     smoothstep fall-off from the root.
+   - The parameters and the PLACEHOLDER provenance are in `FACE_CONTRACT.json`. No source is claimed.
+   - Cinema RG-6 now reaches **52/52 PASS**. The strict xfail of Decision 96 is gone because the failure is gone; the
+     limit was not changed.
+4. **Game LOD1 and the GT 740M budget.**
+   - Blender 3.6 decimates the realistic game head (collapse 0.3, X symmetry): 8 301 vertices and 15 666 triangles,
+     against 26 719 vertices.
+   - LOD vertices are bound barycentrically to the full head (offset p95 0.20 mm, max 0.38 mm) and the 20 game shapes are
+     carried through that binding.
+   - The stylized LOD is the same warp applied to the realistic LOD, so both styles share it. No triangle flips.
+   - RG-6 on the LOD: 20/20 in both styles, every shape moves ≥ 3.8 mm, mirror p95 ≈ 0.
+   - Frame time measured with `runtime/godot/tools/ce_face_perf.gd` (Godot 4.7 Compatibility, 1280×720, vsync off, all
+     shapes animated every frame), against an empty scene of 2.1 ms:
+
+     | Heads | Frame time |
+     |---|---|
+     | full game head x2 | 6.8–7.2 ms |
+     | **LOD1 x2** | **3.5 ms** |
+     | cinema x2 | 15.4 ms |
+
+   - Budget: PF-1 (arena 11.1 ms of the 16.7 ms limit) leaves about 5.6 ms. Two full heads fit only just; two LOD1 heads
+     fit easily. **In game the arena uses LOD1.** Cinema stays for renders.
+   - Six GLBs and six manifests (Q1/Q3, MIT); the contract gains `game_lod1`.
+5. **Credits screen, first at start-up.**
+   - `runtime/godot/credits/credits_screen.tscn` is the project's `run/main_scene`. It lists every credit, shows
+     "Continuar en 5…" counting down, and enables "Continuar" (button, Enter, or a click) only after 5 seconds.
+   - It then opens the scene in the project setting `ce/credits/next_scene` (`res://arena_play.tscn`). No gameplay script
+     was touched.
+   - The data is `runtime/godot/credits/credits.json`, written by `scripts/build_credits.py` from
+     `domain/assets/credits.py` and the asset manifests. Every manifest attribution text is inserted verbatim.
+   - `tests/unit/test_credits.py` fails if:
+     - a numbered NOTICE section has no credit;
+     - a required attribution is missing;
+     - the JSON is stale;
+     - the scene is not the first.
+   - The 9 credits: BodyParts3D, ICT-FaceKit, MediaPipe, ANSUR II, Busscher 2010, the published sources (Drillis,
+     Trotter, Wu/ISB, Glocker, Posselt/Abushouk), the references used outside the game, Godot and Blender.
+   - `NOTICE` §6 gains the MediaPipe model and the LOD; §7 gains the Godot runtime notice.
+
+**Checked:**
+
+- Blender 3.6 and Godot 4.7 load all six GLBs: 52 / 20 / 20 shapes; 26 719 or 8 301 vertices.
+- The Godot headless check of the credits screen passes: the button is disabled at start and before 5 s and enabled after.
+- The tests pass.
+- No canonical data, fingerprint, rig, gameplay or replay changed.
+
+**Date**: 2026-12-05 · **Status**: FINAL (stylize ASSUMED, tongueOut PLACEHOLDER)
+
+---
+
 ## 14. SUMMARY
 
 ### 14.1 Decision Summary
 
-**Total Decisions**: 94 (numbered to 96; 86 is unused and Decision 82 is on branch `physics/cut-blade-dynamics`)
+**Total Decisions**: 95 (numbered to 97; 86 is unused and Decision 82 is on branch `physics/cut-blade-dynamics`)
 **Measured, tolerances pending**: 3 (Decision 63, F2 femur fit; Decision 64, long bones; Decision 66, regions)
 **Proposed Decisions**: 0
 **Final Decisions**: 83 (+4 deferred; Decision 62 superseded by Decision 76; Decision 65 final topology, offset PLACEHOLDER; Decision 67 value ESTIMATE; Decision 68 values ESTIMATE; Decision 69 proxies)

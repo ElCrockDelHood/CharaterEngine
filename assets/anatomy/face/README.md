@@ -1,4 +1,4 @@
-# Face heads: realistic and stylized, one topology (Decisions 95 and 96)
+# Face heads: realistic and stylized, one topology (Decisions 95, 96 and 97)
 
 The meshes are **not** in this repository (Decision 46). `scripts/build_face_heads.py` builds them from the ICT-FaceKit
 download in `C:/DEV/Assets/ICT-FaceKit/download`, whose `REGISTRO_DESCARGA.md` records the URL, the commit, the SHA-256
@@ -7,9 +7,31 @@ of each file and the Defender scan. The output goes to `C:/DEV/Assets/ICT-FaceKi
 | File | Tier | Style | Morph targets | Provenance |
 |------|------|-------|---------------|------------|
 | `face_head_realistic_game.glb` | Q1 | realistic | the 20 `GAME_FACE_SHAPES` | DERIVED |
-| `face_head_realistic_cinema.glb` | Q3 | realistic | 51 ARKit shapes (no `tongueOut`) | DERIVED |
+| `face_head_realistic_game_lod1.glb` | Q1 | realistic | 20, on 8 301 vertices | DERIVED |
+| `face_head_realistic_cinema.glb` | Q3 | realistic | all 52 ARKit shapes | DERIVED (`tongueOut` PLACEHOLDER) |
 | `face_head_stylized_game.glb` | Q1 | stylized | 20 | ASSUMED |
-| `face_head_stylized_cinema.glb` | Q3 | stylized | 51 | ASSUMED |
+| `face_head_stylized_game_lod1.glb` | Q1 | stylized | 20, on 8 301 vertices | ASSUMED |
+| `face_head_stylized_cinema.glb` | Q3 | stylized | 52 | ASSUMED (`tongueOut` PLACEHOLDER) |
+
+**Game LOD1 (Decision 97).**
+
+- Blender 3.6 decimates the realistic game head: collapse to 30 %, X symmetry, then triangulate
+  (`runtime/blender/ce_face_lod.py` → `out/lod1_topology.json`).
+- Each LOD vertex is bound to the closest point of the full head (barycentric, offset ≤ 0.4 mm), and the 20 game shapes
+  are carried through that binding.
+- The stylized LOD is the same warp applied to the realistic LOD, so the two styles share the LOD topology as well.
+- Measured on the GT 740M (`runtime/godot/tools/ce_face_perf.gd`, Godot 4.7 Compatibility, 1280×720, all shapes
+  animated each frame):
+  - two full game heads add about 5 ms to the frame;
+  - two LOD1 heads add about 1.4 ms.
+
+  The arena should use LOD1 in game.
+
+**`tongueOut` (Decision 97)** is hand-modelled and marked **PLACEHOLDER**.
+
+- No source has this shape. It moves the ICT tongue vertices forward by 3 cm, with a smooth fall-off from the root.
+- The parameters are in `FACE_CONTRACT.json` → `shapes.hand_modelled`.
+- It exists so that cinema RG-6 can count 52/52. A modeller can replace it at any time.
 
 What this folder holds:
 
@@ -38,12 +60,20 @@ What this folder holds:
 
 ## Expressions: face capture, not hand-made poses
 
-1. A face tracker records the performer. The intended tracker is MediaPipe Face Landmarker on a webcam. It is **not
-   installed**: the licence of its model file has to be read first.
+1. A face tracker records the performer: MediaPipe Face Landmarker, on a webcam or on a video.
+   - It has been installed since Decision 97: its model cards say Apache 2.0, and the download is registered in
+     `C:/DEV/Assets/MediaPipe/REGISTRO_DESCARGA.md`.
+   - It runs in its own venv:
+
+         C:/DEV/Tools/face_capture_venv/Scripts/python.exe scripts/face_capture.py --camera 0 --seconds 10 -o take.json
+
+   - Frames are not stored and nothing leaves the PC.
+   - A loopback test, where MediaPipe reads renders of the posed heads, recovers the posed shapes
+     (`builds/reports/face_heads/`).
 2. Its output is converted to `ce-face-capture-1` with `domain/rigging/face_capture.from_mediapipe`. The format holds
    ARKit names, weights in [0, 1], and Left/Right on the subject's sides.
 3. In Blender, `ce_face_heads_check.py --capture` keys the weights onto the shape keys of either style. Both styles share
    the shape names and the topology, so one capture drives both.
 4. `face_capture.coverage` reports which shapes the capture drove (RG-6 on captured data).
 
-`tongueOut` can be neither captured nor shown: no source has it.
+`tongueOut` cannot be captured: MediaPipe does not output it. It has to be keyed by hand.

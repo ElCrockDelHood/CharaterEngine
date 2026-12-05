@@ -1,0 +1,108 @@
+{
+ "seconds": 5,
+ "title": "Créditos",
+ "continue_label": "Continuar",
+ "countdown_label": "Continuar en {s}…",
+ "credits": [
+  {
+   "id": "bodyparts3d",
+   "title": "BodyParts3D",
+   "lines": [
+    "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+    "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K (2008). Nucleic Acids Res."
+   ],
+   "licence": "CC BY 4.0",
+   "used_for": "coordenadas del esqueleto medidas sobre sus mallas (adaptado)",
+   "notice": 1
+  },
+  {
+   "id": "ict_facekit",
+   "title": "ICT-FaceKit (ICT Face Model Light)",
+   "lines": [
+    "ICT-FaceKit (ICT Face Model Light), Copyright (c) 2020 USC Institute for Creative Technologies, MIT License",
+    "https://github.com/USC-ICT/ICT-FaceKit"
+   ],
+   "licence": "MIT",
+   "used_for": "cabezas y formas de expresión (adaptado)",
+   "notice": 6
+  },
+  {
+   "id": "mediapipe",
+   "title": "MediaPipe Face Landmarker",
+   "lines": [
+    "Copyright The MediaPipe Authors (Google)",
+    "https://github.com/google-ai-edge/mediapipe"
+   ],
+   "licence": "Apache License 2.0",
+   "used_for": "captura facial: nombres de las formas y modelo de captura",
+   "notice": 6
+  },
+  {
+   "id": "ansur_ii",
+   "title": "ANSUR II, 2012 Anthropometric Survey of U.S. Army Personnel",
+   "lines": [
+    "Gordon C.C. et al. (2015). U.S. Army Natick Soldier RD&E Center, NATICK/TR-15/007",
+    "Cleared for unlimited public release. El Ejército de EE. UU. no avala este proyecto."
+   ],
+   "licence": "publicación libre",
+   "used_for": "proporciones del cuerpo y de la cabeza",
+   "notice": 2
+  },
+  {
+   "id": "busscher_2010",
+   "title": "Busscher et al. 2010",
+   "lines": [
+    "Busscher I. et al. (2010). Eur Spine J 19:1104"
+   ],
+   "licence": "CC BY-NC (solo citado)",
+   "used_for": "contraste en una auditoría; ningún valor tomado",
+   "notice": 3
+  },
+  {
+   "id": "published",
+   "title": "Fuentes publicadas",
+   "lines": [
+    "Drillis R., Contini R. (1966). Body Segment Parameters. NYU Technical Report 1166.03",
+    "Trotter M., Gleser G.C. (1952); Trotter M. (1970). Stature from long bones",
+    "Wu G. et al. (2002, 2005). ISB recommendations on joint coordinate systems. J Biomech",
+    "Glocker M.L. et al. (2009). Baby schema in infant faces. Ethology 115:257-263",
+    "Posselt U.; Abushouk S. et al. (2025), Open Dent J (CC BY 4.0)"
+   ],
+   "licence": "citadas",
+   "used_for": "proporciones, convenciones y direcciones del estilizado",
+   "notice": 4
+  },
+  {
+   "id": "outside",
+   "title": "Referencias usadas fuera del juego",
+   "lines": [
+    "human-atlas (MIT / CC BY 4.0); Quaternius Universal Animation Library (CC0)",
+    "Manuales de judo y Anatomía Clínica (Pró), consultados, nunca copiados"
+   ],
+   "licence": "varias",
+   "used_for": "ayudas de trabajo y clips de prueba; nada se distribuye",
+   "notice": 5
+  },
+  {
+   "id": "godot",
+   "title": "Godot Engine",
+   "lines": [
+    "Copyright (c) 2014-present Godot Engine contributors; (c) 2007-2014 Juan Linietsky, Ariel Manzur",
+    "https://godotengine.org/license"
+   ],
+   "licence": "MIT",
+   "used_for": "motor del juego",
+   "notice": 7
+  },
+  {
+   "id": "blender",
+   "title": "Blender",
+   "lines": [
+    "Blender Foundation, https://www.blender.org"
+   ],
+   "licence": "GPL (herramienta; no se distribuye)",
+   "used_for": "línea de producción: modelado, rigging, render",
+   "notice": 7
+  }
+ ]
+}

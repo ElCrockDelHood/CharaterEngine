@@ -32,9 +32,9 @@ def contract():
 
 # --- shape mapping -------------------------------------------------------------------------------------------------
 
-def test_arkit_mapping_covers_51_names_and_says_what_is_missing():
-    assert set(fh.ARKIT_FROM_ICT) | set(fh.MISSING) == set(ARKIT_52)
-    assert fh.MISSING == ("tongueOut",) and len(fh.ARKIT_FROM_ICT) == 51
+def test_arkit_mapping_covers_52_names_one_hand_modelled():
+    assert set(fh.ARKIT_FROM_ICT) == set(ARKIT_52) and fh.MISSING == ()
+    assert fh.HAND_MODELLED == ("tongueOut",) and "tongueOut" not in fh.ICT_EXPRESSIONS
     assert fh.ARKIT_FROM_ICT["eyeBlinkLeft"] == ("eyeBlink_L",)
     assert fh.ARKIT_FROM_ICT["browInnerUp"] == ("browInnerUp_L", "browInnerUp_R")
     assert fh.ARKIT_FROM_ICT["cheekPuff"] == ("cheekPuff_L", "cheekPuff_R")
@@ -43,10 +43,23 @@ def test_arkit_mapping_covers_51_names_and_says_what_is_missing():
     assert not set(fh.ICT_EXTRAS) & set(fh.ICT_EXPRESSIONS)
 
 
+def test_tongue_out_moves_only_the_tongue_forward():
+    lo, hi = fh.ICT_PARTS["gums_and_tongue"]
+    neutral = [(0.0, 0.0, 0.0)] * fh.ICT_VERTICES
+    neutral[lo] = (0.0, -3.3, 9.0)                 # tongue tip
+    neutral[lo + 1] = (0.0, -3.3, 3.0)             # behind the root: stays
+    neutral[lo + 2] = (0.0, -1.0, 8.0)             # palate: stays
+    neutral[100] = (0.0, -3.3, 9.0)                # face skin at the same place: stays (not in the part)
+    out = fh.tongue_out(neutral)
+    assert out[lo][2] > 9.0 + 2.5 and out[lo][1] < -3.3
+    assert out[lo + 1] == neutral[lo + 1] and out[lo + 2] == neutral[lo + 2] and out[100] == neutral[100]
+
+
 def test_split_shapes_are_summed_as_offsets():
     neutral = [(0.0, 0.0, 0.0), (1.0, 0.0, 0.0)]
     halves = {"browInnerUp_L": [(0.0, 0.0, 0.1), (1.0, 0.0, 0.0)], "browInnerUp_R": [(0.0, 0.0, 0.2), (1.0, 0.0, 0.3)]}
     shapes = {n: halves.get(n, neutral) for n in fh.ICT_EXPRESSIONS}
+    shapes["tongueOut"] = neutral
     shapes.update(halves)
     out = fh.arkit_shapes(neutral, shapes)
     assert out["browInnerUp"] == [(0.0, 0.0, pytest.approx(0.3)), (1.0, 0.0, pytest.approx(0.3))]
@@ -124,7 +137,7 @@ def test_glb_round_trip_with_named_morph_targets():
 def test_mediapipe_names_are_arkit_minus_tongue_plus_neutral():
     assert len(fc.MEDIAPIPE_BLENDSHAPES) == 52 and fc.MEDIAPIPE_BLENDSHAPES[0] == "_neutral"
     assert set(fc.MEDIAPIPE_BLENDSHAPES) - {"_neutral"} == set(ARKIT_52) - {"tongueOut"}
-    assert set(fc.MEDIAPIPE_BLENDSHAPES) - {"_neutral"} == set(fh.ARKIT_FROM_ICT)   # capture and mesh agree
+    assert set(fc.MEDIAPIPE_BLENDSHAPES) - {"_neutral"} == set(fh.ARKIT_FROM_ICT) - {"tongueOut"}   # not capturable
 
 
 def test_capture_from_mediapipe_validates_and_keys_with_clamping():
@@ -168,10 +181,11 @@ def test_contract_topology_and_regions(contract):
 
 
 def test_contract_rg6_and_shapes(contract):
-    assert contract["shapes"]["missing"] == ["tongueOut"]
+    assert contract["shapes"]["missing"] == []
+    assert contract["shapes"]["hand_modelled"]["tongueOut"]["provenance"] == "PLACEHOLDER"
     assert contract["shapes"]["game"] == list(GAME_FACE_SHAPES)
     for style, r in contract["rg6_on_mesh"].items():
-        assert r["present"] == 51 and r["missing"] == ["tongueOut"], style
+        assert r["present"] == 52 and r["missing"] == [], style
         assert min(r["max_offset_mm"].values()) > 1.0, style                  # every shape moves something
         assert all(m["p95_mm"] < 1.0 for m in r["mirror_error"].values()), style
 
@@ -186,7 +200,7 @@ def test_manifests_validate_and_pass_the_game_licence_gate(contract):
     bones, containers = load_canonical_bones()
     nodes = [b["canonical_name"] for b in bones + containers]
     manifests = sorted(FACE.glob("*.manifest.json"))
-    assert len(manifests) == 4
+    assert len(manifests) == 6                     # 2 styles x (game, game LOD1, cinema)
     valid = []
     for p in manifests:
         m = json.loads(p.read_text(encoding="utf-8"))
@@ -208,3 +222,27 @@ def test_glbs_on_this_machine_match_the_contract(contract):
         gltf, _ = read_glb(data)
         names = gltf["meshes"][0]["extras"]["targetNames"]
         assert names == (list(GAME_FACE_SHAPES) if "_game" in name else contract["shapes"]["cinema"])
+
+
+def test_game_lod1_keeps_the_contract(contract):
+    lod = contract["game_lod1"]
+    assert lod is not None and lod["vertices"] < contract["topology"]["vertices"] // 3 + 1
+    assert lod["binding_offset_mm"]["max"] < 1.0                               # LOD surface sits on the full head
+    assert lod["flipped_triangles_stylized"] == 0
+    assert set(lod["regions"]) == set(contract["regions"])
+    for style, r in lod["rg6_on_mesh"].items():
+        assert r["present"] == len(GAME_FACE_SHAPES) and r["missing"] == [], style
+        assert min(r["max_offset_mm"].values()) > 1.0, style
+        assert all(m["p95_mm"] < 1.0 for m in r["mirror_error"].values()), style
+
+
+def test_binding_reproduces_points_on_the_mesh():
+    verts = [(0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (1.0, 1.0, 0.0)]
+    tris = [(0, 1, 2), (1, 3, 2)]
+    pts = [(0.25, 0.25, 0.0), (0.75, 0.75, 0.01), (0.5, 0.2, -0.02)]
+    b = fh.bind(pts, verts, tris)
+    back = fh.apply_binding(b, verts, tris)
+    for p, q in zip(pts, back):
+        assert q == pytest.approx(p, abs=1e-9)
+    moved = fh.apply_binding(b, [(x, y, z + 0.1) for x, y, z in verts], tris)
+    assert moved[0][2] == pytest.approx(0.1)

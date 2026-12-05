@@ -15,8 +15,12 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="CharacterEngineRuntime"
-run/main_scene="res://arena_play.tscn"
+run/main_scene="res://credits/credits_screen.tscn"
 config/features=PackedStringArray("4.7")
+
+[ce]
+
+credits/next_scene="res://arena_play.tscn"
 
 [editor_plugins]
 

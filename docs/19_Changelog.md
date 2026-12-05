@@ -2,6 +2,23 @@
 
 All notable changes to Character Engine. Dates are ISO 8601.
 
+## [Unreleased] — 2026-12-05 · Decision 97: face capture, tongueOut placeholder, game LOD1, credits screen
+
+### Added
+- `scripts/face_capture.py`: webcam, video or image capture with the MediaPipe Face Landmarker (Apache 2.0, model and
+  venv outside the repo) → `ce-face-capture-1`.
+- `runtime/blender/ce_face_lod.py`, `face_heads.bind/apply_binding/lod_regions`: game LOD1 with 8 301 vertices for both
+  styles, with shapes carried by barycentric binding; two more GLBs and manifests.
+- `runtime/godot/tools/ce_face_perf.gd`: face-head frame-time bench on the GT 740M.
+- Start-up credits screen: `runtime/godot/credits/`, `domain/assets/credits.py`, `scripts/build_credits.py`,
+  `tests/unit/test_credits.py`. It shows for 5 s with a countdown, then can be continued, and opens
+  `ce/credits/next_scene`.
+
+### Changed
+- `tongueOut` is hand-modelled (PLACEHOLDER), so cinema RG-6 now gives PASS 52/52.
+- The Godot `run/main_scene` is now the credits screen.
+- `NOTICE` §6 covers the MediaPipe model and §7 the Godot runtime.
+
 ## [Unreleased] — 2026-12-05 · Decision 96: face heads from ICT-FaceKit, face-capture contract
 
 ### Added

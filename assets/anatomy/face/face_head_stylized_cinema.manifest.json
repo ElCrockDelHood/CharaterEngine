@@ -1,7 +1,7 @@
 {
  "asset_id": "face_head_stylized_cinema",
  "file": "face_head_stylized_cinema.glb",
- "sha256": "0dfd0aae5fb7140fbde7f01443da3df2ab22b7307a5ddab4e9a1ea26398b392c",
+ "sha256": "cb1a5ec461da1c1e823c3c399fce8a0dde20f0fed292c3a8a91354d0de942996",
  "layer": "skin",
  "parts": [
   {
@@ -64,5 +64,5 @@
   "id": "human_male_adult",
   "stature_m": 1.8
  },
- "note": "stylized face head, cinema tier, 51 ARKit morph targets (tongueOut has no source); shared topology with the other style (Decision 96). realistic head and shapes through the baby-schema warp: directions from Glocker et al. 2009, magnitudes ASSUMED. The GLB lives outside the repo (C:/DEV/Assets/ICT-FaceKit/out)."
+ "note": "stylized face head, cinema tier, 52 ARKit morph targets (tongueOut hand-modelled, PLACEHOLDER); shared topology with the other style (Decision 96). realistic head and shapes through the baby-schema warp: directions from Glocker et al. 2009, magnitudes ASSUMED. The GLB lives outside the repo (C:/DEV/Assets/ICT-FaceKit/out)."
 }

@@ -26,13 +26,14 @@ POSES = {
     "blink + browInnerUp": {"eyeBlinkLeft": 1.0, "eyeBlinkRight": 1.0, "browInnerUp": 1.0},
     "pucker + browDown": {"mouthPucker": 1.0, "browDownLeft": 1.0, "browDownRight": 1.0},
     "sneer L + squint L": {"noseSneerLeft": 1.0, "eyeSquintLeft": 1.0, "cheekSquintLeft": 1.0},
+    "jawOpen + tongueOut": {"jawOpen": 0.5, "tongueOut": 1.0},
 }
 
 
 def args():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     out = {"glb_dir": "C:/DEV/Assets/ICT-FaceKit/out", "out": str(ROOT / "builds" / "reports" / "face_heads"),
-           "capture": None, "render": True}
+           "capture": None, "render": True, "frames": None}
     i = 0
     while i < len(argv):
         if argv[i] == "--no-render":
@@ -96,6 +97,8 @@ def main():
                              "coverage": fc.coverage(cap, shape_names(o))}
     if a["render"]:
         report["render"] = render_sheet(Path(a["glb_dir"]), out / "face_heads_sheet.png")
+    if a["frames"]:
+        report["frames"] = render_frames(Path(a["glb_dir"]), Path(a["frames"]))
     (out / "face_heads_report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
     print("CE_FACE_HEADS", json.dumps({k: {"v": v["vertices"], "keys": len(v["shape_keys"])}
                                        for k, v in report["files"].items()}))
@@ -120,6 +123,27 @@ def _setup(cell):
     cam.rotation_euler = (math.radians(90), 0.0, 0.0)
     scene.camera = cam
     return scene
+
+
+def render_frames(glb_dir, out_dir, cell=512):
+    """One PNG per style and pose (front, studio light): test input for the face tracker (scripts/face_capture.py)."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    files = []
+    for style in ("realistic", "stylized"):
+        bpy.ops.wm.read_factory_settings(use_empty=False)
+        for o in list(bpy.data.objects):
+            bpy.data.objects.remove(o)
+        o = import_glb(glb_dir / f"face_head_{style}_cinema.glb")
+        scene = _setup(cell)
+        scene.camera.data.ortho_scale = 0.26
+        scene.camera.location = (0.0, -2.0, 1.68)
+        for k, pose in enumerate(POSES):
+            set_pose(o, POSES[pose])
+            name = f"{style}_{k}_{pose.replace(' + ', '_').replace(' ', '_')}.png"
+            scene.render.filepath = str(out_dir / name)
+            bpy.ops.render.render(write_still=True)
+            files.append(name)
+    return files
 
 
 def render_sheet(glb_dir, path):
