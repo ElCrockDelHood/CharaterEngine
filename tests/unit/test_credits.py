@@ -73,3 +73,14 @@ def test_credits_scene_is_the_first_screen():
     assert 'run/main_scene="res://credits/credits_screen.tscn"' in project
     nxt = re.search(r'credits/next_scene="res://([^"]+)"', project)
     assert nxt and (ROOT / "runtime" / "godot" / nxt.group(1)).exists()
+
+
+def test_every_audio_tool_is_on_screen():
+    shown = _shown_text(credits.build([])).lower()
+    for tool in credits.AUDIO_TOOLS:
+        name = tool[len("RX 12 "):] if tool.startswith("RX 12 ") else tool      # shown as "iZotope RX 12: a, b, ..."
+        assert name.lower() in shown, tool
+    assert "izotope rx 12" in shown
+    assert "REAPER 7.78" in shown.upper()
+    notice = (ROOT / "NOTICE").read_text(encoding="utf-8")
+    assert "Lubomir I. Ivanov" in notice and "Lubomir I. Ivanov" in _shown_text(credits.build([]))   # credit required

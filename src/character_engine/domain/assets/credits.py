@@ -66,6 +66,26 @@ CREDITS: Tuple[Credit, ...] = (
     Credit("blender", "Blender",
            ("Blender Foundation, https://www.blender.org",),
            "GPL (herramienta; no se distribuye)", "línea de producción: modelado, rigging, render", notice=7),
+    Credit("reaper", "REAPER 7.78",
+           ("Cockos Incorporated, https://www.reaper.fm",
+            "ReaPlugs (Cockos): ReaEQ, ReaComp, ReaGate, ReaFir, ReaVerb, ReaVerbate, ReaVoice, ReaTune"),
+           "EULA comercial (herramienta; no se distribuye)", "producción musical y de sonido", notice=8),
+    Credit("audio_plugins", "Plugins de audio",
+           ("Liteon/deesser JSFX, (C) 2009 Lubomir I. Ivanov, GPL",
+            "sstillwell/4x4 EQ JSFX, Stillwell",
+            "AudioRealism ADM1x 1.6.0 (caja de ritmos)",
+            "iZotope RX 12: Repair Assistant, Music Rebalance, Spectral De-noise, De-reverb, De-hum, "
+            "Voice De-noise, Dialogue Isolate"),
+           "GPL / licencias comerciales (herramientas; no se distribuyen)", "producción musical y de sonido",
+           notice=8),
+)
+
+#: Audio tools found in the owner's REAPER (read-only inspection, 2026-12-05). ``scripts/scan_reaper.py --check`` fails
+#: when REAPER reports an FX not in this list, so a new plugin cannot go uncredited.
+AUDIO_TOOLS: Tuple[str, ...] = (
+    "ReaEQ", "ReaComp", "ReaGate", "ReaFir", "ReaVerb", "ReaVerbate", "ReaVoice", "ReaTune",
+    "Liteon/deesser", "sstillwell/4x4", "ADM1x", "RX 12 Repair Assistant", "RX 12 Music Rebalance",
+    "RX 12 Spectral De-noise", "RX 12 De-reverb", "RX 12 De-hum", "RX 12 Voice De-noise", "RX 12 Dialogue Isolate",
 )
 
 

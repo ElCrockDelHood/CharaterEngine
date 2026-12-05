@@ -103,6 +103,30 @@
    "licence": "GPL (herramienta; no se distribuye)",
    "used_for": "línea de producción: modelado, rigging, render",
    "notice": 7
+  },
+  {
+   "id": "reaper",
+   "title": "REAPER 7.78",
+   "lines": [
+    "Cockos Incorporated, https://www.reaper.fm",
+    "ReaPlugs (Cockos): ReaEQ, ReaComp, ReaGate, ReaFir, ReaVerb, ReaVerbate, ReaVoice, ReaTune"
+   ],
+   "licence": "EULA comercial (herramienta; no se distribuye)",
+   "used_for": "producción musical y de sonido",
+   "notice": 8
+  },
+  {
+   "id": "audio_plugins",
+   "title": "Plugins de audio",
+   "lines": [
+    "Liteon/deesser JSFX, (C) 2009 Lubomir I. Ivanov, GPL",
+    "sstillwell/4x4 EQ JSFX, Stillwell",
+    "AudioRealism ADM1x 1.6.0 (caja de ritmos)",
+    "iZotope RX 12: Repair Assistant, Music Rebalance, Spectral De-noise, De-reverb, De-hum, Voice De-noise, Dialogue Isolate"
+   ],
+   "licence": "GPL / licencias comerciales (herramientas; no se distribuyen)",
+   "used_for": "producción musical y de sonido",
+   "notice": 8
   }
  ]
 }

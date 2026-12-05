@@ -151,6 +151,24 @@ tools with their own licences. A shipped game build includes the Godot Engine ru
 License, Copyright (c) 2014-present Godot Engine contributors, (c) 2007-2014 Juan Linietsky,
 Ariel Manzur (https://godotengine.org/license); its notice must ship with the build.
 
+8. Audio tools: REAPER and plugins (owner's music and sound production)
+--------------------------------------------------------------------------
+
+The owner produces music and sound in REAPER. On 2026-12-05 Claude inspected it read-only, at the owner's request:
+the program version, recent FX and the FX of the two projects. These tools are credited on the start-up screen. None
+of them ships with the game, and the repository holds no audio made with them yet.
+
+- REAPER 7.78, Cockos Incorporated. Commercial EULA ("Software" licence: $225 commercial or $60 discounted for
+  individuals and for businesses under $20,000 USD annual revenue).
+- ReaPlugs bundled with REAPER (Cockos): ReaEQ, ReaComp, ReaGate, ReaFir, ReaVerb, ReaVerbate, ReaVoice, ReaTune.
+- JSFX bundled with REAPER:
+  - "Liteon/deesser", (C) 2009 Lubomir I. Ivanov, released under GPL. Its header grants use only "with
+    acknowledgement of the author"; this section and the credits screen give that acknowledgement.
+  - "4x4 EQ" by Stillwell (sstillwell).
+- AudioRealism ADM1x 1.6.0, a drum machine (VST3i). Commercial licence; the EULA text was not found on this PC.
+- iZotope RX 12 (12.0.0.1410): Repair Assistant, Music Rebalance, Spectral De-noise, De-reverb, De-hum, Voice De-noise,
+  Dialogue Isolate. Commercial licence; the EULA text was not found on this PC.
+
 Every section above is listed on the start-up credits screen (runtime/godot/credits/, Decision 97),
 generated from src/character_engine/domain/assets/credits.py and the asset manifests and checked
 against this file by tests/unit/test_credits.py.
