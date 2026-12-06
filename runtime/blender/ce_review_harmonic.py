@@ -251,7 +251,8 @@ def main() -> int:
         key_take(arm, rows, (dx, 0.0, 0.0))
     key_visibility(sword, rows)
     cap = scene_setup(scene, a.width, a.height, wide=a.body == "both")
-    captions = [r["caption"] for r in rows]
+    # Blender's built-in font has no macron or arrow glyphs: spell them out
+    captions = [r["caption"].replace("ū", "u").replace("→", "->") for r in rows]
 
     def on_frame(sc, *_):
         i = min(max(sc.frame_current - 1, 0), len(captions) - 1)
