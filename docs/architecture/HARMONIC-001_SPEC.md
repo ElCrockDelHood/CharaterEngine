@@ -43,7 +43,7 @@ Every parameter is ESTIMATE or PLACEHOLDER (`HarmonicParams`).
 | F1 | Domain core and variable breathing | **done** (Decision 93) |
 | F2 | Guard sway, guard sag / snap and feints | **done** (Decision 98 amendment 1) |
 | F3 | Strikes that start from the live pose; breath coupled (exhale on impact) | **done** (Decision 98 amendment 2) |
-| F4 | Rest gestures (yawn, grooming) and sitting | needs the owner's answers 3–4 |
+| F4 | Rest gestures (yawn, grooming) and sitting (seiza) | **done** (Decision 98 amendment 3; `posture_clips.py`, `CERestGestures`) |
 | F5 | Blender bake and review video | |
 
 Owner's open questions (doc section 7): visual only or gameplay; temperance fixed or in-fight; sitting type; gesture

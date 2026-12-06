@@ -879,6 +879,177 @@ class Runner extends Node:
 			return [jok and jslide < 0.01, "worst planted-ankle speed %.4f m/s (%s)" % [jslide, jslide_at]])
 		jch.queue_free()
 		jm.queue_free()
+
+		# ---- rest postures, transitions and gestures (HARMONIC-001 F4, judo P2; Decision 98 amendment 3) ----
+		var ptable := CERestGestures.load_table()
+		var psrc := CERestGestures.load_source()
+		runner.check("rest postures: Blender-baked clips (seiza, transitions, gestures), lengths from the table", func():
+			if psrc.is_empty() or ptable.is_empty():
+				return [false, "posture_clips.glb / .json missing (run scripts/bake_posture_clips.py)"]
+			var ap: AnimationPlayer = psrc[2]
+			var bad := []
+			for cid in ptable["clips"]:
+				var an: Animation = ap.get_animation(cid) if ap.has_animation(cid) else null
+				if an == null or absf(an.length * 60.0 - float(ptable["clips"][cid]["frames"])) > 0.01:
+					bad.append(cid)
+			return [bad.is_empty() and (ptable["clips"] as Dictionary).size() == 16 and (psrc[1] as Skeleton3D).get_bone_count() == 66,
+					"%d clips, problems %s" % [(ptable["clips"] as Dictionary).size(), bad]])
+		if not psrc.is_empty():
+			(psrc[0] as Node).free()
+		runner.check("rest gesture scheduler replays Python (seeded; fatigue -> yawns, low temperance -> nervous)", func():
+			if ptable.is_empty():
+				return [false, "posture_clips.json missing"]
+			var bad := []
+			var n := 0
+			for key in ptable["schedule_reference"]:
+				var parts := String(key).split("_")
+				var got := CERestGestures.schedule(ptable, int(parts[0]), 3600, float(parts[1]), float(parts[2]))
+				n += got.size()
+				if not CERestGestures.same_schedule(got, ptable["schedule_reference"][key]):
+					bad.append(key)
+			return [bad.is_empty() and n > 10, "%d gestures, mismatches %s" % [n, bad]])
+		var rest_ch := CECharacter.new()
+		rest_ch.glb_path = game_tpose
+		rest_ch.breathing_enabled = false
+		tree_root.add_child(rest_ch)
+		var rest_g := CERestGestures.make(ptable, 2)
+		tree_root.add_child(rest_g)
+		var rest_ok := not ptable.is_empty() and rest_g.setup(rest_ch) == OK
+		var rest_worst := 0.0
+		var rest_worst_at := ""
+		var rest_frames := 0
+		if rest_ok:
+			for cid in ptable["clips"]:
+				rest_g.clip = cid
+				for fs in ptable["clips"][cid]["probes"]:
+					rest_g.clip_frame = float(fs)
+					rest_g.pose()
+					rest_frames += 1
+					var want: Dictionary = ptable["clips"][cid]["probes"][fs]
+					for p in want:
+						if String(p).ends_with(".tail"):
+							continue
+						var got: Vector3 = rest_ch.global_transform * rest_ch.skeleton.get_bone_global_pose(rest_ch.skeleton.find_bone(p)).origin
+						var w: Array = want[p]
+						var err := got.distance_to(Vector3(float(w[0]), float(w[2]), -float(w[1])))
+						if err > rest_worst:
+							rest_worst = err
+							rest_worst_at = "%s@%s %s" % [cid, fs, p]
+		runner.check("rest postures on the game GLB: posed probes + grounding equal Python (seiza, transitions, gestures)", func():
+			return [rest_ok and rest_frames > 400 and rest_worst < 0.005, "%d frames, worst %.2f mm (%s)" % [rest_frames, rest_worst * 1000.0, rest_worst_at]])
+		var prun_ok := false
+		var prun_msg := "not run"
+		if rest_ok:
+			rest_g.clip = "shizentai_idle"
+			rest_g.clip_frame = 0.0
+			for i in range(3600):
+				rest_g.step(0.8, 0.5)
+			var want_hist: Array = ptable["schedule_reference"]["2_0.8_0.5"]
+			var same := CERestGestures.same_schedule(rest_g.history, want_hist)
+			# alert cuts a gesture: it plays back to its first frame at 3x and no new gesture starts while alert
+			var g2 := CERestGestures.make(ptable, 3)
+			g2.character = rest_ch
+			g2.player = null
+			g2.clip = "scratch_neck"
+			for i in range(90):
+				g2.step(0.1, 0.1)
+			var at := g2.clip_frame
+			var cut_frames := 0
+			while g2.clip != "shizentai_idle" and cut_frames < 200:
+				g2.step(0.1, 0.1, true)
+				cut_frames += 1
+			var held := true
+			for i in range(1200):
+				g2.step(1.0, 0.0, true)
+				held = held and g2.clip == "shizentai_idle"
+			# stand -> seiza ends in seiza idle, and gestures there are the seiza ones
+			g2.transition("stand_to_seiza")
+			for i in range(146):
+				g2.step(0.1, 0.1)
+			var seated := g2.posture == "seiza" and g2.clip == "seiza_idle"
+			for i in range(3600):
+				g2.step(0.1, 0.1)
+			var seiza_g := g2.history.size() > 0 and String(g2.history[-1][1]).begins_with("seiza_")
+			g2.free()
+			prun_ok = same and at > 80.0 and cut_frames <= int(ceil(at / 3.0)) + 1 and held and seated and seiza_g
+			prun_msg = "1 min rest: %d gestures (Python %d, same %s); cut at frame %d in %d frames; held %s; seated %s, seiza gestures %s" % [
+					rest_g.history.size(), want_hist.size(), same, int(at), cut_frames, held, seated, seiza_g]
+		runner.check("rest gestures in Godot: 1 min of rest replays Python; alert cuts a gesture smoothly; sit to seiza", func():
+			return [prun_ok, prun_msg])
+		rest_ch.queue_free()
+		rest_g.queue_free()
+
+		# ---- sword guards (judo spec P3; Decision 98 amendment 4) ----
+		var gtable := CEWeaponGuards.load_table()
+		var gsrc := CEWeaponGuards.load_source()
+		runner.check("sword guards: Blender-baked clips (5 kamae + transitions), lengths from the table, sword clear", func():
+			if gsrc.is_empty() or gtable.is_empty():
+				return [false, "weapon_guards.glb / .json missing (run scripts/bake_weapon_guards.py)"]
+			var ap: AnimationPlayer = gsrc[2]
+			var bad := []
+			var gap := 1.0
+			for cid in gtable["clips"]:
+				var an: Animation = ap.get_animation(cid) if ap.has_animation(cid) else null
+				if an == null or absf(an.length * 60.0 - float(gtable["clips"][cid]["frames"])) > 0.01:
+					bad.append(cid)
+				gap = minf(gap, float(gtable["clips"][cid]["min_gap_m"]))
+			return [bad.is_empty() and (gtable["clips"] as Dictionary).size() == 13 and gap > 0.0,
+					"%d clips, problems %s, smallest sword gap to own body %.1f cm" % [(gtable["clips"] as Dictionary).size(), bad, gap * 100.0]])
+		if not gsrc.is_empty():
+			(gsrc[0] as Node).free()
+		var guard_ch := CECharacter.new()
+		guard_ch.glb_path = game_tpose
+		guard_ch.breathing_enabled = false
+		tree_root.add_child(guard_ch)
+		var guards := CEWeaponGuards.new()
+		guards.table = gtable
+		tree_root.add_child(guards)
+		var guard_ok := not gtable.is_empty() and guards.setup(guard_ch) == OK
+		var guard_worst := 0.0
+		var sword_worst := 0.0
+		var guard_at := ""
+		var guard_frames := 0
+		if guard_ok:
+			for cid in gtable["clips"]:
+				guards.clip = cid
+				for fs in gtable["clips"][cid]["probes"]:
+					guards.clip_frame = int(fs)
+					guards.pose()
+					guard_frames += 1
+					var want: Dictionary = gtable["clips"][cid]["probes"][fs]
+					for p in want:
+						var w: Array = want[p]
+						var expect := Vector3(float(w[0]), float(w[2]), -float(w[1]))
+						if String(p).begins_with("sword_"):
+							var ends := guards.sword_ends()
+							var got_s: Vector3 = ends[0] if p == "sword_pommel" else ends[1]
+							var es := got_s.distance_to(expect)
+							if es > sword_worst:
+								sword_worst = es
+								guard_at = "%s@%s %s" % [cid, fs, p]
+							continue
+						var got: Vector3 = guard_ch.global_transform * guard_ch.skeleton.get_bone_global_pose(guard_ch.skeleton.find_bone(p)).origin
+						guard_worst = maxf(guard_worst, got.distance_to(expect))
+		runner.check("sword guards on the game GLB: body and the mounted sword's ends equal Python on every probed frame", func():
+			return [guard_ok and guard_frames > 150 and guard_worst < 0.005 and sword_worst < 0.005,
+					"%d frames, body worst %.2f mm, sword worst %.2f mm (%s)" % [guard_frames, guard_worst * 1000.0, sword_worst * 1000.0, guard_at]])
+		var guard_seq := []
+		if guard_ok:
+			guards.clip = "chudan_hold"
+			guards.guard = "chudan"
+			guards.clip_frame = 0
+			guards.change_to("jodan")
+			for i in range(70):
+				guards.step()
+			guard_seq.append(guards.guard + "/" + guards.clip)
+			guards.change_to("chudan")
+			for i in range(70):
+				guards.step()
+			guard_seq.append(guards.guard + "/" + guards.clip)
+		runner.check("sword guards in Godot: chudan -> jodan -> chudan ends holding each guard", func():
+			return [guard_seq == ["jodan/jodan_hold", "chudan/chudan_hold"], str(guard_seq)])
+		guard_ch.queue_free()
+		guards.queue_free()
 		var jbad := []
 		var jcount := 0
 		for sid in jtable.get("scenarios", {}):

@@ -2129,6 +2129,42 @@ only, the Souls frames unchanged:
   tremor (1.5 deg at temperance 0). All PLACEHOLDER, smoothed (0.06 s) so no angle jumps between phases.
 - Tests: `test_harmonic.py` 23; Godot replays 7 reference runs (1040 samples, difference 4e-14).
 
+**F4 + P2 in force (amendment 3)** — seiza, posture transitions and rest gestures (`domain/animation/posture_clips.py`,
+baked by `scripts/bake_posture_clips.py` into `data/posture_clips.{json,glb}`, played by `gameplay/ce_rest_gestures.gd`):
+- Postures: **shizentai** (natural standing) and **seiza** (kneeling on the insteps, sitting on the heels, hands on the
+  thighs; pelvis 14 cm, head 0.81 m on the game rig). Transitions stand -> seiza (left knee down first, sa-za) and
+  seiza -> stand (right foot forward first, u-ki), 2.4 s each through a half kneel; shizentai <-> jigotai, 0.5 s.
+- Gestures as key poses of the upper body, on either posture (10 clips): yawn with the arms up (3.6 s), scratching the
+  nape (3.6 s), stretching the neck (2.7 s), straightening the gi (2.3 s), looking around (3.8 s, a head turn). The legs
+  never move in a gesture.
+- Every frame is set down on its lowest joint (feet standing; knees and insteps in seiza); no probe point moves more than
+  5 cm per frame (3 m/s; worst 4.6 cm, the hand reaching the nape).
+- Scheduler (seeded, the harmonic hash): about one gesture every 8 s at temperance 0.5, more often when nervous; fatigue
+  makes yawns likelier, low temperance scratching and the gi, high temperance the calm ones. On alert a gesture in progress
+  plays back to its start at 3x speed (the hand comes down, no pop) and no new one starts.
+- Blender bake: 16 clips, Blender vs Python worst 0.012 mm. Godot: the clips load, the game GLB posed every 5 frames equals
+  Python (worst 0.02 mm), the scheduler replays Python's reference runs, an alert cuts a gesture and stand -> seiza ends in
+  seiza with seiza gestures. Tests: `test_posture_clips.py` 9. Poses and times ASSUMED; the review video (F5) is where the
+  owner judges them by eye.
+
+**P3 in force (amendment 4)** — two-handed sword guards, the sword never through the wielder
+(`domain/animation/weapon_guards.py`, baked by `scripts/bake_weapon_guards.py` into `data/weapon_guards.{json,glb}`,
+played by `gameplay/ce_weapon_guards.gd`):
+- Five kamae of a katana-like sword (0.97 m, handle 0.27 m; ASSUMED): **chudan** (in front, tip at throat height),
+  **jodan** (above the head, tip back and up), **gedan** (in front, tip at knee height), **hasso** (upright by the right
+  shoulder) and **waki** (at the right hip, tip back and down). Right foot leads in chudan / jodan / gedan, left in hasso /
+  waki. Transitions chudan <-> each (0.5–0.9 s); to jodan the sword rises in front of the face before it tips back over the
+  head (two via points), because the straight path went through the head.
+- A guard names the sword (pommel point and blade direction from the pelvis); the arms are solved for it (two-bone IK,
+  elbows down and out) and each hand gets the full rotation that lays its grip channel (METACARPAL_5 -> 2, the axis
+  `equip_weapon` mounts on) along the blade: right fist under the tsuba, left at the pommel (left grip off the handle 0 mm).
+- Clearance on every frame of every clip: the sword capsule against every block-body capsule of the wielder except the two
+  hands (the handle also skips the forearms it lies between). Smallest gap 1.6 cm (hasso, right clavicle); jodan 2.6 cm
+  (head); others 3.3–5.0 cm.
+- Blender bake: 13 clips, worst 0.005 mm. Godot: the clips load, the game GLB with the PLACEHOLDER sword mounted by
+  `equip_weapon` equals Python every 5 frames (body 0.01 mm, sword ends 0.31 mm), and chudan -> jodan -> chudan ends holding
+  each guard. Tests: `test_weapon_guards.py` 6. All ASSUMED; the review video (F5) is where the owner judges them.
+
 **Date**: 2026-12-05 · **Status**: FINAL (values ESTIMATE / ASSUMED)
 
 ---
