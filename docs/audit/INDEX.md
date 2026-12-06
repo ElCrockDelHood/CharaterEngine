@@ -1,4 +1,4 @@
-# Audit index (A07 – A33)
+# Audit index (A07 – A38)
 
 One line per audit: what it decided or measured, and the decision that recorded it. Older audits (A01 – A06,
 C1 – C6) are listed in `docs/reorientation/DECISION_LOG.md`. Spanish copies (`.es.md`) exist where noted.
@@ -35,6 +35,8 @@ C1 – C6) are listed in `docs/reorientation/DECISION_LOG.md`. Spanish copies (`
 | A32 | Jaw pivot at the TMJ, chin kept at 0.87 H | 78 | FINAL (values ESTIMATE, chin height PROVEN) |
 | A33 | Bone fragments of a fractured blow, schema `ce-fracture/1` (additive, opt-in; `.es.md`) | 80 | FINAL (values ASSUMED) |
 | A36 | Judo / jujutsu throws: grip, unbalancing, fall, breakfall; schemas `ce-throw/1`, `ce-judo-clips/1` (`.es.md`) | 87 | FINAL (opt-in; poses PLACEHOLDER) |
+| A37 | Cavitation per material: temporary cavity of a projectile, confined skull, contrecoup tension; organ-level materials; event schema `ce-cavity/1` and Blender importer (additive, opt-in; `.es.md`) | 100 | opt-in (values ASSUMED / ESTIMATE) |
+| A38 | Pressure wave behind a wall that holds: lung contusion without a broken rib; sound speed and impedance per medium; event schema `ce-pressure-wave/1` and Blender importer (additive, opt-in; `.es.md`) | 101 | opt-in (values ASSUMED / ESTIMATE) |
 
 Open items: `docs/reorientation/HANDOFF.md` §4.
 

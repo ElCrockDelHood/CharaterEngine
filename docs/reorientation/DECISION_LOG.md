@@ -2224,17 +2224,67 @@ both` (blocks right of frame, mannequin left). All poses and times ASSUMED.
 
 ---
 
+## 100. A37 — CAVITATION PER MATERIAL (ADDITIVE, OPT-IN)
+
+*Numbering*: written on `physics/layered-strikes` as Decision 81 / A34 and 82 / A35, renumbered there to 88 / A37 and
+89 / A38 on 2026-11-16, and merged into main on 2026-12-06 as 100 / A37 and 101 / A38 (main had used 88 and 89 meanwhile).
+
+**Decision** (owner, 2026-11-15: add cavitation effects to every material where it is possible): new
+`domain/materials/cavitation.py` gives every catalogue material a cavitation answer (parameters, or the reason it cannot cavitate) and
+resolves the single `VISCERA` by region into brain, lung, hollow viscus or solid organ, plus blood and cerebrospinal fluid. New
+`domain/physics/cavitation.py` holds three models: the temporary cavity of a projectile through the layered capsule (Poncelet drag,
+cavity radius from an energy balance, injured radius from the hoop stretch), the confined cavity of the skull (burst pressure) and
+tension cavitation (threshold `p_ambient − p_vapour + 5E/6`, contrecoup check on the linear head acceleration of A16). Soft hydrated
+tissues and liquids cavitate; cortical bone, steel, cloth, padding and air do not, each with its reason. Hand weapons stay below the
+stretch threshold of the body wall, so cuts and blows keep their models. It replaces nothing: `catalog.py`, wounds, `strike_model.py`,
+`head_kinematics.py`, the gameplay table and every earlier result are unchanged. Provenance: formulas DERIVED; material parameters
+ASSUMED or ESTIMATE with ranges; no source was read in this pass. Seven corrections to the material system are proposed in the audit
+and not applied. Evidence: `docs/audit/A37_CAVITATION.md`. Tests: `tests/unit/test_cavitation.py`.
+
+**Amendment** (owner, 2026-11-15: apply what helps, the aim being to simulate with materials and take the simulation to Blender for
+cinematography and to the runtime): new `domain/materials/organs.py` (brain, lung, solid organ, hollow viscus, blood, cerebrospinal
+fluid with mechanical ranges and an OpenPBR look; beside the catalogue so that `material_table()` and the recorded sample `sha256` do not
+move) and `bulk_density_kg_m3` for garments. New `domain/physics/cavity_event.py`: schema `ce-cavity/1`, the cavity as rings along the
+path with arrival time, peak radius and duration (half-sine pulse, Rayleigh collapse time, ASSUMED), plus sampled frames
+(`ce-cavity-frames/1`). `scripts/cavity_events_demo.py` writes sample events to `builds/cavity_events/`;
+`runtime/blender/ce_cavity_event.py` builds the animated scene (tested headless on Blender 5.3, and on the 3.6.23 reference at the merge, 2026-12-06). Not applied: edits inside
+`catalog.py` and organs in `blunt.py` / `cut.py` (they move recorded results and need the full suite on the owner's machine), dynamic
+properties, wave propagation, heart and vessels, source registration; reasons in the audit. Tests: `tests/unit/test_cavity_event.py`.
+
+**Date**: 2026-11-15 · **Status**: FINAL (opt-in; values ASSUMED / ESTIMATE, reversible)
+
+---
+
+## 101. A38 — PRESSURE WAVE BEHIND A WALL THAT HOLDS (ADDITIVE, OPT-IN)
+
+**Decision** (owner, 2026-11-15: go on, after A37 listed wave propagation as not applied): new `domain/materials/acoustics.py` gives
+every medium a sound speed and an impedance (the catalogue's elastic constants cannot give one: `E / (3 (1 − 2ν))` puts muscle at
+28 m/s instead of about 1580 m/s). The lung value is DERIVED with Wood's equation (about 26 m/s); the others are textbook values
+recalled. New `domain/physics/pressure_wave.py` takes the numbers of the unchanged `strike_blunt` and answers what a blow does behind
+the wall: the wall is a piston (crossed in 34 µs against a blow of about 10 ms), water-like content carries no wave, the lung does.
+Wall speed from momentum over a patch spread at 45°, pressure from the piston relation with gas-like steepening, decay with depth by
+Boussinesq, grades from blast wall-speed bands (Axelsson & Yelverton 1996, from memory, ASSUMED), viscous criterion reported beside.
+Schema `ce-pressure-wave/1` with sampled frames; `scripts/pressure_wave_demo.py` writes samples to `builds/pressure_waves/`;
+`runtime/blender/ce_pressure_wave.py` builds the animated scene (tested headless on Blender 5.3, and on the 3.6.23 reference at the merge, 2026-12-06). It replaces nothing:
+`catalog.py`, `strike_model.py`, wounds, the gameplay table and every earlier result are unchanged. Not modelled: heart and vessels,
+spalling, short pulses (blast, a ball on a plate), reflections, bowel gas. No source was read in this pass. Evidence:
+`docs/audit/A38_PRESSURE_WAVE.md`. Tests: `tests/unit/test_pressure_wave.py`.
+
+**Date**: 2026-11-15 · **Status**: FINAL (opt-in; values ASSUMED / ESTIMATE, reversible)
+
+---
+
 ## 14. SUMMARY
 
 ### 14.1 Decision Summary
 
-**Total Decisions**: 97 (numbered to 99; 86 is unused and Decision 82 is on branch `physics/cut-blade-dynamics`)
+**Total Decisions**: 99 (numbered to 101; 86 is unused and Decision 82 is on branch `physics/cut-blade-dynamics`)
 **Measured, tolerances pending**: 3 (Decision 63, F2 femur fit; Decision 64, long bones; Decision 66, regions)
 **Proposed Decisions**: 0
-**Final Decisions**: 83 (+4 deferred; Decision 62 superseded by Decision 76; Decision 65 final topology, offset PLACEHOLDER; Decision 67 value ESTIMATE; Decision 68 values ESTIMATE; Decision 69 proxies)
+**Final Decisions**: 85 (+4 deferred; Decision 62 superseded by Decision 76; Decision 65 final topology, offset PLACEHOLDER; Decision 67 value ESTIMATE; Decision 68 values ESTIMATE; Decision 69 proxies)
 **Open Decisions**: 0 (Decision 17 closed by Decision 33 on 2026-10-24)
 **Deferred Decisions**: 4 (Decisions 29–32, numeric policies NP-003…NP-006)
-**Reversible Decisions**: 8 (base stature value; tissue/wound estimate values; material values; blunt crush and garment values; effective-mass values; head-kinematics / stagger values; per-move striker values; fracture fragment values)
+**Reversible Decisions**: 10 (base stature value; tissue/wound estimate values; material values; blunt crush and garment values; effective-mass values; head-kinematics / stagger values; per-move striker values; fracture fragment values; cavitation values; pressure-wave values)
 **Critical Decisions**: 6 (Source of Truth, Architecture Direction, Backend Priority, Provenance System, Mesh Generation, Data Invention Rule)
 
 ### 14.2 Decision Impact

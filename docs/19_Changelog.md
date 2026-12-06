@@ -2,6 +2,22 @@
 
 All notable changes to Character Engine. Dates are ISO 8601.
 
+## [Unreleased] — 2026-12-06 · Decisions 100–101: cavitation and pressure wave merged; one CE folder
+
+### Added
+- Cavitation per material (Decision 100, A37): `domain/materials/cavitation.py`, `domain/materials/organs.py`,
+  `domain/physics/cavitation.py`, `domain/physics/cavity_event.py` (`ce-cavity/1`), `scripts/cavity_events_demo.py`,
+  `runtime/blender/ce_cavity_event.py`, tests. Opt-in; values ASSUMED / ESTIMATE.
+- Pressure wave behind a wall that holds (Decision 101, A38): `domain/materials/acoustics.py`,
+  `domain/physics/pressure_wave.py` (`ce-pressure-wave/1`), `scripts/pressure_wave_demo.py`,
+  `runtime/blender/ce_pressure_wave.py`, tests. Opt-in; values ASSUMED / ESTIMATE.
+- `infrastructure/paths.py`: external assets found next to the repo (`C:/DEV/CharacterEngine/assets`), `$CE_ASSETS`
+  or the old `C:/DEV/Assets`; local batch specs use `${CE_ASSETS}`.
+
+### Changed
+- Work written uncommitted on the `physics/layered-strikes` worktree as Decisions 88–89 now lives on main as 100–101
+  (main had used 88 and 89). Both Blender importers checked on Blender 3.6.23.
+
 ## [Unreleased] — 2026-12-05 · Decision 97: face capture, tongueOut placeholder, game LOD1, credits screen
 
 ### Added
