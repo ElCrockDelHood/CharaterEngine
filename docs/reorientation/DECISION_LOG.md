@@ -2159,11 +2159,22 @@ played by `gameplay/ce_weapon_guards.gd`):
   elbows down and out) and each hand gets the full rotation that lays its grip channel (METACARPAL_5 -> 2, the axis
   `equip_weapon` mounts on) along the blade: right fist under the tsuba, left at the pommel (left grip off the handle 0 mm).
 - Clearance on every frame of every clip: the sword capsule against every block-body capsule of the wielder except the two
-  hands (the handle also skips the forearms it lies between). Smallest gap 1.6 cm (hasso, right clavicle); jodan 2.6 cm
+  hands (the handle also skips the forearms it lies between). Smallest gap 1.6 cm (hasso, right clavicle); jodan 3.6 cm
   (head); others 3.3–5.0 cm.
 - Blender bake: 13 clips, worst 0.005 mm. Godot: the clips load, the game GLB with the PLACEHOLDER sword mounted by
   `equip_weapon` equals Python every 5 frames (body 0.01 mm, sword ends 0.31 mm), and chudan -> jodan -> chudan ends holding
   each guard. Tests: `test_weapon_guards.py` 6. All ASSUMED; the review video (F5) is where the owner judges them.
+
+**F5 (amendment 5)** — review take for the owner's eye: `scripts/render_harmonic_review.py` (timeline
+`pipeline/harmonic_review.py`, Blender script `runtime/blender/ce_review_harmonic.py`) renders 58 s on the game rig's block
+body with the PLACEHOLDER sword, Workbench 1280x720 at 30 fps, H.264 by Blender's bundled FFmpeg, a caption per shot,
+into `builds/review/` (git-ignored): standing rest tired and nervous (chest breathing, yawn, scratching the nape, looking
+around); seiza, calm (belly breathing, stretching the neck, the gi) and rising; chudan and each guard and back; chudan
+tired (the guard sags, snaps up on a threat) and nervous (feints); the breath and trunk of three strikes from chudan (the
+cut itself is the Souls clip, not in this take). The harmonic layer is applied as `CEHarmonic` does (translations of
+spine_03 and the clavicles, small turns of the spine and upper arms on top of the clip). Test: `test_harmonic_review.py` 3.
+Fix found in the review: the guards' neck was bowed 45 deg (a unit vector where an 8 cm offset was meant); jodan's gap to
+the head is now 3.6 cm.
 
 **Date**: 2026-12-05 · **Status**: FINAL (values ESTIMATE / ASSUMED)
 

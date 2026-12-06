@@ -148,7 +148,7 @@ def _world_quats(rot: Mapping[str, Quat]) -> Dict[str, Quat]:
 def solve_rotations(points: Points, legs: Mapping[str, Vec], trunk: Vec, sword: SwordPlacement,
                     sw: Sword = KATANA) -> Dict[str, Quat]:
     """Rest-frame bone rotations of a body holding ``sword`` (body-frame placement) with both hands."""
-    base = jc._pose({"trunk": trunk, "chest": trunk, "neck": _unit(_add(trunk, v(0.08, 0, 0)))}, legs)
+    base = jc._pose({"trunk": trunk, "chest": trunk, "neck": _unit(_add(trunk, _w(0.08, 0.0, 0.0)))}, legs)
     body0 = jc.forward_kinematics(points, jc.pose_rotations(points, base))
     d = sword.blade
     grips = {"r": _add(sword.pommel, tuple(c * (sw.handle_m - sw.right_from_tsuba_m) for c in d)),

@@ -44,7 +44,7 @@ Every parameter is ESTIMATE or PLACEHOLDER (`HarmonicParams`).
 | F2 | Guard sway, guard sag / snap and feints | **done** (Decision 98 amendment 1) |
 | F3 | Strikes that start from the live pose; breath coupled (exhale on impact) | **done** (Decision 98 amendment 2) |
 | F4 | Rest gestures (yawn, grooming) and sitting (seiza) | **done** (Decision 98 amendment 3; `posture_clips.py`, `CERestGestures`) |
-| F5 | Blender bake and review video | |
+| F5 | Blender bake and review video | **done** (Decision 98 amendment 5; `scripts/render_harmonic_review.py`), awaiting the owner's eye |
 
 Owner's open questions (doc section 7): visual only or gameplay; temperance fixed or in-fight; sitting type; gesture
 source; belly breathing. F1 takes the recommended answers where it needs one: visual only, temperance = base trait plus hits,
