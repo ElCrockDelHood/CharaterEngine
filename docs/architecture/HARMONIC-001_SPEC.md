@@ -42,7 +42,7 @@ Every parameter is ESTIMATE or PLACEHOLDER (`HarmonicParams`).
 |---|---|---|
 | F1 | Domain core and variable breathing | **done** (Decision 93) |
 | F2 | Guard sway, guard sag / snap and feints | **done** (Decision 98 amendment 1) |
-| F3 | Strikes that start from the live pose; breath coupled (exhale on impact) | |
+| F3 | Strikes that start from the live pose; breath coupled (exhale on impact) | **done** (Decision 98 amendment 2) |
 | F4 | Rest gestures (yawn, grooming) and sitting | needs the owner's answers 3–4 |
 | F5 | Blender bake and review video | |
 

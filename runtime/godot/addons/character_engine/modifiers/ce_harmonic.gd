@@ -88,7 +88,8 @@ static func new_state(s: int, temperance: float, fatigue: float) -> Dictionary:
 	return {"seed": s, "temperance_base": t, "frame": 0, "phase": frac(s * GOLDEN), "effort": 0.05,
 			"fatigue": clamp01(fatigue), "temperance": t, "composure": t, "sway_phase": frac(s * SILVER),
 			"guard_weight": 0.0, "guard_drop": 0.0, "feint_kind": "", "feint_start": -1, "feint_frames": 0,
-			"feint_amp": 0.0, "next_feint": 60 + int(hash01(s, 0) * 2 * 60)}
+			"feint_amp": 0.0, "next_feint": 60 + int(hash01(s, 0) * 2 * 60), "last_state": "idle", "strike_w": 0.0,
+			"strike_fill": 0.0, "windup": 0.0, "strike_pitch": 0.0, "strike_arms": 0.0}
 
 
 ## Same integer hash as harmonic.hash01 (products stay below 2**48, so int64 never overflows).
@@ -138,7 +139,54 @@ func step(s: Dictionary, st_name: String, stamina: float, hits: int, threatened:
 	var n := s.duplicate()
 	n.merge({"frame": frame, "phase": phase, "effort": effort, "fatigue": fatigue, "temperance": temperance,
 			"composure": composure}, true)
-	return _guard_step(n, st_name, threatened, bpm)
+	return _strike_step(_guard_step(n, st_name, threatened, bpm), st_name)
+
+
+func _ease(x: float, target: float, tau_s: float) -> float:
+	return x + (target - x) * (1.0 - exp(-(1.0 / float(params["fps"])) / tau_s))
+
+
+func _inhale_of(s: Dictionary) -> float:
+	var p := params
+	return float(p["inhale_rest"]) + (float(p["inhale_effort"]) - float(p["inhale_rest"])) * maxf(s["effort"], s["fatigue"])
+
+
+## F3, as harmonic._strike_step: short inhale in the startup, sharp exhale on impact, recovery breath; windup from
+## the sway's charge, droop with fatigue.
+func _strike_step(s: Dictionary, st: String) -> Dictionary:
+	var p := params
+	var last: String = s["last_state"]
+	var striking := st == "startup" or st == "active" or st == "recovery"
+	var w := _ease(s["strike_w"], 1.0 if striking else 0.0, float(p["strike_tau_s"]))
+	var windup: float = s["windup"]
+	if st == "startup" and last != "startup":
+		var charge := -cos(TAU * float(s["sway_phase"]))
+		windup = (1.0 - 0.5 * s["fatigue"]) * (1.0 + 0.5 * charge)
+	var inhale := _inhale_of(s)
+	var phase_fill := breath_fill(s["phase"], inhale)
+	var fill: float
+	match st:
+		"startup":
+			fill = _ease(s["strike_fill"], 1.0, float(p["strike_inhale_tau_s"]))
+		"active":
+			fill = _ease(s["strike_fill"], 0.0, float(p["strike_exhale_tau_s"]))
+		"recovery":
+			fill = _ease(s["strike_fill"], float(p["recovery_gasp"]), float(p["recovery_tau_s"]) * (1.0 + s["fatigue"]))
+		_:
+			fill = _ease(s["strike_fill"], phase_fill, float(p["strike_tau_s"]))
+	var phase: float = s["phase"]
+	if last == "recovery" and not striking:
+		phase = inhale * acos(1.0 - 2.0 * clamp01(fill)) / PI
+	var target_pitch := 0.0
+	if st == "startup":
+		target_pitch = -float(p["windup_deg"]) * windup
+	elif st == "active":
+		target_pitch = float(p["follow_deg"])
+	var target_arms: float = float(p["droop_deg"]) * s["fatigue"] if st == "recovery" else 0.0
+	s.merge({"last_state": st, "strike_w": w, "strike_fill": fill, "windup": windup, "phase": phase,
+			"strike_pitch": _ease(s["strike_pitch"], target_pitch, float(p["strike_pose_tau_s"])),
+			"strike_arms": _ease(s["strike_arms"], target_arms, float(p["strike_pose_tau_s"]))}, true)
+	return s
 
 
 ## F2, as harmonic._guard_step: sway on the breath, guard sag / snap, seeded feints.
@@ -201,6 +249,10 @@ func guard_angles(s: Dictionary) -> Dictionary:
 			arms -= float(p["feint_tip_deg"]) * env
 		"lean":
 			pitch += float(p["feint_lean_deg"]) * env
+	pitch += float(s["strike_pitch"])
+	arms += float(s["strike_arms"])
+	var tremor_phase := TAU * (float(p["tremor_hz"]) * int(s["frame"]) / float(p["fps"]) + hash01(s["seed"], 1))
+	twist += float(p["tremor_deg"]) * (1.0 - s["composure"]) * float(s["strike_w"]) * sin(tremor_phase)
 	return {"trunk_pitch": pitch, "trunk_roll": roll, "trunk_twist": twist, "arms_pitch": arms}
 
 
@@ -209,8 +261,9 @@ func pose_of(s: Dictionary) -> Dictionary:
 	var drive := maxf(s["effort"], s["fatigue"])
 	var inhale := float(p["inhale_rest"]) + (float(p["inhale_effort"]) - float(p["inhale_rest"])) * drive
 	var fill := breath_fill(s["phase"], inhale)
+	fill += (float(s["strike_fill"]) - fill) * float(s["strike_w"])
 	var depth: float = float(p["depth_rest"]) * (1.0 + float(p["depth_fatigue"]) * s["fatigue"]
-			+ float(p["depth_effort"]) * s["effort"])
+			+ float(p["depth_effort"]) * s["effort"]) * (1.0 + float(p["recovery_depth_gain"]) * s["fatigue"] * s["strike_w"])
 	var chest := clamp01(float(p["chest_min"]) + float(p["chest_gain"]) * maxf(s["fatigue"], 1.0 - s["composure"]))
 	var breath: float = depth * fill
 	return {"frame": s["frame"], "phase": s["phase"], "fill": fill,

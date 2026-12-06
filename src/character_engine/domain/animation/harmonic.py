@@ -82,6 +82,19 @@ class HarmonicParams:
     feint_shoulder_deg: float = 6.0   # shoulder fake: trunk twist
     feint_tip_deg: float = 10.0       # tip forward: arms reach
     feint_lean_deg: float = 5.0       # dip of the trunk towards the opponent
+    # ---- F3: strikes coupled to the breath (all PLACEHOLDER) ----
+    strike_tau_s: float = 0.10        # blend in / out of the strike breath
+    strike_inhale_tau_s: float = 0.12  # short inhale during the startup
+    strike_exhale_tau_s: float = 0.05  # sharp exhale on the active frames (impact)
+    recovery_gasp: float = 0.8        # lungs refill to this during the recovery...
+    recovery_tau_s: float = 0.30      # ...this fast, slower when tired
+    recovery_depth_gain: float = 0.5  # deeper recovery breath at full fatigue
+    windup_deg: float = 3.0           # trunk drawn back in the startup (more when the sway was going back)
+    follow_deg: float = 2.0           # trunk follows through on the active frames
+    droop_deg: float = 6.0            # arms sag in the recovery at full fatigue
+    strike_pose_tau_s: float = 0.06   # the strike angles change smoothly between phases
+    tremor_deg: float = 1.5           # tension tremor of the trunk at temperance 0 while striking
+    tremor_hz: float = 7.0
 
 
 @dataclass(frozen=True)
@@ -110,6 +123,12 @@ class HarmonicState:
     feint_frames: int = 0
     feint_amp: float = 0.0
     next_feint: int = 0               # frame at which the next feint may start
+    last_state: str = "idle"
+    strike_w: float = 0.0             # 0 = breathing on its own, 1 = the breath follows the strike
+    strike_fill: float = 0.0
+    windup: float = 0.0               # how far this strike draws back (sway charge, fatigue)
+    strike_pitch: float = 0.0         # smoothed strike angles, degrees
+    strike_arms: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -164,6 +183,7 @@ def hash01(seed: int, n: int) -> float:
 
 
 FEINTS = ("shoulder", "tip", "lean")
+STRIKE_STATES = ("startup", "active", "recovery")
 # How much of the guard sway each state shows (the strike owns the body in startup / active / recovery).
 GUARD_BY_STATE: Mapping[str, float] = {"guard": 1.0, "idle": 0.6, "walk": 0.5}
 
@@ -194,7 +214,49 @@ def step(state: HarmonicState, inputs: HarmonicInputs, p: HarmonicParams = Harmo
     new = replace(state, frame=frame, phase=phase, effort=effort, fatigue=fatigue, temperance=temperance,
                   composure=composure)
     new = _guard_step(new, inputs, bpm, p)
+    new = _strike_step(new, inputs, p)
     return new, pose_of(new, p)
+
+
+def _ease(x: float, target: float, tau_s: float) -> float:
+    return x + (target - x) * (1.0 - math.exp(-DT / tau_s))
+
+
+def _inhale_of(s: HarmonicState, p: HarmonicParams) -> float:
+    return p.inhale_rest + (p.inhale_effort - p.inhale_rest) * max(s.effort, s.fatigue)
+
+
+def _strike_step(s: HarmonicState, inputs: HarmonicInputs, p: HarmonicParams) -> HarmonicState:
+    """F3: the strike comes out of the live pose (the guard sway blends out as the startup begins) and the breath
+    follows it: a short inhale in the startup, a sharp exhale on impact, a recovery breath deeper when tired. The
+    windup is larger when the sway was going back (charge), smaller when tired; the recovery droops with fatigue;
+    low temperance adds a tension tremor. Back in the guard the breath takes over from where the strike left it."""
+    st, last = inputs.state, s.last_state
+    striking = st in STRIKE_STATES
+    w = _ease(s.strike_w, 1.0 if striking else 0.0, p.strike_tau_s)
+    windup = s.windup
+    if st == "startup" and last != "startup":
+        charge = -math.cos(2.0 * math.pi * s.sway_phase)       # sway pitch going back -> +1
+        windup = (1.0 - 0.5 * s.fatigue) * (1.0 + 0.5 * charge)
+    inhale = _inhale_of(s, p)
+    phase_fill = breath_fill(s.phase, inhale)
+    if st == "startup":
+        fill = _ease(s.strike_fill, 1.0, p.strike_inhale_tau_s)
+    elif st == "active":
+        fill = _ease(s.strike_fill, 0.0, p.strike_exhale_tau_s)
+    elif st == "recovery":
+        fill = _ease(s.strike_fill, p.recovery_gasp, p.recovery_tau_s * (1.0 + s.fatigue))
+    else:
+        fill = _ease(s.strike_fill, phase_fill, p.strike_tau_s)
+    phase = s.phase
+    if last == "recovery" and not striking:
+        # the breath goes on from the strike's fill, on the rising side of a new cycle
+        phase = inhale * math.acos(1.0 - 2.0 * _clamp(fill)) / math.pi
+    target_pitch = {"startup": -p.windup_deg * windup, "active": p.follow_deg}.get(st, 0.0)
+    target_arms = p.droop_deg * s.fatigue if st == "recovery" else 0.0
+    return replace(s, last_state=st, strike_w=w, strike_fill=fill, windup=windup, phase=phase,
+                   strike_pitch=_ease(s.strike_pitch, target_pitch, p.strike_pose_tau_s),
+                   strike_arms=_ease(s.strike_arms, target_arms, p.strike_pose_tau_s))
 
 
 def _guard_step(s: HarmonicState, inputs: HarmonicInputs, bpm: float, p: HarmonicParams) -> HarmonicState:
@@ -230,7 +292,8 @@ def pose_of(s: HarmonicState, p: HarmonicParams = HarmonicParams()) -> HarmonicP
     drive = max(s.effort, s.fatigue)
     inhale = p.inhale_rest + (p.inhale_effort - p.inhale_rest) * drive
     fill = breath_fill(s.phase, inhale)
-    depth = p.depth_rest * (1.0 + p.depth_fatigue * s.fatigue + p.depth_effort * s.effort)
+    fill += (s.strike_fill - fill) * s.strike_w
+    depth = p.depth_rest * (1.0 + p.depth_fatigue * s.fatigue + p.depth_effort * s.effort) *         (1.0 + p.recovery_depth_gain * s.fatigue * s.strike_w)
     chest = _clamp(p.chest_min + p.chest_gain * max(s.fatigue, 1.0 - s.composure))
     breath = depth * fill
     offsets = {
@@ -269,6 +332,10 @@ def guard_angles(s: HarmonicState, p: HarmonicParams = HarmonicParams()) -> Dict
         arms -= p.feint_tip_deg * env
     elif s.feint_kind == "lean":
         pitch += p.feint_lean_deg * env
+    pitch += s.strike_pitch
+    arms += s.strike_arms
+    tremor_phase = 2.0 * math.pi * (p.tremor_hz * s.frame * DT + hash01(s.seed, 1))
+    twist += p.tremor_deg * (1.0 - s.composure) * s.strike_w * math.sin(tremor_phase)
     return {"trunk_pitch": pitch, "trunk_roll": roll, "trunk_twist": twist, "arms_pitch": arms}
 
 

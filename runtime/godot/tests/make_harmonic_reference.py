@@ -35,6 +35,9 @@ CASES = [
     ("guard_feints_nervous", 5, 0.1, 0.0, [("guard", 1.0, 0, 1200), ("guard", 1.0, 0, 60, True), ("guard", 1.0, 0, 600)]),
     ("guard_tired_sag", 6, 0.8, 0.9, [("guard", 0.5, 0, 900), ("guard", 0.5, 0, 30, True), ("startup", 0.4, 0, 20),
                                       ("guard", 0.4, 1, 600)]),
+    ("strikes_on_the_breath", 7, 0.3, 0.5, [("guard", 0.9, 0, 300), ("startup", 0.8, 0, 18), ("active", 0.7, 0, 6),
+                                            ("recovery", 0.7, 0, 30), ("guard", 0.7, 0, 120), ("startup", 0.6, 0, 18),
+                                            ("active", 0.5, 0, 6), ("recovery", 0.5, 0, 30), ("guard", 0.5, 0, 300)]),
 ]
 
 
@@ -54,7 +57,7 @@ def run_case(seed, temperance, fatigue, segments):
     poses = hm.run(inputs, hm.new_state(seed, temperance, fatigue))
     out = []
     for pose in poses:
-        if pose.frame % SAMPLE_EVERY == 0 or (pose.feint and pose.frame % 3 == 0):
+        if pose.frame % SAMPLE_EVERY == 0 or (pose.feint and pose.frame % 3 == 0) or 300 <= pose.frame <= 360:
             row = {k: getattr(pose, k) for k in POSE_KEYS}
             row.update(pose.offsets_m)
             row.update(pose.angles_deg)
@@ -66,7 +69,7 @@ def main() -> None:
     params = asdict(hm.HarmonicParams())
     params["fps"] = hm.FPS
     doc = {"schema": 1, "generator": "runtime/godot/tests/make_harmonic_reference.py", "repo_commit": _commit(),
-           "spec": "HARMONIC-001 F1 (breathing) + F2 (guard sway, sag, feints)",
+           "spec": "HARMONIC-001 F1 (breathing) + F2 (guard sway, sag, feints) + F3 (strikes on the breath)",
            "provenance": "every parameter ESTIMATE / PLACEHOLDER",
            "params": params, "effort_by_state": dict(hm.EFFORT_BY_STATE),
            "offset_bones": {k: dict(v) for k, v in hm.OFFSET_BONES.items()},

@@ -174,7 +174,7 @@ class Runner extends Node:
 			return [ch.breathing != null and moved > 1e-4 and moved < 0.05 and absf(ch.breathing.last_offset_m) > 0.0,
 					"moved %.4f m, offset %.4f m after 8 frames" % [moved, ch.breathing.last_offset_m]])
 
-		runner.check("CEHarmonic (HARMONIC-001 F1-F2) replays the Python breathing, sway and feint curves", func():
+		runner.check("CEHarmonic (HARMONIC-001 F1-F3) replays the Python breathing, sway, feint and strike-breath curves", func():
 			var doc = JSON.parse_string(FileAccess.get_file_as_string(CEHarmonic.DATA_PATH))
 			var h := CEHarmonic.new()
 			var worst := 0.0

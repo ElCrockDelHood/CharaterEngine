@@ -118,7 +118,7 @@ def _feints(poses):
 
 def test_guard_sway_only_in_guard_and_heavier_when_tired():
     idle_strike = run([HarmonicInputs("active")] * 300, new_state(seed=1))
-    assert max(abs(p.angles_deg["trunk_pitch"]) for p in idle_strike) < 1e-6      # the strike owns the body
+    assert max(abs(p.angles_deg["trunk_roll"]) for p in idle_strike) < 1e-6       # no sway: the strike owns the body
     fresh = run([GUARD] * 600, new_state(seed=1, temperance=1.0))
     tired = run([GUARD] * 600, new_state(seed=1, temperance=1.0, fatigue=0.9))
     def peak(poses):
@@ -183,3 +183,63 @@ def test_every_layer_bone_lands_on_a_game_bone():
         for bones in table.values():
             for b in bones:
                 assert any(c.startswith(b[:-1]) for c in game) if b.endswith("*") else b in game, b
+
+
+# --------------------------------------------------------------------------- F3: strikes on the breath ----
+
+def _strike(guard_frames=240, startup=20, active=8, recovery=30, after=240, **kw):
+    seq = ([GUARD] * guard_frames + [HarmonicInputs("startup")] * startup + [HarmonicInputs("active")] * active
+           + [HarmonicInputs("recovery")] * recovery + [GUARD] * after)
+    return run(seq, new_state(**kw)), guard_frames
+
+
+def test_inhale_in_the_startup_exhale_on_impact():
+    poses, g = _strike(seed=3)
+    end_startup, end_active = poses[g + 19], poses[g + 27]
+    assert end_startup.fill > 0.85
+    assert end_active.fill < 0.25
+    assert end_active.fill < end_startup.fill - 0.6
+
+
+def test_recovery_breath_deeper_when_tired_and_arms_droop():
+    fresh, g = _strike(seed=3, fatigue=0.0)
+    tired, _ = _strike(seed=3, fatigue=0.9)
+    rec = slice(g + 28, g + 58)
+    assert max(p.depth for p in tired[rec]) > max(p.depth for p in fresh[rec]) * 1.3
+    assert max(p.angles_deg["arms_pitch"] for p in tired[rec]) > max(p.angles_deg["arms_pitch"] for p in fresh[rec]) + 3
+
+
+def test_windup_bigger_when_the_sway_was_going_back():
+    from math import cos, pi
+
+    from character_engine.domain.animation.harmonic import step
+    def windup_at(frames):
+        s = new_state(seed=9, temperance=1.0)
+        for _ in range(frames):
+            s, _ = step(s, GUARD)
+        going_back = -cos(2 * pi * s.sway_phase)
+        for _ in range(20):
+            s, pose = step(s, HarmonicInputs("startup"))
+        return going_back, pose.angles_deg["trunk_pitch"]
+    samples = [windup_at(f) for f in range(200, 520, 40)]
+    back = min(samples, key=lambda x: -x[0])            # sway most clearly going back
+    fwd = min(samples, key=lambda x: x[0])              # going forward
+    assert back[0] > 0 > fwd[0]
+    assert back[1] < fwd[1]                             # drawn back further (more negative pitch)
+
+
+def test_low_temperance_strikes_tremble():
+    calm, g = _strike(seed=4, temperance=1.0)
+    nervous, _ = _strike(seed=4, temperance=0.0)
+    seg = slice(g + 5, g + 50)
+    assert max(abs(p.angles_deg["trunk_twist"]) for p in calm[seg]) < 1e-9
+    assert max(abs(p.angles_deg["trunk_twist"]) for p in nervous[seg]) > 0.5
+
+
+def test_back_to_the_guard_without_a_jump():
+    for kw in ({"seed": 1}, {"seed": 2, "temperance": 0.1, "fatigue": 0.8}):
+        poses, _ = _strike(**kw)
+        for a, b in zip(poses, poses[1:]):
+            assert abs(b.fill - a.fill) < 0.3, b.frame            # the impact exhale is sharp, not a jump
+            for k in a.angles_deg:
+                assert abs(b.angles_deg[k] - a.angles_deg[k]) < 1.5, (b.frame, k)

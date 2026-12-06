@@ -2118,6 +2118,17 @@ recommendation, the reading taken is: media guardia = jujutsu **hanmi**; seiza f
   lands on a game bone); Godot replays 6 reference runs (578 samples, difference 1e-14) and the arena turns 11 / moves 3
   game bones; Souls replays unchanged.
 
+**F3 in force (amendment 2)** — strikes come out of the harmonic motion (`harmonic._strike_step`, `CEHarmonic`), visual
+only, the Souls frames unchanged:
+- The guard sway blends out over 0.35 s as the startup begins, so each strike leaves from the pose the sway had.
+- The breath follows the strike: a short inhale in the startup, a sharp exhale on the active frames (impact), then a
+  recovery breath that refills more slowly and up to 50 % deeper when tired; back in the guard the breath cycle restarts
+  from the fill the strike left (no jump).
+- The trunk draws back up to 3 deg in the startup, 50 % more when the sway was going back (charge) and less when tired,
+  follows through 2 deg on impact; the arms droop up to 6 deg in a tired recovery; low temperance adds a 7 Hz tension
+  tremor (1.5 deg at temperance 0). All PLACEHOLDER, smoothed (0.06 s) so no angle jumps between phases.
+- Tests: `test_harmonic.py` 23; Godot replays 7 reference runs (1040 samples, difference 4e-14).
+
 **Date**: 2026-12-05 · **Status**: FINAL (values ESTIMATE / ASSUMED)
 
 ---
