@@ -32,8 +32,21 @@ from dataclasses import dataclass
 from typing import Dict, List, Mapping, Optional, Sequence, Tuple
 
 from ..anatomy.reference.source import ProvenanceState
-from ..rigging.hand_poses import IDENTITY, Quat, Vec, _add, _cross, _sub, _unit, quat_mul, quat_rotate
+from ..rigging.hand_poses import (
+    IDENTITY,
+    HandPose,
+    Quat,
+    Vec,
+    _add,
+    _cross,
+    _sub,
+    _unit,
+    hand_pose_rotations,
+    quat_mul,
+    quat_rotate,
+)
 from . import judo_clips as jc
+from . import posture_clips as pc
 from .body_clearance import body_capsules
 from .foot_lock import two_bone_ik
 from .weapon_clearance import segment_closest
@@ -86,9 +99,22 @@ GUARDS: Mapping[str, Guard] = {g.guard_id: g for g in (
 GUARD_IDS: Tuple[str, ...] = tuple(GUARDS)
 
 _STANCE: Mapping[str, Dict[str, Vec]] = {
-    # kendo-like stance: lead foot forward, rear heel a little raised (rear calf tilted), knees soft (ASSUMED)
-    "right": jc._legs(v(-0.18, 0.08, -1), v(-0.22, 0.0, -1), v(0.22, -0.08, -1), v(-0.05, 0.0, -1)),
-    "left": jc._legs(v(0.22, 0.08, -1), v(-0.05, 0.0, -1), v(-0.18, -0.08, -1), v(-0.22, 0.0, -1)),
+    # kendo-like stance: lead foot flat and forward, rear heel raised on the ball of the foot (toes flat on the mat),
+    # knees soft (ASSUMED; pulido Q2)
+    "right": {**jc._legs(v(-0.25, 0.08, -1), v(-0.31, 0.0, -1), v(0.22, -0.08, -1), v(-0.05, 0.0, -1)),
+              "foot_l": v(0.9, 0.0, -0.62), "ball_l": v(1.0, 0.0, 0.0), "foot_r": v(0.9, 0.0, -0.43),
+              "ball_r": v(1.0, 0.0, 0.0)},
+    "left": {**jc._legs(v(0.22, 0.08, -1), v(-0.05, 0.0, -1), v(-0.25, -0.08, -1), v(-0.31, 0.0, -1)),
+             "foot_r": v(0.9, 0.0, -0.62), "ball_r": v(1.0, 0.0, 0.0), "foot_l": v(0.9, 0.0, -0.43),
+             "ball_l": v(1.0, 0.0, 0.0)},
+}
+#: Tenouchi (pulido Q1): the little and ring fingers close hardest, the index stays light, the thumb points down the
+#: handle; the left hand (at the pommel) grips a little firmer than the right. ASSUMED after kendo teaching.
+TENOUCHI: Mapping[str, HandPose] = {
+    "l": HandPose("tenouchi_l", {"thumb": 0.55, "index": 0.62, "middle": 0.80, "ring": 0.92, "pinky": 0.98},
+                  opposition=0.7, cup=0.6),
+    "r": HandPose("tenouchi_r", {"thumb": 0.50, "index": 0.55, "middle": 0.75, "ring": 0.88, "pinky": 0.95},
+                  opposition=0.7, cup=0.5),
 }
 
 
@@ -172,6 +198,7 @@ def solve_rotations(points: Points, legs: Mapping[str, Vec], trunk: Vec, sword: 
         rest_f = _unit(_sub(points[f"hand_{s}"][1], points[f"hand_{s}"][0]))
         want = _frame_to_frame(rest_f, GRIP_AXIS_REST, fingers[s], d)
         rot[f"hand_{s}"] = quat_mul(jc._conj(world[f"lowerarm_{s}"]), want)
+        rot.update(hand_pose_rotations(TENOUCHI[s], points, s.upper()))
     return rot
 
 
@@ -197,8 +224,9 @@ def pose_frame(points: Points, frame: int, legs: Mapping[str, Vec], trunk: Vec, 
                clearance: float, sw: Sword = KATANA) -> GuardFrame:
     rot = solve_rotations(points, legs, trunk, sword, sw)
     body = jc.forward_kinematics(points, rot)
-    world = jc.place(points, body, jc.Root(0.0, 0.0, z=None, clearance=clearance))
-    shift = _sub(world["pelvis"][0], body["pelvis"][0])
+    low = pc.lowest_contact(points, rot, pc.contacts_for(points))      # the mannequin's soles on the mat (Q2)
+    shift = (-body["pelvis"][0][0], -body["pelvis"][0][1], clearance - low)
+    world = {b: (_add(h, shift), _add(t, shift)) for b, (h, t) in body.items()}
     wq = _world_quats(rot)
     gr = _grip_point(points, wq["hand_r"], world["hand_r"][0], "r")
     gl = _grip_point(points, wq["hand_l"], world["hand_l"][0], "l")

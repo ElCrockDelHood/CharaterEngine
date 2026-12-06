@@ -3,6 +3,8 @@
     python scripts/render_harmonic_review.py                 # -> builds/review/harmonic_review.mp4 (+ .blend, rows)
     python scripts/render_harmonic_review.py --frames 600    # first 10 s only (quick look)
     python scripts/render_harmonic_review.py --blender PATH  # pick the Blender build
+    python scripts/render_harmonic_review.py --body both     # capsules and the artist mannequin side by side
+    python scripts/render_harmonic_review.py --body mannequin --still 1200   # one PNG of frame 1200
 
 The take (``character_engine.pipeline.harmonic_review``): standing rest tired and nervous with gestures, sitting in
 seiza and rising, the five sword guards and back, chudan tired / threatened / nervous, and the breath of three strikes.
@@ -35,6 +37,10 @@ def main(argv=None) -> int:
     ap.add_argument("--blender", default=None)
     ap.add_argument("--frames", type=int, default=0)
     ap.add_argument("--step", type=int, default=2)
+    ap.add_argument("--body", choices=("blocks", "mannequin", "both"), default="blocks")
+    ap.add_argument("--still", type=int, default=None, help="render this frame to a PNG instead of the video")
+    ap.add_argument("--width", type=int, default=1280)
+    ap.add_argument("--height", type=int, default=720)
     a = ap.parse_args(argv)
     OUT.mkdir(parents=True, exist_ok=True)
     data = rows(game_skeleton_points(pose="tpose"))
@@ -51,13 +57,20 @@ def main(argv=None) -> int:
     if exe is None:
         print("Blender not found (set CE_BLENDER or pass --blender)")
         return 1
-    out = OUT / "harmonic_review.mp4"
+    stem = "harmonic_review" if a.body == "blocks" else f"harmonic_review_{a.body}"
+    out = OUT / f"{stem}.mp4"
+    extra = ["--body", a.body, "--width", str(a.width), "--height", str(a.height)]
+    if a.still is not None:
+        out = OUT / f"{stem}_f{a.still}.png"
+        extra += ["--still", out, "--still-frame", str(a.still)]
+    else:
+        extra += ["--blend", OUT / f"{stem}.blend"]
     code, secs, log = run_logged([exe, "-b", "--factory-startup", "--python-exit-code", "1", "--python",
                                   ROOT / "runtime" / "blender" / "ce_review_harmonic.py", "--",
-                                  "--rows", rows_path, "--out", out, "--blend", OUT / "harmonic_review.blend",
-                                  "--step", str(a.step), "--frames", str(a.frames)],
+                                  "--rows", rows_path, "--out", out,
+                                  "--step", str(a.step), "--frames", str(a.frames), *extra],
                                  "render_harmonic_review", env={"CHARACTER_ENGINE_SRC": str(ROOT / "src")}, timeout=3600)
-    print(f"render exit {code} ({secs:.0f} s), video {out}, log {log}")
+    print(f"render exit {code} ({secs:.0f} s), output {out}, log {log}")
     return code
 
 

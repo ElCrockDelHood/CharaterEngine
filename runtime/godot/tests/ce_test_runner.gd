@@ -964,7 +964,7 @@ class Runner extends Node:
 				held = held and g2.clip == "shizentai_idle"
 			# stand -> seiza ends in seiza idle, and gestures there are the seiza ones
 			g2.transition("stand_to_seiza")
-			for i in range(146):
+			for i in range(g2.clip_frames() + 1):
 				g2.step(0.1, 0.1)
 			var seated := g2.posture == "seiza" and g2.clip == "seiza_idle"
 			for i in range(3600):

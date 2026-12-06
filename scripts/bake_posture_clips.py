@@ -50,7 +50,7 @@ def main(argv=None) -> int:
     print(f"wrote {TABLE} ({TABLE.stat().st_size} bytes)")
     for cid, c in table["clips"].items():
         print(f"  {cid:22s} {c['kind']:10s} {c['frames']:4d} f  max step {c['max_joint_step_m'] * 100:.2f} cm/frame"
-              f"  lowest {c['lowest_m'][0] * 100:+.2f}..{c['lowest_m'][1] * 100:+.2f} cm")
+              f"  contact {c['contact_low_m'][0] * 100:+.2f}..{c['contact_low_m'][1] * 100:+.2f} cm")
     exe = find_blender(a.blender)
     if exe is None:
         print("Blender not found (set CE_BLENDER or pass --blender)")

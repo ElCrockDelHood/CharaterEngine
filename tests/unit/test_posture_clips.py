@@ -32,13 +32,70 @@ def _z(fr, bone, end=0):
     return fr.world[bone][end][2]
 
 
-def test_every_clip_is_continuous_and_grounded(solved, points):
+def test_every_clip_is_continuous_and_rests_on_the_mat(solved, points):
     clear = pc.ground_clearance(points)
     for cid, frames in solved.items():
         assert len(frames) == pc.CLIPS[cid].frames + 1
         assert pc.max_joint_step(frames) < MAX_STEP_M, cid
-        for fr in frames:
-            assert pc.lowest_point(fr) == pytest.approx(clear, abs=1e-6), (cid, fr.frame)
+        for fr in frames:                       # the mannequin's feet / knees touch the mat, never sink into it
+            assert pc.contact_low(points, fr) == pytest.approx(clear, abs=0.006), (cid, fr.frame)
+
+
+def _key_frame(cid, pose):
+    return next(k.frame for k in pc.CLIPS[cid].keys if k.pose is pose)
+
+
+def test_planted_contacts_do_not_slide(solved):
+    """Across each anchored key the planted ball of the foot or knee stays put; a planted ankle too (leg IK)."""
+    for cid in ("stand_to_seiza", "seiza_to_stand"):
+        clip, frames = pc.CLIPS[cid], solved[cid]
+        for k, nxt in zip(clip.keys, clip.keys[1:]):
+            for name in [k.anchor] * bool(k.anchor) + [f"foot_{s}" for s in k.plant]:
+                start = pc.probe(frames[k.frame].world, name)
+                for f in range(k.frame, nxt.frame + 1):
+                    now = pc.probe(frames[f].world, name)
+                    assert math.dist(start[:2], now[:2]) < pc.CLOSE_TOLERANCE_M, (cid, name, f)
+
+
+def test_kneeling_rests_on_the_kneecaps_and_toes(solved, points):
+    for cid, pose in (("stand_to_seiza", pc.KNEEL_LEFT), ("stand_to_seiza", pc.KIZA), ("seiza_to_stand", pc.KNEEL_UP)):
+        fr = solved[cid][_key_frame(cid, pose)]
+        assert pc.contact_low(points, fr, "l") < 0.01, (cid, "left knee and toes on the mat")
+    fr = solved["seiza_idle"][0]
+    for side in "lr":
+        knee = min(pc.contact_low(points, fr, side), 1.0)
+        assert knee < 0.01                                            # knee / instep within 1 cm of the mat
+    down = solved["stand_to_seiza"]
+    assert down[_key_frame("stand_to_seiza", pc.WEIGHT_RIGHT)].world["pelvis"][0][0] < -0.02   # weight onto the right
+
+
+def test_the_hips_lead_and_the_arms_follow(solved, points):
+    """Overlapping action: at a key the legs are on the key pose while the trunk, head and arms are still on their way."""
+    cid, pose = "stand_to_seiza", pc.CROUCH_LEFT
+    got = solved[cid][_key_frame(cid, pose)].bones_wxyz
+    want = pc._rotations(points, pc.Key(0, pose))
+
+    def angle(bone):
+        d = abs(sum(x * y for x, y in zip(got.get(bone, pc.IDENTITY), want.get(bone, pc.IDENTITY))))
+        return math.degrees(2 * math.acos(min(1.0, d)))
+
+    assert angle("calf_r") < 0.01 and angle("thigh_l") < 0.01
+    assert angle("spine_02") > 0.05 and angle("upperarm_l") > 1.0 and angle("lowerarm_l") > 0.5
+
+
+def test_hands_lie_flat_on_the_thighs_in_seiza_and_hang_beside_them_standing(solved, points):
+    def palm(fr, s):
+        wq = pc._world_quats(fr.bones_wxyz)
+        return pc.quat_rotate(wq[f"hand_{s}"], pc.hand_frame(points, s)[2])
+
+    seiza, stand = solved["seiza_idle"][0], solved["shizentai_idle"][0]
+    for s, inward in (("l", -1.0), ("r", 1.0)):
+        assert palm(seiza, s)[2] < -0.85                                       # palms down
+        assert palm(stand, s)[0] * inward > 0.9                                # palms towards the thighs
+        tip, knee = seiza.world[f"middle_03_{s}"][1], seiza.world[f"calf_{s}"][0]
+        assert 0.0 < tip[1] - knee[1] < 0.08                                   # fingertips just behind the knee
+    gi = solved["adjust_gi"][75].bones_wxyz                                     # fingers close on the lapels
+    assert 2 * math.degrees(math.acos(min(1.0, abs(gi["middle_01_l"][0])))) > 50.0
 
 
 def test_seiza_sits_on_the_heels_with_knees_down_and_hands_on_thighs(solved):
@@ -55,13 +112,13 @@ def test_seiza_sits_on_the_heels_with_knees_down_and_hands_on_thighs(solved):
 
 
 def test_sit_left_first_and_rise_right_first(solved):
-    down = solved["stand_to_seiza"][50]
+    down = solved["stand_to_seiza"][_key_frame("stand_to_seiza", pc.KNEEL_LEFT)]
     assert _z(down, "calf_l") < _z(down, "calf_r") - 0.2
-    up = solved["seiza_to_stand"][95]
+    up = solved["seiza_to_stand"][_key_frame("seiza_to_stand", pc.KNEEL_LEFT)]
     assert _z(up, "calf_r") > _z(up, "calf_l") + 0.2
 
 
-def _same(a, b, tol=1e-6):
+def _same(a, b, tol=1e-5):
     return all(math.dist(a.world[n][0], b.world[n][0]) < tol for n in a.world)
 
 

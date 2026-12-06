@@ -1,13 +1,16 @@
 """Render the harmonic / posture / sword-guard review take (HARMONIC-001 F5; Decision 98) in Blender.
 
     blender -b --factory-startup --python runtime/blender/ce_review_harmonic.py -- --rows <rows.json> --out <take.mp4> \
-        [--blend <take.blend>] [--step 2] [--width 1280] [--height 720] [--frames N]
+        [--blend <take.blend>] [--step 2] [--width 1280] [--height 720] [--frames N] \
+        [--body blocks|mannequin|both] [--still <frame.png> --still-frame N]
 
 Builds the bare 66-bone CE-GAME-v1 armature at the T-pose points, a block body (one capsule per game bone, the
 ``game_body`` envelope) and the PLACEHOLDER sword on hand_r (grip METACARPAL_3_R, along the grip channel, as
 ``CECharacter.equip_weapon`` mounts it). Keys every frame of ``pipeline.harmonic_review.rows`` (bone rotations, the
 harmonic translations, the grounding, the sword shown only in the guard shots) and renders Workbench to an H.264 MP4 with
-Blender's bundled FFmpeg, a caption per shot. Prints CE_REVIEW lines; exits 1 on failure.
+Blender's bundled FFmpeg, a caption per shot. ``--body mannequin`` skins the artist mannequin (``game_mannequin``, pulido
+Q0) instead of the capsules; ``both`` puts the two side by side (capsules on the right of the frame, the mannequin on the
+left). ``--still`` renders one frame to a PNG instead of the video. Prints CE_REVIEW lines; exits 1 on failure.
 """
 
 import argparse
@@ -25,6 +28,7 @@ from mathutils import Matrix, Quaternion, Vector  # noqa: E402
 
 from character_engine.domain.animation.weapon_guards import KATANA  # noqa: E402
 from character_engine.domain.rigging.game_body import game_body_placements  # noqa: E402
+from character_engine.domain.rigging.game_mannequin import mannequin  # noqa: E402
 from character_engine.export.gltf_game import _game_inputs  # noqa: E402
 from character_engine.infrastructure.blender.addon import game_rig  # noqa: E402
 
@@ -83,6 +87,34 @@ def build_body(arm, points):
         _parent_to_bone(_capsule_mesh(f"CE_Block_{p.name}", p.a, p.b, p.radius_m, skin), arm, p.weight_bone)
 
 
+def build_mannequin(arm, points):
+    """One skinned mesh: every mannequin piece, a vertex group per game bone, an Armature modifier."""
+    verts, faces, groups = [], [], {}
+    for p in mannequin(points):
+        base = len(verts)
+        verts += [Vector(v) for v in p.verts]
+        faces += [tuple(base + i for i in f) for f in p.faces]
+        for i, w in enumerate(p.weights):
+            for bone, x in w:
+                groups.setdefault(bone, []).append((base + i, x))
+    me = bpy.data.meshes.new("CE_Mannequin")
+    me.from_pydata([tuple(v) for v in verts], [], faces)
+    me.update()
+    for poly in me.polygons:
+        poly.use_smooth = True
+    me.materials.append(_mat("CE_Mannequin_Wood", (0.80, 0.64, 0.46, 1.0)))
+    ob = bpy.data.objects.new("CE_Mannequin", me)
+    bpy.context.scene.collection.objects.link(ob)
+    for bone, items in groups.items():
+        vg = ob.vertex_groups.new(name=bone)
+        for i, x in items:
+            vg.add([i], x, "REPLACE")
+    ob.parent = arm
+    mod = ob.modifiers.new("CE_Armature", "ARMATURE")
+    mod.object = arm
+    return ob
+
+
 def build_sword(arm, canonical):
     """Box along the grip channel of the right fist at rest, parented to hand_r (``equip_weapon``'s mount)."""
     c = {b["canonical_name"]: b for b in canonical}
@@ -111,7 +143,7 @@ def build_sword(arm, canonical):
     return parts
 
 
-def key_take(arm, rows):
+def key_take(arm, rows, offset=(0.0, 0.0, 0.0)):
     frame_rest = {b.name: b.matrix_local.to_3x3().to_quaternion() for b in arm.data.bones}
     action = bpy.data.actions.new("CE_Review")
     arm.animation_data_create()
@@ -119,7 +151,7 @@ def key_take(arm, rows):
     prev = {}
     for row in rows:
         f = row["frame"] + 1
-        arm.location = Vector(row["location"])
+        arm.location = Vector(row["location"]) + Vector(offset)
         arm.keyframe_insert("location", frame=f, group="root")
         for pb in arm.pose.bones:
             r = frame_rest[pb.name]
@@ -149,7 +181,7 @@ def key_visibility(objs, rows):
             last = row["sword"]
 
 
-def scene_setup(scene, width, height):
+def scene_setup(scene, width, height, wide=False):
     scene.render.engine = "BLENDER_WORKBENCH"
     sh = scene.display.shading
     sh.light, sh.color_type = "STUDIO", "MATERIAL"
@@ -167,6 +199,8 @@ def scene_setup(scene, width, height):
     scene.collection.objects.link(cam)
     target = Vector((0.0, -0.15, 0.9))
     cam.location = Vector((-2.6, -3.6, 1.35))                     # front-right (the sword side), a little above
+    if wide:
+        cam.location = Vector((-3.1, -4.4, 1.4))
     cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
     scene.camera = cam
     txt = bpy.data.curves.new("CE_Caption", "FONT")
@@ -190,6 +224,9 @@ def main() -> int:
     ap.add_argument("--width", type=int, default=1280)
     ap.add_argument("--height", type=int, default=720)
     ap.add_argument("--frames", type=int, default=0, help="render only the first N frames (0 = all)")
+    ap.add_argument("--body", choices=("blocks", "mannequin", "both"), default="blocks")
+    ap.add_argument("--still", type=Path, default=None, help="render one frame to this PNG instead of the video")
+    ap.add_argument("--still-frame", type=int, default=0)
     a = ap.parse_args(argv)
     rows = json.loads(a.rows.read_text(encoding="utf-8"))
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -197,16 +234,23 @@ def main() -> int:
     scene = ctx.scene
     scene.render.fps = 60
     points, canonical = _game_inputs(None, "tpose", None, None)
-    arm = game_rig.build_game_armature_from_points(ctx, points, "CE_REVIEW")
-    arm.show_in_front = False
-    arm.hide_render = True
-    for pb in arm.pose.bones:
-        pb.rotation_mode = "QUATERNION"
-    build_body(arm, points)
-    sword = build_sword(arm, canonical)
-    key_take(arm, rows)
+    kinds = {"blocks": [("blocks", 0.0)], "mannequin": [("mannequin", 0.0)],
+             "both": [("blocks", 0.6), ("mannequin", -0.6)]}[a.body]
+    sword = []
+    for kind, dx in kinds:
+        arm = game_rig.build_game_armature_from_points(ctx, points, f"CE_REVIEW_{kind}")
+        arm.show_in_front = False
+        arm.hide_render = True
+        for pb in arm.pose.bones:
+            pb.rotation_mode = "QUATERNION"
+        if kind == "blocks":
+            build_body(arm, points)
+        else:
+            build_mannequin(arm, points)
+        sword += build_sword(arm, canonical)
+        key_take(arm, rows, (dx, 0.0, 0.0))
     key_visibility(sword, rows)
-    cap = scene_setup(scene, a.width, a.height)
+    cap = scene_setup(scene, a.width, a.height, wide=a.body == "both")
     captions = [r["caption"] for r in rows]
 
     def on_frame(sc, *_):
@@ -214,6 +258,15 @@ def main() -> int:
         cap.data.body = captions[i]
 
     bpy.app.handlers.frame_change_pre.append(on_frame)
+    if a.still is not None:
+        scene.frame_set(a.still_frame + 1)
+        scene.render.image_settings.file_format = "PNG"
+        a.still.parent.mkdir(parents=True, exist_ok=True)
+        scene.render.filepath = str(a.still)
+        bpy.ops.render.render(write_still=True)
+        ok = a.still.exists()
+        print(f"CE_REVIEW {'OK' if ok else 'FAIL'}: still {a.still} (frame {a.still_frame})")
+        return 0 if ok else 1
     n = len(rows) if a.frames <= 0 else min(a.frames, len(rows))
     scene.frame_start, scene.frame_end, scene.frame_step = 1, n, a.step
     scene.render.fps = round(60 / a.step)

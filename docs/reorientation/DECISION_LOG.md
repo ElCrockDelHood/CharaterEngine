@@ -2180,11 +2180,55 @@ the head is now 3.6 cm.
 
 ---
 
+## 99. POLISH: ARTIST MANNEQUIN BODY, CONTACT-GROUNDED SEIZA TRANSITIONS, HANDS AND FEET
+
+**Context**: After the HARMONIC-001 / judo review video the owner asked for more quality (2026-12-06): a better
+"ragdoll", meaning the block body ("le digo ragdoll al muñeco, el cuerpo de bloques"), better movement, better hands and
+feet, and a coherent crouch with knee, hip and foot movement when sitting down and standing up. Spec doc "Spec — Pulido:
+ragdoll, movimientos, manos y pies" (Q0 mannequin, sitting, Q1 hands, Q2 feet, Q3 movement; Q4 physical ragdoll optional).
+
+**Q0, artist mannequin** (`domain/rigging/game_mannequin.py`, pure): a smoother proxy body for the 66-bone game rig,
+59 closed pieces, 12.7k triangles: tapered limbs with elbow and knee balls, one trunk loft of rounded sections weighted
+pelvis -> spine_03 with 3 cm blend bands, neck, ovoid cranium, jaw, nose; hands with a rounded palm, three tapering
+phalanges per finger on the finger bones and a thumb with its thenar pad; feet with heel, instep, ball and a toe piece on
+`ball_*`, sole flat on the floor at rest. Sizes DERIVED from ANSUR II (men 1.75–1.85 m, n = 1814, ratio x 1.80 m) where
+a measure exists: buttock, waist and chest girths within 1 % (ANSUR's caliper breadth x depth fall short of its tape
+girths, so the girth wins, chest about +17 % on both axes), foot length and breadth within 5 %; the rest ASSUMED. The
+rig's hand is shorter than ANSUR's (172 vs 198 mm): the pieces follow the rig. Blender skins it in the review script
+(`--body mannequin|both`). The Godot body asset is NOT swapped yet: that waits for the owner's look at the video.
+Tests: `test_game_mannequin.py` 6.
+
+**Sitting and rising** (`posture_clips`): sa-za and u-ki rebuilt in 11 and 9 keys (2.8 s each): weight onto the right
+foot, left foot back on a lifted arc, crouch on the right leg, left knee down, right knee beside it, kiza (toes tucked),
+insteps flat left then right (each shin lifts to turn its foot), seiza; rising is the reverse with the right foot first.
+The body now rests on the mannequin's surface (kneecaps, insteps, toes, soles), not on joint centres; anchored contacts
+(ball of the right foot, left knee) do not slide, planted ankles hold by two-bone leg IK and swinging ankles travel on a
+lifted arc; the hips trace the arc the legs make about the anchor. Overlapping action in transitions: spine 2–4 frames,
+head 7, arms 8–11 frames late, caught up by the end. Seiza sits where sa-za lands (the seiza clips carry that offset in
+their root rows), and u-ki closes back to (0, 0) (residual under 3 mm spread over the clip), so idle <-> transition
+joins without a pop and Godot needed no change.
+
+**Q1 hands**: fingers posed in every rest clip (they were never posed): relaxed with palms towards the thighs standing,
+flat on the thighs with palms down in seiza (fingertips just behind the knees), stretched open in the yawn, curled to
+scratch, closed on the lapels for the gi. Guards: tenouchi, little and ring fingers closing hardest, index light, left
+hand firmer than right.
+
+**Q2 feet**: guards stand on the mannequin's soles; lead foot flat, rear heel raised on the ball of the foot with its toes
+flat (both soles within 3 mm of the mat; was: rear foot 0.7 cm in the air).
+
+**Checks**: Python 1538 passed; Godot 88/88 (the seiza check now reads the clip length from the table); Blender bakes
+vs Python worst 0.013 mm (postures) and 0.006 mm (guards); lint clean. Review: `scripts/render_harmonic_review.py --body
+both` (blocks right of frame, mannequin left). All poses and times ASSUMED.
+
+**Date**: 2026-12-06 · **Status**: FINAL for the motion and hands; Q0 body swap in Godot pending the owner's review
+
+---
+
 ## 14. SUMMARY
 
 ### 14.1 Decision Summary
 
-**Total Decisions**: 95 (numbered to 97; 86 is unused and Decision 82 is on branch `physics/cut-blade-dynamics`)
+**Total Decisions**: 97 (numbered to 99; 86 is unused and Decision 82 is on branch `physics/cut-blade-dynamics`)
 **Measured, tolerances pending**: 3 (Decision 63, F2 femur fit; Decision 64, long bones; Decision 66, regions)
 **Proposed Decisions**: 0
 **Final Decisions**: 83 (+4 deferred; Decision 62 superseded by Decision 76; Decision 65 final topology, offset PLACEHOLDER; Decision 67 value ESTIMATE; Decision 68 values ESTIMATE; Decision 69 proxies)

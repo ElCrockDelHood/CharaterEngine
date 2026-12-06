@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from character_engine.domain.animation import posture_clips as pc
 from character_engine.domain.animation import weapon_guards as wg
 from character_engine.export.gltf_game import game_skeleton_points
 
@@ -65,8 +66,22 @@ def test_lead_foot_and_ground(points):
         fl, fr_ = _fwd_up(fr, fr.world["foot_l"][0]), _fwd_up(fr, fr.world["foot_r"][0])
         lead_right = fr_[0] > fl[0]
         assert lead_right == (guard.lead == "right"), gid
-        low = min(min(h[2], t[2]) for b, (h, t) in fr.world.items() if b != "root")
-        assert low == pytest.approx(wg.ground_clearance(points), abs=1e-6)
+        assert pc.contact_low(points, fr) == pytest.approx(wg.ground_clearance(points), abs=1e-6)
+        lead, rear = ("r", "l") if guard.lead == "right" else ("l", "r")
+        assert pc.contact_low(points, fr, lead) < 0.003 and pc.contact_low(points, fr, rear) < 0.003, gid  # both down
+        assert fr.world[f"foot_{rear}"][0][2] > fr.world[f"foot_{lead}"][0][2] + 0.015, gid   # rear heel raised (Q2)
+
+
+def test_tenouchi_closes_little_and_ring_fingers_hardest(points):
+    fr = wg.guard_frame(points, "chudan")
+
+    def bend(bone):
+        q = fr.bones_wxyz.get(bone, (1.0, 0.0, 0.0, 0.0))
+        return math.degrees(2 * math.acos(min(1.0, abs(q[0]))))
+
+    for s in "lr":
+        assert bend(f"pinky_01_{s}") > bend(f"ring_01_{s}") > bend(f"middle_01_{s}") > bend(f"index_01_{s}") > 30.0
+    assert bend("pinky_01_l") > bend("pinky_01_r")                       # the left hand at the pommel grips firmest
 
 
 def test_transitions_join_the_holds_and_are_continuous(solved):
