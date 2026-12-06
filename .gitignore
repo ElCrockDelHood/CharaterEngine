@@ -71,3 +71,17 @@ builds/material_sample/
 builds/reactions/
 # Batch asset export outputs (scripts/batch_export.py)
 builds/exports/batch*/
+# Generated reviews, renders and sample events (rebuilt by their scripts; kept on disk, never committed)
+builds/cavity_events/
+builds/pressure_waves/
+builds/fracture_demo/
+builds/judo/
+builds/judo_godot/
+builds/judo_locomotion/
+builds/judo_video/
+builds/posture_clips/
+builds/weapon_guards/
+builds/review/
+builds/reports/face_heads/
+builds/reports/weapon_clearance/
+builds/reports/quality_tolerances.*
