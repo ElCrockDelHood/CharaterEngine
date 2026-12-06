@@ -4,8 +4,10 @@ Documento de arranque para cualquier hilo nuevo. Leer **solo esto** primero; el 
 
 ## 1. Dónde está todo
 
-- Repo: `C:\DEV\Proyectos\CharaterEngine-20261004T202505Z-1-001\CharaterEngine`, remoto
-  `github.com/ElCrockDelHood/CharaterEngine`.
+- Todo lo exclusivo de CE vive en `C:\DEV\CharacterEngine` (desde 2026-12-06): `repo\` (este repo, remoto
+  `github.com/ElCrockDelHood/CharaterEngine`), `ramas\` (worktrees), `assets\` (descargas externas y `References\`),
+  `toolsace_capture_venv` y `archivo\` (respaldos, bundle de todas las ramas, log de movimientos). El código
+  encuentra `assets\` con `src/character_engine/infrastructure/paths.py`.
 - **Todo está en `main`** (A13–A32, Decisiones 54–78; mezcla por fast-forward del 2026-11-05, autorizada por el dueño). Los
   hilos nuevos y los existentes parten de `main`: `git pull origin main`.
 - Herramientas en `C:\DEV\Tools`: Blender 3.6.23 (referencia), Godot 4.7.2 (tests), UPBGE 0.50 (opcional).
