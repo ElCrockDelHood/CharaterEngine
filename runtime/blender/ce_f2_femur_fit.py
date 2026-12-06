@@ -1,8 +1,8 @@
 """F2 of docs/architecture/ASSET_FITTING_PROPOSAL.md: fit BodyParts3D long bones onto the canonical rig.
 
     blender -b --factory-startup --python runtime/blender/ce_f2_femur_fit.py -- \
-        --bp3d C:/DEV/CharacterEngine/assets/BodyParts3D_4.0/extracted/partof_BP3D_4.0_obj_99 \
-        --out  C:/DEV/CharacterEngine/assets/BodyParts3D_4.0/out [--bones FEMUR,TIBIA,FIBULA,HUMERUS,RADIUS,ULNA]
+        --bp3d C:/DEV/Proyectos/CharacterEngine/assets/BodyParts3D_4.0/extracted/partof_BP3D_4.0_obj_99 \
+        --out  C:/DEV/Proyectos/CharacterEngine/assets/BodyParts3D_4.0/out [--bones FEMUR,TIBIA,FIBULA,HUMERUS,RADIUS,ULNA]
     (or CE_BP3D_DIR / CE_F2_OUT; driven by scripts/f2_femur_fit.py). The file keeps its A19 name; it now fits
     every long bone listed (femur: A19 / Decision 63; all six: A20).
 

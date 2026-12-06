@@ -1,8 +1,8 @@
 """D1-2 — fight mock-up in Workbench (docs/product/DELIVERABLE-1-GRANADEROS-FIGHT.md §3.1).
 
     blender -b --factory-startup --python runtime/blender/ce_fight_mockup.py -- \
-        --anim "C:/DEV/CharacterEngine/assets/descargas/quaternius_ual1/extracted/.../UAL1_Standard.glb" \
-        --reference "C:/DEV/CharacterEngine/assets/Imagenes Para Libertadores, Bocetar y dibujar/<levita sheet>.png"
+        --anim "C:/DEV/Proyectos/CharacterEngine/assets/descargas/quaternius_ual1/extracted/.../UAL1_Standard.glb" \
+        --reference "C:/DEV/Proyectos/CharacterEngine/assets/Imagenes Para Libertadores, Bocetar y dibujar/<levita sheet>.png"
 
 Two canonical 1.80 m skeletons face each other, each with the block dummy (+ collision capsules) and the
 PLACEHOLDER sabre on the right-hand grip socket (blade through the fist, Decision 48). One plays a guard clip, the other an attack clip, both

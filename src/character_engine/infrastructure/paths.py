@@ -2,7 +2,7 @@
 
 Since 2026-12-06 everything that belongs only to Character Engine sits in one folder::
 
-    C:/DEV/CharacterEngine/
+    C:/DEV/Proyectos/CharacterEngine/
         repo/          this repository (main)
         ramas/<name>/  its git worktrees
         assets/        external downloads, each with its REGISTRO_DESCARGA.md

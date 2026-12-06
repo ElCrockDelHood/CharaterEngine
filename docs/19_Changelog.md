@@ -11,7 +11,7 @@ All notable changes to Character Engine. Dates are ISO 8601.
 - Pressure wave behind a wall that holds (Decision 101, A38): `domain/materials/acoustics.py`,
   `domain/physics/pressure_wave.py` (`ce-pressure-wave/1`), `scripts/pressure_wave_demo.py`,
   `runtime/blender/ce_pressure_wave.py`, tests. Opt-in; values ASSUMED / ESTIMATE.
-- `infrastructure/paths.py`: external assets found next to the repo (`C:/DEV/CharacterEngine/assets`), `$CE_ASSETS`
+- `infrastructure/paths.py`: external assets found next to the repo (`C:/DEV/Proyectos/CharacterEngine/assets`), `$CE_ASSETS`
   or the old `C:/DEV/Assets`; local batch specs use `${CE_ASSETS}`.
 
 ### Changed

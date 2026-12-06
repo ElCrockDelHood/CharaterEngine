@@ -1,8 +1,8 @@
 """F2 by regions (A22): the whole BodyParts3D skeleton compared with the canonical one, region by region.
 
     blender -b --factory-startup --python runtime/blender/ce_f2_regions_fit.py -- \
-        --bp3d C:/DEV/CharacterEngine/assets/BodyParts3D_4.0/extracted/partof_BP3D_4.0_obj_99 \
-        --out  C:/DEV/CharacterEngine/assets/BodyParts3D_4.0/out
+        --bp3d C:/DEV/Proyectos/CharacterEngine/assets/BodyParts3D_4.0/extracted/partof_BP3D_4.0_obj_99 \
+        --out  C:/DEV/Proyectos/CharacterEngine/assets/BodyParts3D_4.0/out
     (driven by ``scripts/f2_femur_fit.py --regions``)
 
 Meshes stay out of the repo (Decisions 46, 76): OBJ files, the .blend and the full results JSON stay in ``--out``.

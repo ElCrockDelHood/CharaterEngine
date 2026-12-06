@@ -1,6 +1,6 @@
 """Recompute the ANSUR II ratios used by the skin-envelope proxies (Decision 94) and compare them with the code.
 
-    python scripts/ansur_envelope_ratios.py --csv C:/DEV/CharacterEngine/assets/ANSUR_II/ANSUR_II_MALE_Public.csv
+    python scripts/ansur_envelope_ratios.py --csv C:/DEV/Proyectos/CharacterEngine/assets/ANSUR_II/ANSUR_II_MALE_Public.csv
     python scripts/ansur_envelope_ratios.py --csv ... --check     # exit 1 if domain/assets/envelope.py differs
 
 Men with stature 1.75-1.85 m (the canonical 1.80 m), mean of each measure divided by stature (mm / mm). The CSV stays

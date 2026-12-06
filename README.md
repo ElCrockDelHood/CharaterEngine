@@ -87,7 +87,7 @@ python scripts/engine_tests.py            # Blender -> UPBGE -> Godot suites (ea
 
 ## Folder layout on the baseline PC (since 2026-12-06)
 
-Everything that belongs only to Character Engine lives in `C:\DEV\CharacterEngine`:
+Everything that belongs only to Character Engine lives in `C:\DEV\Proyectos\CharacterEngine`:
 `repo\` (this repository), `ramas\<name>\` (its git worktrees), `assets\` (external downloads, each with its
 `REGISTRO_DESCARGA.md`, never committed; reading material in `assets\References\`), `tools\` (tools used only
 by CE, such as `face_capture_venv`) and `archivo\` (old material kept, not used: backups, git bundles, move logs). Code finds `assets\` through `src/character_engine/infrastructure/paths.py`: `$CE_ASSETS`, then

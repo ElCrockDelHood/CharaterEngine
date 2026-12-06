@@ -4,7 +4,7 @@ Documento de arranque para cualquier hilo nuevo. Leer **solo esto** primero; el 
 
 ## 1. Dónde está todo
 
-- Todo lo exclusivo de CE vive en `C:\DEV\CharacterEngine` (desde 2026-12-06): `repo\` (este repo, remoto
+- Todo lo exclusivo de CE vive en `C:\DEV\Proyectos\CharacterEngine` (desde 2026-12-06): `repo\` (este repo, remoto
   `github.com/ElCrockDelHood/CharaterEngine`), `ramas\` (worktrees), `assets\` (descargas externas y `References\`),
   `toolsace_capture_venv` y `archivo\` (respaldos, bundle de todas las ramas, log de movimientos). El código
   encuentra `assets\` con `src/character_engine/infrastructure/paths.py`.

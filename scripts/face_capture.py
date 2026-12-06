@@ -2,7 +2,7 @@
 
 Runs in its own venv outside the repo (MediaPipe pulls OpenCV, NumPy and Matplotlib; the project venv stays lean):
 
-    C:/DEV/CharacterEngine/tools/face_capture_venv/Scripts/python.exe scripts/face_capture.py --camera 0 --seconds 10 -o take.json
+    C:/DEV/Proyectos/CharacterEngine/tools/face_capture_venv/Scripts/python.exe scripts/face_capture.py --camera 0 --seconds 10 -o take.json
     ... scripts/face_capture.py --video take.mp4 -o take.json
     ... scripts/face_capture.py --images frames_dir -o take.json        # still images, IMAGE mode
 

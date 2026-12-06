@@ -1,8 +1,8 @@
 """Deliverable 1 reaction library: attack clip x defender stance x spacing -> contact -> wound -> reaction.
 
     blender -b --factory-startup --python runtime/blender/ce_reaction_library.py -- \
-        --lib "C:/DEV/CharacterEngine/assets/descargas/quaternius_ual1/.../UAL1_Standard.glb" \
-        --lib "C:/DEV/CharacterEngine/assets/descargas/quaternius_ual2/.../UAL2_Standard.glb"
+        --lib "C:/DEV/Proyectos/CharacterEngine/assets/descargas/quaternius_ual1/.../UAL1_Standard.glb" \
+        --lib "C:/DEV/Proyectos/CharacterEngine/assets/descargas/quaternius_ual2/.../UAL2_Standard.glb"
 
 Builds the two D1-2 fighters (``ce_fight_mockup.py``), then for every attack clip and defender stance found
 in the given glTF animation libraries and every spacing, scans the attack at 4 subframes per frame (schema 6, Decision 56):

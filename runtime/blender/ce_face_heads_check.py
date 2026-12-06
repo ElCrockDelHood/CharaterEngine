@@ -2,7 +2,7 @@
 capture onto them, and render a contact sheet.
 
     blender -b --factory-startup --python runtime/blender/ce_face_heads_check.py -- \
-        --glb-dir C:/DEV/CharacterEngine/assets/ICT-FaceKit/out --out builds/reports/face_heads [--capture file.json] [--no-render]
+        --glb-dir C:/DEV/Proyectos/CharacterEngine/assets/ICT-FaceKit/out --out builds/reports/face_heads [--capture file.json] [--no-render]
 
 Writes ``face_heads_report.json`` (vertex counts, shape-key names per file, capture keying result) and, unless
 ``--no-render``, ``face_heads_sheet.png`` (workbench: rows = styles, columns = poses).

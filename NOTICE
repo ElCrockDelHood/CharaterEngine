@@ -135,7 +135,7 @@ MediaPipe (https://github.com/google-ai-edge/mediapipe, Apache License 2.0, Copy
 MediaPipe Authors): the list of its 52 face-blendshape category names is reproduced in
 src/character_engine/domain/rigging/face_capture.py. Since Decision 97 the capture tool
 scripts/face_capture.py uses the Face Landmarker model (face_landmarker.task, float16 v1) and the
-mediapipe Python package; both stay outside the repository (C:/DEV/CharacterEngine/assets/MediaPipe, with its
+mediapipe Python package; both stay outside the repository (C:/DEV/Proyectos/CharacterEngine/assets/MediaPipe, with its
 REGISTRO_DESCARGA.md, and a separate venv). The model cards (BlazeFace short range, Face Mesh V2,
 Blendshape V2) state "Licensed under Apache License, Version 2.0", read 2026-12-05; they put
 surveillance and identity recognition out of scope, and the tool only measures expressions.
