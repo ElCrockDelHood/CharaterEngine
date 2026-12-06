@@ -2103,6 +2103,21 @@ recommendation, the reading taken is: media guardia = jujutsu **hanmi**; seiza f
 - Tests: `tests/unit/test_stance.py` (15): quadrants at three yaws, left/right symmetry, o-uchi = omote-uchi and o-soto =
   omote-soto, weights, hulls, recognition of every layout.
 
+**F2 in force (amendment 1)** — guard sway, sag and feints (`harmonic.py`, `CEHarmonic`), visual only:
+- The trunk rocks (pitch) and shifts its weight (roll) on a sway phase that rides the breath: one sway per breath when
+  nervous, one per two when composed, slower and up to 60 % larger when tired. Shown fully in `guard`, 60 % in `idle`,
+  50 % in `walk`, not at all while striking or stunned (blend 0.35 s).
+- The arms (and the weapon in the hand) sag up to 12 deg with fatigue over 1.5 s and snap back in 0.08 s when the opponent
+  winds up (`threat`: his startup, or the Sentinel's telegraph).
+- Feints (shoulder twist, tip forward, trunk dip) start at seeded times from an integer hash shared with GDScript: nervous
+  = more often, shorter and bigger; tired = fewer; none under threat or outside the guard.
+- Angles turn the canonical LUMBAR_3 / THORACIC_12 / THORACIC_6 and HUMERUS_L / R; never a leg bone.
+- **F1 fix:** `CEHarmonic` now resolves canonical names through `CECharacter.game_map`, so on CE-GAME-v1 (the arena's
+  rig) the breath really moves `spine_03` and the clavicles; before, it found no `STERNUM` there and moved nothing.
+- Tests: `test_harmonic.py` 18 (sway only in guard, sag and snap, feint frequency and length, continuity, every bone
+  lands on a game bone); Godot replays 6 reference runs (578 samples, difference 1e-14) and the arena turns 11 / moves 3
+  game bones; Souls replays unchanged.
+
 **Date**: 2026-12-05 · **Status**: FINAL (values ESTIMATE / ASSUMED)
 
 ---

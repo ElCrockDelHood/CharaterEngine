@@ -154,6 +154,7 @@ func _install_breathing() -> void:
 		var h := CEHarmonic.new()
 		h.name = "CEHarmonic"
 		h.temperance_base = temperance
+		h.alias = game_map                  # canonical names land on the game bones that carry them
 		h.reset()
 		breathing = h
 	else:

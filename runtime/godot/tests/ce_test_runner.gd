@@ -174,7 +174,7 @@ class Runner extends Node:
 			return [ch.breathing != null and moved > 1e-4 and moved < 0.05 and absf(ch.breathing.last_offset_m) > 0.0,
 					"moved %.4f m, offset %.4f m after 8 frames" % [moved, ch.breathing.last_offset_m]])
 
-		runner.check("CEHarmonic (HARMONIC-001 F1) replays the Python breathing curves", func():
+		runner.check("CEHarmonic (HARMONIC-001 F1-F2) replays the Python breathing, sway and feint curves", func():
 			var doc = JSON.parse_string(FileAccess.get_file_as_string(CEHarmonic.DATA_PATH))
 			var h := CEHarmonic.new()
 			var worst := 0.0
@@ -185,10 +185,15 @@ class Runner extends Node:
 				var k := 0
 				for seg in c["segments"]:
 					for i in range(int(seg[3])):
-						s = h.step(s, seg[0], float(seg[1]), int(seg[2]) if i == 0 else 0)
+						s = h.step(s, seg[0], float(seg[1]), int(seg[2]) if i == 0 else 0, seg.size() > 4 and bool(seg[4]))
 						if k < samples.size() and int(samples[k]["frame"]) == int(s["frame"]):
 							var pose := h.pose_of(s)
+							pose.merge(pose["angles"])
 							for key in samples[k]:
+								if key == "feint":
+									if str(pose[key]) != str(samples[k][key]):
+										worst = 1.0
+									continue
 								var d := absf(float(pose[key]) - float(samples[k][key]))
 								if key == "phase":
 									d = minf(d, 1.0 - d)
@@ -612,11 +617,11 @@ class Runner extends Node:
 			var markers: int = (a2.characters["player"] as CECharacter).wound_markers.size() + (a2.characters["opponent"] as CECharacter).wound_markers.size()
 			var hp = (a2.characters["player"] as CECharacter).breathing
 			var ho = (a2.characters["opponent"] as CECharacter).breathing
-			runner.check("souls arena breathes with the fight (HARMONIC-001 F1): " + sid, func():
-				var ok: bool = hp is CEHarmonic and ho is CEHarmonic and hp.state["frame"] == a2.frames_stepped 						and ho.state["frame"] == a2.frames_stepped and hp.pose["effort"] > 0.0
-				return [ok, "player %.1f/min effort %.2f temperance %.2f; Sentinel %.1f/min effort %.2f temperance %.2f" % [
+			runner.check("souls arena breathes and sways with the fight on the game rig (HARMONIC-001 F1-F2): " + sid, func():
+				var ok: bool = hp is CEHarmonic and ho is CEHarmonic and hp.state["frame"] == a2.frames_stepped 						and ho.state["frame"] == a2.frames_stepped and hp.pose["effort"] > 0.0 						and hp.resolved_counts()[0] > 0 and hp.resolved_counts()[1] > 0
+				return [ok, "player %.1f/min effort %.2f temperance %.2f; Sentinel %.1f/min effort %.2f temperance %.2f; %d moved / %d turned game bones" % [
 						hp.pose["rate_bpm"], hp.pose["effort"], hp.pose["temperance"], ho.pose["rate_bpm"],
-						ho.pose["effort"], ho.pose["temperance"]]])
+						ho.pose["effort"], ho.pose["temperance"], hp.resolved_counts()[0], hp.resolved_counts()[1]]])
 			runner.check("souls arena equals Python: " + sid, func():
 				var diff: Array = []
 				var same := CEGameplayData.deep_equal(got, sc["expected"], diff)

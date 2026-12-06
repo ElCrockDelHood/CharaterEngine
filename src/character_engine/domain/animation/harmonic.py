@@ -68,6 +68,20 @@ class HarmonicParams:
     belly_travel_m: float = 0.010     # PLACEHOLDER
     shoulder_lift_m: float = 0.008    # PLACEHOLDER: clavicles at full chest breathing
     noise_hz: float = 0.13            # PLACEHOLDER: base frequency of the seeded wobble
+    # ---- F2: guard sway, guard drop, feints (all PLACEHOLDER) ----
+    sway_pitch_deg: float = 1.6       # trunk rocking forward / back at full guard
+    sway_roll_deg: float = 1.2        # weight shift shown as a side lean of the trunk
+    sway_fatigue_gain: float = 0.6    # heavier sway when tired
+    sway_fatigue_slow: float = 0.4    # and slower
+    guard_tau_s: float = 0.35         # blend in / out of the guard sway
+    drop_max_deg: float = 12.0        # arms and weapon tip lowered at full fatigue
+    drop_tau_s: float = 1.5           # the guard sags slowly
+    snap_tau_s: float = 0.08          # and snaps back up on a threat
+    feint_every_s: float = 2.5        # mean time between feints at temperance 0.5, no fatigue
+    feint_dur_s: float = 0.35         # length of a feint at temperance 0.5
+    feint_shoulder_deg: float = 6.0   # shoulder fake: trunk twist
+    feint_tip_deg: float = 10.0       # tip forward: arms reach
+    feint_lean_deg: float = 5.0       # dip of the trunk towards the opponent
 
 
 @dataclass(frozen=True)
@@ -75,6 +89,7 @@ class HarmonicInputs:
     state: str = "idle"
     stamina_ratio: float = 1.0        # current / max stamina
     hits_taken: int = 0               # hits received this frame
+    threat: bool = False              # the opponent is winding up an attack: the guard snaps up, no feints
 
 
 @dataclass(frozen=True)
@@ -87,6 +102,14 @@ class HarmonicState:
     fatigue: float = 0.0
     temperance: float = 0.7
     composure: float = 0.7            # temperance as the body shows it: smoothed, drives shape and wobble
+    sway_phase: float = 0.0
+    guard_weight: float = 0.0         # 0 = no guard sway (strikes, stun), 1 = full guard
+    guard_drop: float = 0.0           # 0..1 of drop_max_deg
+    feint_kind: str = ""
+    feint_start: int = -1
+    feint_frames: int = 0
+    feint_amp: float = 0.0
+    next_feint: int = 0               # frame at which the next feint may start
 
 
 @dataclass(frozen=True)
@@ -101,12 +124,15 @@ class HarmonicPose:
     temperance: float
     chest_share: float
     offsets_m: Dict[str, float] = field(default_factory=dict)   # sternum_forward, belly_forward, shoulder_lift
+    angles_deg: Dict[str, float] = field(default_factory=dict)  # F2: trunk_pitch / roll / twist, arms_pitch
+    feint: str = ""                                              # feint playing this frame ("" = none)
 
 
 def new_state(seed: int = 0, temperance: float = 0.7, fatigue: float = 0.0) -> HarmonicState:
     t = _clamp(temperance)
     return HarmonicState(seed=seed, temperance_base=t, temperance=t, composure=t, fatigue=_clamp(fatigue),
-                         phase=_frac(seed * GOLDEN))
+                         phase=_frac(seed * GOLDEN), sway_phase=_frac(seed * SILVER),
+                         next_feint=FPS + int(hash01(seed, 0) * 2 * FPS))
 
 
 def _clamp(x: float, lo: float = 0.0, hi: float = 1.0) -> float:
@@ -124,6 +150,22 @@ def noise(seed: int, t: float, base_hz: float) -> float:
         p = 2.0 * math.pi * _frac(seed * GOLDEN + (i + 1) * SILVER)
         total += math.sin(2.0 * math.pi * base_hz * k * t + p)
     return total / 3.0
+
+
+def hash01(seed: int, n: int) -> float:
+    """Integer hash of (seed, n) in [0, 1): the same in GDScript (products stay below 2**48)."""
+    h = (seed * 1013 + n * 7919 + 12345) & 0xFFFFFFFF
+    h ^= h >> 15
+    h = (h * 40503) & 0xFFFFFFFF
+    h ^= h >> 13
+    h = (h * 40503) & 0xFFFFFFFF
+    h ^= h >> 16
+    return h / 4294967296.0
+
+
+FEINTS = ("shoulder", "tip", "lean")
+# How much of the guard sway each state shows (the strike owns the body in startup / active / recovery).
+GUARD_BY_STATE: Mapping[str, float] = {"guard": 1.0, "idle": 0.6, "walk": 0.5}
 
 
 def breath_fill(phase: float, inhale: float) -> float:
@@ -151,7 +193,37 @@ def step(state: HarmonicState, inputs: HarmonicInputs, p: HarmonicParams = Harmo
     phase = _frac(state.phase + bpm / 60.0 * (1.0 + wobble) * DT)
     new = replace(state, frame=frame, phase=phase, effort=effort, fatigue=fatigue, temperance=temperance,
                   composure=composure)
+    new = _guard_step(new, inputs, bpm, p)
     return new, pose_of(new, p)
+
+
+def _guard_step(s: HarmonicState, inputs: HarmonicInputs, bpm: float, p: HarmonicParams) -> HarmonicState:
+    """F2: the sway rides the breath (one sway per breath when nervous, one per two when composed), slower with
+    fatigue; the guard sags with fatigue and snaps up on a threat; feints come at seeded, irregular times."""
+    target_w = GUARD_BY_STATE.get(inputs.state, 0.0)
+    weight = s.guard_weight + (target_w - s.guard_weight) * (1.0 - math.exp(-DT / p.guard_tau_s))
+    ratio = 1.0 - 0.5 * s.composure
+    sway_phase = _frac(s.sway_phase + bpm / 60.0 * ratio * (1.0 - p.sway_fatigue_slow * s.fatigue) * DT)
+    drop_target = 0.0 if inputs.threat else s.fatigue
+    tau = p.snap_tau_s if drop_target < s.guard_drop else p.drop_tau_s
+    drop = s.guard_drop + (drop_target - s.guard_drop) * (1.0 - math.exp(-DT / tau))
+    kind, start, frames, amp, nxt = s.feint_kind, s.feint_start, s.feint_frames, s.feint_amp, s.next_feint
+    if kind and s.frame - start >= frames:
+        kind = ""
+    if inputs.threat or target_w < 1.0:
+        if kind and inputs.threat:
+            kind = ""                                   # a threat cuts the feint short
+        nxt = max(nxt, s.frame + FPS // 2)
+    elif not kind and s.frame >= nxt:
+        u1, u2, u3 = hash01(s.seed, 3 * s.frame), hash01(s.seed, 3 * s.frame + 1), hash01(s.seed, 3 * s.frame + 2)
+        kind = FEINTS[min(2, int(u1 * 3))]
+        start = s.frame
+        frames = max(6, int(round(p.feint_dur_s * (0.5 + s.composure) * (1.0 + 0.5 * s.fatigue) * FPS)))
+        amp = (1.2 - 0.4 * s.composure) * (1.0 - 0.5 * s.fatigue) * (0.7 + 0.6 * u2)
+        gap = p.feint_every_s * (0.5 + s.composure) * (1.0 + 2.0 * s.fatigue) * (0.6 + 0.8 * u3)
+        nxt = start + frames + int(gap * FPS)
+    return replace(s, sway_phase=sway_phase, guard_weight=weight, guard_drop=drop, feint_kind=kind,
+                   feint_start=start, feint_frames=frames, feint_amp=amp, next_feint=nxt)
 
 
 def pose_of(s: HarmonicState, p: HarmonicParams = HarmonicParams()) -> HarmonicPose:
@@ -168,7 +240,36 @@ def pose_of(s: HarmonicState, p: HarmonicParams = HarmonicParams()) -> HarmonicP
     }
     bpm = p.rest_bpm + (p.effort_bpm - p.rest_bpm) * drive
     return HarmonicPose(frame=s.frame, phase=s.phase, fill=fill, rate_bpm=bpm, depth=depth, effort=s.effort,
-                        fatigue=s.fatigue, temperance=s.temperance, chest_share=chest, offsets_m=offsets)
+                        fatigue=s.fatigue, temperance=s.temperance, chest_share=chest, offsets_m=offsets,
+                        angles_deg=guard_angles(s, p), feint=s.feint_kind)
+
+
+def feint_envelope(s: HarmonicState) -> float:
+    """0..1 bump over the feint (sine half-wave): sharp and short when nervous comes from its length."""
+    if not s.feint_kind or s.feint_frames <= 0:
+        return 0.0
+    t = (s.frame - s.feint_start) / s.feint_frames
+    return math.sin(math.pi * t) if 0.0 <= t <= 1.0 else 0.0
+
+
+def guard_angles(s: HarmonicState, p: HarmonicParams = HarmonicParams()) -> Dict[str, float]:
+    """Additive angles in degrees: trunk pitch (+ forward), roll (+ to the left), twist (+ to the left) and arms pitch
+    (+ = arms and weapon tip lowered)."""
+    heavy = 1.0 + p.sway_fatigue_gain * s.fatigue
+    w = s.guard_weight
+    a = 2.0 * math.pi * s.sway_phase
+    env = feint_envelope(s) * s.feint_amp
+    pitch = w * heavy * p.sway_pitch_deg * math.sin(a)
+    roll = w * heavy * p.sway_roll_deg * math.cos(a)
+    twist = 0.0
+    arms = w * p.drop_max_deg * s.guard_drop
+    if s.feint_kind == "shoulder":
+        twist += p.feint_shoulder_deg * env
+    elif s.feint_kind == "tip":
+        arms -= p.feint_tip_deg * env
+    elif s.feint_kind == "lean":
+        pitch += p.feint_lean_deg * env
+    return {"trunk_pitch": pitch, "trunk_roll": roll, "trunk_twist": twist, "arms_pitch": arms}
 
 
 def run(inputs: Iterable[HarmonicInputs], state: Optional[HarmonicState] = None,
@@ -190,5 +291,16 @@ OFFSET_BONES: Mapping[str, Mapping[str, float]] = {
 }
 
 
+# Which canonical bones each F2 angle turns, and the share of the angle each takes (applied about the skeleton's
+# lateral / vertical axes; a game rig turns the game bone that carries each one).
+ANGLE_BONES: Mapping[str, Mapping[str, float]] = {
+    "trunk_pitch": {"LUMBAR_3": 0.3, "THORACIC_12": 0.4, "THORACIC_6": 0.3},
+    "trunk_roll": {"LUMBAR_3": 0.4, "THORACIC_12": 0.4, "THORACIC_6": 0.2},
+    "trunk_twist": {"LUMBAR_3": 0.2, "THORACIC_12": 0.4, "THORACIC_6": 0.4},
+    "arms_pitch": {"HUMERUS_L": 1.0, "HUMERUS_R": 1.0},
+}
+
+
 def touches_legs() -> bool:
-    return any(b.startswith(LEG_BONE_PREFIXES) for bones in OFFSET_BONES.values() for b in bones)
+    return any(b.startswith(LEG_BONE_PREFIXES) for table in (OFFSET_BONES, ANGLE_BONES)
+               for bones in table.values() for b in bones)

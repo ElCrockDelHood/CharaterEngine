@@ -41,11 +41,12 @@ Every parameter is ESTIMATE or PLACEHOLDER (`HarmonicParams`).
 | Phase | Content | State |
 |---|---|---|
 | F1 | Domain core and variable breathing | **done** (Decision 93) |
-| F2 | Guard sway and feints | next |
+| F2 | Guard sway, guard sag / snap and feints | **done** (Decision 98 amendment 1) |
 | F3 | Strikes that start from the live pose; breath coupled (exhale on impact) | |
 | F4 | Rest gestures (yawn, grooming) and sitting | needs the owner's answers 3–4 |
 | F5 | Blender bake and review video | |
 
 Owner's open questions (doc section 7): visual only or gameplay; temperance fixed or in-fight; sitting type; gesture
 source; belly breathing. F1 takes the recommended answers where it needs one: visual only, temperance = base trait plus hits,
-belly breathing when composed.
+belly breathing when composed. The owner approved both specs in full on 2026-12-05 (Decision 98): sitting = seiza,
+gestures animated in Blender as blocks.

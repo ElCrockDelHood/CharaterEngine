@@ -191,6 +191,11 @@ func _step_harmonic() -> void:
 			var f = combat.fighters[fid]
 			h.state_name = f.state_name()
 			h.stamina_ratio = f.stamina / float(combat.t["stamina_max"])
+			h.threat = false                      # F2: an opponent winding up snaps the guard up
+			for oid in combat.fighters:
+				if oid != fid:
+					var o = combat.fighters[oid]
+					h.threat = h.threat or o.state_name() == "startup" 							or (oid == sentinel.fighter_id and sentinel.phase == "telegraph")
 			h.advance()
 
 
