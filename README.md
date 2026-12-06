@@ -89,8 +89,8 @@ python scripts/engine_tests.py            # Blender -> UPBGE -> Godot suites (ea
 
 Everything that belongs only to Character Engine lives in `C:\DEV\CharacterEngine`:
 `repo\` (this repository), `ramas\<name>\` (its git worktrees), `assets\` (external downloads, each with its
-`REGISTRO_DESCARGA.md`, never committed), `referencias\` (reading material) and `archivo\` (old material kept,
-not used). Code finds `assets\` through `src/character_engine/infrastructure/paths.py`: `$CE_ASSETS`, then
+`REGISTRO_DESCARGA.md`, never committed; reading material in `assets\References\`), `tools\` (tools used only
+by CE, such as `face_capture_venv`) and `archivo\` (old material kept, not used: backups, git bundles, move logs). Code finds `assets\` through `src/character_engine/infrastructure/paths.py`: `$CE_ASSETS`, then
 `assets\` next to the repository or next to `ramas\`, then the old `C:\DEV\Assets`. Local batch specs write
 `${CE_ASSETS}` in clip paths. The engines above are shared with other projects and stay in `C:\DEV\Tools`.
 

@@ -68,7 +68,7 @@ What this folder holds:
      `C:/DEV/CharacterEngine/assets/MediaPipe/REGISTRO_DESCARGA.md`.
    - It runs in its own venv:
 
-         C:/DEV/Tools/face_capture_venv/Scripts/python.exe scripts/face_capture.py --camera 0 --seconds 10 -o take.json
+         C:/DEV/CharacterEngine/tools/face_capture_venv/Scripts/python.exe scripts/face_capture.py --camera 0 --seconds 10 -o take.json
 
    - Frames are not stored and nothing leaves the PC.
    - A loopback test, where MediaPipe reads renders of the posed heads, recovers the posed shapes
