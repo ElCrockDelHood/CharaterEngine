@@ -2,7 +2,7 @@
 capture onto them, and render a contact sheet.
 
     blender -b --factory-startup --python runtime/blender/ce_face_heads_check.py -- \
-        --glb-dir C:/DEV/Assets/ICT-FaceKit/out --out builds/reports/face_heads [--capture file.json] [--no-render]
+        --glb-dir C:/DEV/CharacterEngine/assets/ICT-FaceKit/out --out builds/reports/face_heads [--capture file.json] [--no-render]
 
 Writes ``face_heads_report.json`` (vertex counts, shape-key names per file, capture keying result) and, unless
 ``--no-render``, ``face_heads_sheet.png`` (workbench: rows = styles, columns = poses).
@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 from character_engine.domain.rigging import face_capture as fc  # noqa: E402
+from character_engine.infrastructure.paths import asset  # noqa: E402
 
 POSES = {
     "neutral": {},
@@ -32,7 +33,7 @@ POSES = {
 
 def args():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    out = {"glb_dir": "C:/DEV/Assets/ICT-FaceKit/out", "out": str(ROOT / "builds" / "reports" / "face_heads"),
+    out = {"glb_dir": str(asset("ICT-FaceKit", "out")), "out": str(ROOT / "builds" / "reports" / "face_heads"),
            "capture": None, "render": True, "frames": None}
     i = 0
     while i < len(argv):

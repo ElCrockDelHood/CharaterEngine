@@ -24,12 +24,15 @@ from _logrun import run_logged, utf8_console
 from engine_tests import find_blender
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from character_engine.infrastructure.paths import asset  # noqa: E402
+
 SCRIPT = ROOT / "runtime" / "blender" / "ce_weapon_clearance.py"
 OUT = ROOT / "builds" / "reports" / "weapon_clearance"
-LIBS = [Path(r"C:\DEV\Assets\descargas\quaternius_ual1\extracted\Universal Animation Library[Standard]"
-             r"\Unreal-Godot\UAL1_Standard.glb"),
-        Path(r"C:\DEV\Assets\descargas\quaternius_ual2\extracted\Universal Animation Library 2[Standard]"
-             r"\Unreal-Godot\UAL2_Standard.glb")]
+LIBS = [asset("descargas", "quaternius_ual1", "extracted", "Universal Animation Library[Standard]", "Unreal-Godot",
+              "UAL1_Standard.glb"),
+        asset("descargas", "quaternius_ual2", "extracted", "Universal Animation Library 2[Standard]", "Unreal-Godot",
+              "UAL2_Standard.glb")]
 
 
 def main(argv=None) -> int:

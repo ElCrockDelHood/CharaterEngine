@@ -1,8 +1,8 @@
 # Face heads: realistic and stylized, one topology (Decisions 95, 96 and 97)
 
 The meshes are **not** in this repository (Decision 46). `scripts/build_face_heads.py` builds them from the ICT-FaceKit
-download in `C:/DEV/Assets/ICT-FaceKit/download`, whose `REGISTRO_DESCARGA.md` records the URL, the commit, the SHA-256
-of each file and the Defender scan. The output goes to `C:/DEV/Assets/ICT-FaceKit/out/`.
+download in `C:/DEV/CharacterEngine/assets/ICT-FaceKit/download`, whose `REGISTRO_DESCARGA.md` records the URL, the commit, the SHA-256
+of each file and the Defender scan. The output goes to `C:/DEV/CharacterEngine/assets/ICT-FaceKit/out/`.
 
 | File | Tier | Style | Morph targets | Provenance |
 |------|------|-------|---------------|------------|
@@ -59,13 +59,13 @@ What this folder holds:
 **Engine checks:**
 
     blender -b --factory-startup --python runtime/blender/ce_face_heads_check.py -- [--capture capture.json]
-    godot --headless --path runtime/godot --script res://tools/ce_face_heads_check.gd -- C:/DEV/Assets/ICT-FaceKit/out
+    godot --headless --path runtime/godot --script res://tools/ce_face_heads_check.gd -- C:/DEV/CharacterEngine/assets/ICT-FaceKit/out
 
 ## Expressions: face capture, not hand-made poses
 
 1. A face tracker records the performer: MediaPipe Face Landmarker, on a webcam or on a video.
    - It has been installed since Decision 97: its model cards say Apache 2.0, and the download is registered in
-     `C:/DEV/Assets/MediaPipe/REGISTRO_DESCARGA.md`.
+     `C:/DEV/CharacterEngine/assets/MediaPipe/REGISTRO_DESCARGA.md`.
    - It runs in its own venv:
 
          C:/DEV/Tools/face_capture_venv/Scripts/python.exe scripts/face_capture.py --camera 0 --seconds 10 -o take.json

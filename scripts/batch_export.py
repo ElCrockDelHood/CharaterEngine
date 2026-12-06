@@ -31,6 +31,7 @@ from engine_tests import find_blender, find_godot
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from character_engine.infrastructure.paths import expand  # noqa: E402
 from character_engine.pipeline import batch_export  # noqa: E402
 
 SCRIPT = ROOT / "runtime" / "blender" / "ce_batch_export.py"
@@ -75,6 +76,10 @@ def main(argv=None) -> int:
     utf8_console()
     try:
         spec = batch_export.load_spec(a.spec)
+        for matrix in spec.get("matrices", []) if isinstance(spec, dict) else []:
+            for clip in matrix.get("clips", []):
+                if isinstance(clip, dict) and isinstance(clip.get("path"), str):
+                    clip["path"] = expand(clip["path"])   # ${CE_ASSETS} in local specs
         jobs = batch_export.expand(spec, root=ROOT)
     except (OSError, batch_export.BatchSpecError) as exc:
         print(f"refused: {exc}")

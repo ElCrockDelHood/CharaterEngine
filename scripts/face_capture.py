@@ -6,7 +6,7 @@ Runs in its own venv outside the repo (MediaPipe pulls OpenCV, NumPy and Matplot
     ... scripts/face_capture.py --video take.mp4 -o take.json
     ... scripts/face_capture.py --images frames_dir -o take.json        # still images, IMAGE mode
 
-The model is ``C:/DEV/Assets/MediaPipe/download/face_landmarker.task`` (Apache 2.0, see its REGISTRO_DESCARGA.md).
+The model is ``<CE assets>/MediaPipe/download/face_landmarker.task`` (see ``infrastructure/paths.py``) (Apache 2.0, see its REGISTRO_DESCARGA.md).
 Then key it in Blender: ``runtime/blender/ce_face_heads_check.py -- --capture take.json``. Nothing is sent anywhere;
 frames are not stored, only the 52 scores per frame. MediaPipe's model card puts surveillance and identity recognition
 out of scope; this tool only measures expressions.
@@ -24,8 +24,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from character_engine.domain.rigging.face_capture import MEDIAPIPE_BLENDSHAPES, from_mediapipe  # noqa: E402
+from character_engine.infrastructure.paths import asset  # noqa: E402
 
-MODEL = Path("C:/DEV/Assets/MediaPipe/download/face_landmarker.task")
+MODEL = asset("MediaPipe", "download", "face_landmarker.task")
 
 
 def _scores(result) -> list | None:

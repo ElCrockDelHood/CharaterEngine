@@ -1,11 +1,11 @@
 # Godot 4 check of the face heads (Decision 96): load each GLB at runtime with GLTFDocument and count the blend shapes (game LOD1 since Decision 97).
-#   godot --headless --path runtime/godot --script res://tools/ce_face_heads_check.gd -- C:/DEV/Assets/ICT-FaceKit/out
+#   godot --headless --path runtime/godot --script res://tools/ce_face_heads_check.gd -- <CE assets>/ICT-FaceKit/out
 extends SceneTree
 
 
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
-	var dir := args[0] if args.size() > 0 else "C:/DEV/Assets/ICT-FaceKit/out"
+	var dir := args[0] if args.size() > 0 else _ce_assets_dir().path_join("ICT-FaceKit/out")
 	var report := {}
 	var ok := true
 	for style in ["realistic", "stylized"]:
@@ -39,3 +39,17 @@ func _find_mesh(n: Node) -> MeshInstance3D:
 		if m:
 			return m
 	return null
+
+
+# Character Engine assets folder (same order as src/character_engine/infrastructure/paths.py):
+# $CE_ASSETS, then assets/ next to the repo (or next to ramas/), then the pre-2026-12-06 C:/DEV/Assets.
+func _ce_assets_dir() -> String:
+	var env := OS.get_environment("CE_ASSETS")
+	if env != "":
+		return env
+	var repo := ProjectSettings.globalize_path("res://").path_join("../..").simplify_path()
+	for c in [repo.path_join("../assets"), repo.path_join("../../assets")]:
+		var p: String = c.simplify_path()
+		if DirAccess.dir_exists_absolute(p):
+			return p
+	return "C:/DEV/Assets"

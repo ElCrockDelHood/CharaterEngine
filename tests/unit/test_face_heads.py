@@ -19,10 +19,11 @@ from character_engine.domain.character.templates import load_canonical_bones
 from character_engine.domain.rigging import face_capture as fc
 from character_engine.domain.rigging.face import ARKIT_52, GAME_FACE_SHAPES
 from character_engine.export.morph_glb import read_glb, write_glb
+from character_engine.infrastructure.paths import asset
 
 ROOT = Path(__file__).resolve().parents[2]
 FACE = ROOT / "assets" / "anatomy" / "face"
-GLB_DIR = Path("C:/DEV/Assets/ICT-FaceKit/out")
+GLB_DIR = asset("ICT-FaceKit", "out")
 
 
 @pytest.fixture(scope="module")

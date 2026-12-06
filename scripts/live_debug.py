@@ -25,12 +25,15 @@ import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+from character_engine.infrastructure.paths import asset  # noqa: E402
+
 LIVE = ROOT / "logs" / "live_debug"
 BLENDER = Path(os.environ.get("CE_BLENDER", r"C:\DEV\Tools\Blender\blender.exe"))
-LIBS = [Path(r"C:\DEV\Assets\descargas\quaternius_ual1\extracted\Universal Animation Library[Standard]"
-             r"\Unreal-Godot\UAL1_Standard.glb"),
-        Path(r"C:\DEV\Assets\descargas\quaternius_ual2\extracted\Universal Animation Library 2[Standard]"
-             r"\Unreal-Godot\UAL2_Standard.glb")]
+LIBS = [asset("descargas", "quaternius_ual1", "extracted", "Universal Animation Library[Standard]", "Unreal-Godot",
+              "UAL1_Standard.glb"),
+        asset("descargas", "quaternius_ual2", "extracted", "Universal Animation Library 2[Standard]", "Unreal-Godot",
+              "UAL2_Standard.glb")]
 
 
 def send(cmd: dict, timeout: float) -> dict:

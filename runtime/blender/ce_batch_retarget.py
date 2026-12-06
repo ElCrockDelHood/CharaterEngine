@@ -1,7 +1,7 @@
 """Batch retarget of a glTF animation library onto the canonical armature, run inside Blender 3.6.
 
     blender -b --factory-startup --python runtime/blender/ce_batch_retarget.py -- \
-        --glb "C:/DEV/Assets/descargas/quaternius_ual1/extracted/.../UAL1_Standard.glb" \
+        --glb "C:/DEV/CharacterEngine/assets/descargas/quaternius_ual1/extracted/.../UAL1_Standard.glb" \
         --library ual1 --variant standard --out-dir builds/animations --samples builds/animations/samples/x.json
 
 One process per (library file, variant). The library is imported once (addon ``import_mocap``, bone map

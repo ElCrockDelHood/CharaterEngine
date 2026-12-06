@@ -1,7 +1,7 @@
 """Judge the quality tolerances in force (Decision 89) against the latest measurements.
 
     python scripts/quality_report.py                   # -> builds/reports/quality_tolerances.json / .md
-    python scripts/quality_report.py --a20 C:/DEV/Assets/BodyParts3D_4.0/out/quality/f2_long_bones_fit_results.json
+    python scripts/quality_report.py --a20 C:/DEV/CharacterEngine/assets/BodyParts3D_4.0/out/quality/f2_long_bones_fit_results.json
 
 Reads, never measures: A20 / A22 (``docs/audit``, or a fresh fit result with ``--a20``), the batch retarget report
 (``scripts/retarget_batch.py``), the Blender headless report (``scripts/engine_tests.py blender``) and the Godot perf

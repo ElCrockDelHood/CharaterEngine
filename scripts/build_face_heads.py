@@ -24,9 +24,10 @@ sys.path.insert(0, str(ROOT / "src"))
 from character_engine.domain.assets import face_heads as fh  # noqa: E402
 from character_engine.domain.rigging.face import ARKIT_52, GAME_FACE_SHAPES  # noqa: E402
 from character_engine.export.morph_glb import write_glb  # noqa: E402
+from character_engine.infrastructure.paths import asset  # noqa: E402
 
 CANONICAL = ROOT / "src" / "character_engine" / "data" / "anatomy" / "human_adult_206.json"
-ICT_DEFAULT = Path(r"C:/DEV/Assets/ICT-FaceKit")
+ICT_DEFAULT = asset("ICT-FaceKit")
 OUT_REPO = ROOT / "assets" / "anatomy" / "face"
 TIERS = {"game": ("Q1", GAME_FACE_SHAPES), "cinema": ("Q3", tuple(n for n in ARKIT_52 if n not in fh.MISSING))}
 

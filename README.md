@@ -85,6 +85,15 @@ python scripts/engine_tests.py            # Blender -> UPBGE -> Godot suites (ea
 1.80 m canonical skeleton (first run 2026-09-29 on an Intel HD 620 machine; on the GT 740M baseline
 `blenderplayer.exe` cannot run, Decision 39).
 
+## Folder layout on the baseline PC (since 2026-12-06)
+
+Everything that belongs only to Character Engine lives in `C:\DEV\CharacterEngine`:
+`repo\` (this repository), `ramas\<name>\` (its git worktrees), `assets\` (external downloads, each with its
+`REGISTRO_DESCARGA.md`, never committed), `referencias\` (reading material) and `archivo\` (old material kept,
+not used). Code finds `assets\` through `src/character_engine/infrastructure/paths.py`: `$CE_ASSETS`, then
+`assets\` next to the repository or next to `ramas\`, then the old `C:\DEV\Assets`. Local batch specs write
+`${CE_ASSETS}` in clip paths. The engines above are shared with other projects and stay in `C:\DEV\Tools`.
+
 ## Status
 
 Domain phases A02–A11 audited; canonical stature 1.80 m with Drillis & Contini (1966) joint

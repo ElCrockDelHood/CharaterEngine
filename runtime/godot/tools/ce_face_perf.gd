@@ -80,7 +80,7 @@ func _scenario(sid: String, path: String, count: int, world: Node3D) -> void:
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
-	var dir := args[0] if args.size() > 0 else "C:/DEV/Assets/ICT-FaceKit/out"
+	var dir := args[0] if args.size() > 0 else _ce_assets_dir().path_join("ICT-FaceKit/out")
 	var report := args[1] if args.size() > 1 else ""
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	var world := Node3D.new()
@@ -115,3 +115,17 @@ func _run() -> void:
 		fa.close()
 	print("== face perf done ==")
 	quit(0)
+
+
+# Character Engine assets folder (same order as src/character_engine/infrastructure/paths.py):
+# $CE_ASSETS, then assets/ next to the repo (or next to ramas/), then the pre-2026-12-06 C:/DEV/Assets.
+func _ce_assets_dir() -> String:
+	var env := OS.get_environment("CE_ASSETS")
+	if env != "":
+		return env
+	var repo := ProjectSettings.globalize_path("res://").path_join("../..").simplify_path()
+	for c in [repo.path_join("../assets"), repo.path_join("../../assets")]:
+		var p: String = c.simplify_path()
+		if DirAccess.dir_exists_absolute(p):
+			return p
+	return "C:/DEV/Assets"

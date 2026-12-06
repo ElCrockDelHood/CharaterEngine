@@ -34,10 +34,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from character_engine.domain.animation import clip_qa, leg_quality  # noqa: E402
+from character_engine.infrastructure.paths import asset  # noqa: E402
 
 SCRIPT = ROOT / "runtime" / "blender" / "ce_batch_retarget.py"
 OUT_DIR = ROOT / "builds" / "animations"
-ASSETS = Path("C:/DEV/Assets/descargas")
+ASSETS = asset("descargas")
 LIBRARIES = {
     "ual1": ("quaternius_ual1/extracted/Universal Animation Library[Standard]/Unreal-Godot", "UAL1_Standard"),
     "ual2": ("quaternius_ual2/extracted/Universal Animation Library 2[Standard]/Unreal-Godot", "UAL2_Standard"),

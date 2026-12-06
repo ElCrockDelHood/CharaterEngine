@@ -1,8 +1,8 @@
 """F2 long-bone fit driver: runs runtime/blender/ce_f2_femur_fit.py in Blender 3.6 headless and writes the numeric
 summary docs/audit/A20_F2_LONG_BONES_FIT.json (no geometry, no anchor coordinates).
 
-    python scripts/f2_femur_fit.py --bp3d C:/DEV/Assets/BodyParts3D_4.0/extracted/partof_BP3D_4.0_obj_99 \
-        --out C:/DEV/Assets/BodyParts3D_4.0/out [--bones FEMUR,TIBIA,...] [--blender ...] [--no-summary]
+    python scripts/f2_femur_fit.py --bp3d C:/DEV/CharacterEngine/assets/BodyParts3D_4.0/extracted/partof_BP3D_4.0_obj_99 \
+        --out C:/DEV/CharacterEngine/assets/BodyParts3D_4.0/out [--bones FEMUR,TIBIA,...] [--blender ...] [--no-summary]
     python scripts/f2_femur_fit.py --regions --bp3d ... --out ...   # whole skeleton by regions -> A22 summary
 
 Default: all six long bones (FEMUR, TIBIA, FIBULA, HUMERUS, RADIUS, ULNA), left and right. The summary also compares
