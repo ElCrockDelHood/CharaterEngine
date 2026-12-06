@@ -2084,6 +2084,29 @@ items):
 
 ---
 
+## 98. HARMONIC-001 AND THE JUDO POSITIONS SPEC APPROVED IN FULL; P1 POSITIONS AND ENTRY DIRECTIONS IN FORCE
+
+**Decision** (owner, 2026-12-05, "Ok todo lo de los dos artefactos", on the Claude docs "Spec — Movimiento armónico" and
+"Spec — Lucha Judo/Jujutsu"): both specs are approved with every recommendation in them. Where a question had no
+recommendation, the reading taken is: media guardia = jujutsu **hanmi**; seiza for salute and rest (suwari-waza later);
+**sitting = seiza** (it serves both specs); rest gestures animated in Blender as blocks (no downloads).
+
+**P1 in force** — `domain/animation/stance.py`, what the throws side consumes per fighter and frame:
+- `position_id`: `kneeling.seiza`, `standing.shizentai` (+ `_migi`, `_hidari`), `standing.jigotai`, `standing.hanmi`,
+  `in_transition`; same `standing.` namespace as `judo_locomotion.POSITION_ID`. Layouts (spread / shoulder width, lead foot,
+  pelvis turn, knee bend, pelvis height, weight on the lead) ESTIMATE from Hamada 2013, hanmi ASSUMED.
+- `Facing` (canonical XY, yaw 0 = facing -Y, + to the left), `FootPose` (heel, toe, planted, weight) laid out
+  (`feet_for`) or read from a posed body (`feet_from_points`, contact within 3 cm as `clip_qa`).
+- `relative_direction`: omote / ura (front / back of the other's frontal plane), uchi / soto (inside / outside the strip
+  between his feet), side, bearing, distance; `kuzushi_vector` maps `physics.judo.KUZUSHI_DIRECTIONS` to world;
+  `support_polygon`, `free_foot`, `position_of` (names a posed body's position or `in_transition`).
+- Tests: `tests/unit/test_stance.py` (15): quadrants at three yaws, left/right symmetry, o-uchi = omote-uchi and o-soto =
+  omote-soto, weights, hulls, recognition of every layout.
+
+**Date**: 2026-12-05 · **Status**: FINAL (values ESTIMATE / ASSUMED)
+
+---
+
 ## 14. SUMMARY
 
 ### 14.1 Decision Summary
