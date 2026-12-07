@@ -2274,17 +2274,33 @@ spalling, short pulses (blast, a ball on a plate), reflections, bowel gas. No so
 
 ---
 
+## 102. A39 — JUDO FEET PLANTED ON THE MAT (STAGE 1 OF FEET AND ABSORPTION)
+
+**Decision** (owner, 2026-12-06: "me interesa que los pies y la interacción con el plano suelo sean de calidad excelente", then
+"ok arranca" on the staged plan): the judo clips get a pass over their solved frames, `domain/animation/judo_feet.py`
+(`plant_feet`, on by `judo_clips.FOOT_PLANT`). A standing foot on the mat holds its ball (the pivot point) on one point; a foot that
+must reach a new key position slides there in suri-ashi (heel up, ball and toes on the mat, one foot after the other); a stride
+over 40 cm skims at most 3 cm; an out-of-reach leg rolls onto the ball. Reaping, sweeping and hooked legs, and bodies that are not
+standing, are left as authored; a frame where a planted leg would go into a body is re-planned around. Head, hands and pelvis do
+not move. Values ASSUMED, the step height an ESTIMATE from the owner's internal reference study. Stages 2–5 (two stances, absorption
+and falls, footwork per throw, migi / hidari) stay PROPOSED in `docs/architecture/JUDO_FEET_GROUND_PROPOSAL.md`. Evidence:
+`docs/audit/A39_JUDO_FEET.md`. Tests: `tests/unit/test_judo_feet.py`.
+
+**Date**: 2026-12-06 · **Status**: FINAL (values ASSUMED / ESTIMATE, reversible: `FOOT_PLANT = False` restores the old frames)
+
+---
+
 ## 14. SUMMARY
 
 ### 14.1 Decision Summary
 
-**Total Decisions**: 99 (numbered to 101; 86 is unused and Decision 82 is on branch `physics/cut-blade-dynamics`)
+**Total Decisions**: 100 (numbered to 102; 86 is unused and Decision 82 is on branch `physics/cut-blade-dynamics`)
 **Measured, tolerances pending**: 3 (Decision 63, F2 femur fit; Decision 64, long bones; Decision 66, regions)
 **Proposed Decisions**: 0
-**Final Decisions**: 85 (+4 deferred; Decision 62 superseded by Decision 76; Decision 65 final topology, offset PLACEHOLDER; Decision 67 value ESTIMATE; Decision 68 values ESTIMATE; Decision 69 proxies)
+**Final Decisions**: 86 (+4 deferred; Decision 62 superseded by Decision 76; Decision 65 final topology, offset PLACEHOLDER; Decision 67 value ESTIMATE; Decision 68 values ESTIMATE; Decision 69 proxies)
 **Open Decisions**: 0 (Decision 17 closed by Decision 33 on 2026-10-24)
 **Deferred Decisions**: 4 (Decisions 29–32, numeric policies NP-003…NP-006)
-**Reversible Decisions**: 10 (base stature value; tissue/wound estimate values; material values; blunt crush and garment values; effective-mass values; head-kinematics / stagger values; per-move striker values; fracture fragment values; cavitation values; pressure-wave values)
+**Reversible Decisions**: 11 (base stature value; tissue/wound estimate values; material values; blunt crush and garment values; effective-mass values; head-kinematics / stagger values; per-move striker values; fracture fragment values; cavitation values; pressure-wave values; judo feet values)
 **Critical Decisions**: 6 (Source of Truth, Architecture Direction, Backend Priority, Provenance System, Mesh Generation, Data Invention Rule)
 
 ### 14.2 Decision Impact

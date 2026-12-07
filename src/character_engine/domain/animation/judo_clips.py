@@ -674,6 +674,7 @@ SMOOTH_PASSES = 0
 IN_BETWEEN_ROUNDS = 10
 GENTLE_IN_BETWEENS = False
 CARRY = True
+FOOT_PLANT = True                   # stage 1 of JUDO_FEET_GROUND_PROPOSAL: planted feet hold, step in suri-ashi (judo_feet)
 
 
 def _fighter_state(points: Points, world: Points, pose: Pose):
@@ -734,6 +735,10 @@ def _solve_frames(points: Points, clip: ThrowClip) -> List[SolvedKey]:
         if smoothed is frames:
             break
         frames = smoothed
+    if FOOT_PLANT:
+        from .judo_feet import plant_feet
+
+        frames = plant_feet(points, clip, frames)
     return frames
 
 
