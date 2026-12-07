@@ -210,6 +210,23 @@ def test_every_frame_is_solved_and_keys_are_kept(points, seoi_frames):
                     assert getattr(s, who)[bone][i] == pytest.approx(getattr(keyed[s.frame], who)[bone][i])
 
 
+def test_ukemi_hand_reaches_the_mat_first_and_the_fall_brakes_without_a_shove(seoi_frames):
+    from character_engine.domain.animation.judo_clips import FINGER_RADIUS_M, _arm_low
+
+    clip, frames, _ = seoi_frames
+    landing = next(k.frame for k in clip.keys if k.phase == "landing")
+    fall = next(k.frame for k in clip.keys if k.phase == "fall")
+    by = {s.frame: s for s in frames}
+    side = "l" if _arm_low(by[landing].uke, "l") <= _arm_low(by[landing].uke, "r") else "r"
+    hand = next(f for f in range(fall, landing + 1) if _arm_low(by[f].uke, side) <= FINGER_RADIUS_M + 0.005)
+    rest = by[landing].uke["pelvis"][0][2]
+    trunk = next(f for f in range(fall, landing + 1) if by[f].uke["pelvis"][0][2] <= rest + 0.02)
+    assert hand < trunk <= landing, (hand, trunk, landing)              # the slap first (yoko ukemi, de-ashi-barai)
+    pel = [by[f].uke["pelvis"][0] for f in range(fall, landing + 1)]
+    speed = [math.dist(a, b) for a, b in zip(pel, pel[1:])]
+    assert speed[-4] > speed[-3] > speed[-2] > speed[-1] < 0.25 * max(speed), speed   # brakes in 4 frames, no shove
+
+
 def test_in_betweens_stay_above_the_mat_and_keep_the_grips(seoi_frames):
     _, frames, _ = seoi_frames
     for s in frames:

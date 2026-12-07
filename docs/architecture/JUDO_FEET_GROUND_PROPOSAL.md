@@ -102,7 +102,7 @@ Verification: per clip, knees, pelvis ratio, ankle width and front-foot advance 
 (inside the ranges above); frame 0 identical to before (hand-off); feet: no slide while planted, no frame with both
 feet of a standing fighter off the mat, the stage 1 audit numbers not worse; clearance (bodies apart, knees in range).
 
-## 6. Stage 3 — absorption (specification; implemented, A40)
+## 6. Stage 3 — absorption (specification; implemented, A40; slap first and no shove, A41)
 
 Reference (study section 14.1, ESTIMATE): uke's hip stops in 40–80 ms on the mat; the slapping arm reaches the mat
 before the trunk; the chin stays tucked. The clips used smoothstep for every in-between, so uke slowed to a stop in the
@@ -120,6 +120,23 @@ air at the `fall` key and then floated down to the `landing` key, arriving at ze
   the trunk). Now a lying body keeps each bone its own block-body radius off the mat, capped at the clearance (pelvis
   and spine still 11 cm; forearm 4 cm, hand 1.8 cm, fingers 1 cm, thigh 8 cm, calf 5.5 cm), and `LYING`'s left arm
   goes out at about 40° from the body, palm to the mat: the hand lands at 4 cm (axis), resting on the mat.
+* **The slap goes past its resting place** (added after A40: with the arm only running ahead, hand and trunk still
+  touched on the same frame, because the arm's resting place is above the mat by as much as the trunk's). In the last
+  `SLAP_FRAMES` (3) frames before the landing key, the slapping arm (the one lying lower at the landing key, so the
+  mirror is covered) bends toward the mat past its pose, by just enough for the hand to touch the mat (finger radius)
+  while the trunk is still above its landing height; at the landing key it is back at rest. The amount is found per
+  frame from two solves (no overshoot and the full overshoot `SLAP_REACH`, the arm direction plus 1.2 of the body's
+  down direction, ASSUMED), on the in-between as it leaves the clearance pass, so nothing after it lifts the arm
+  again and no hand goes under the mat to lift the body. A hand that is still high comes down at most `SLAP_STEP_M`
+  (0.15 m, 9 m/s, ASSUMED) a frame over the 3 frames before those (de-ashi's crossed arm: 31 → 16 → 1 cm), so it
+  does not snap to the mat in one frame.
+* **No shove at contact**: an in-between that the clearance pass has to fix may no longer move uke off its own path
+  for free (`HOME_IN_BETWEEN_M` = 0 in uke's fall, kake → fall → landing; keys and the other in-betweens keep 6 cm): with 6 cm free, the pass moved uke's whole body 9 cm sideways
+  for one frame before the contact instead of turning a leg, which showed as a 6–9 m/s spike in the brake.
+* **De-ashi-barai (yoko ukemi)**: the bottom (right) arm crosses in front of the body in the air and slaps out to the
+  mat at contact, about 45° from the body and 12 % toward the mat (steeper propped the body up on it, along the body
+  it slapped where tori's foot stands); the top (left) arm goes out to the side and up in the air, clear of tori.
+* **The slap gives way to tori**: a bend that would put the hand deeper into tori than it already is is not taken.
 * Tori keeps smoothstep (follows through and settles on the grip); the landing → osaekomi segments are unchanged.
 * Not in this stage: the 1–2 cm bounce after contact (left out: a bounce under the clearance pass could send a bone
   into the mat), the bamboo load and knee yield on tori's steps (stage 4 footwork).
@@ -157,7 +174,7 @@ Verification: per clip, contact sheet of the keys (`scripts/judo_contact_sheet.p
 apart and heels up at the loaded key, heels down at kake; ko-uchi: tori's right foot within 5 cm of uke's right heel at
 the hook keys, uke falls backward; every clip: stage 1–3 checks and clearance as before.
 
-## 8. Stage 5 — migi and hidari (specification; implemented except kenka-yotsu entries, A40)
+## 8. Stage 5 — migi and hidari (specification; implemented, A40; kenka-yotsu o-uchi and guard change, A41)
 
 Owner, 2026-12-06: "migi y hidari"; "los agarres los luchamos cambiando la posición ai-yotsu y kenka-yotsu".
 
@@ -172,8 +189,24 @@ Owner, 2026-12-06: "migi y hidari"; "los agarres los luchamos cambiando la posic
   migi against hidari is **kenka-yotsu**. `judo_clips.yotsu(a, b)` names the pairing; `throw_clip(throw_id, side)`
   picks the clip for tori's side when both share it.
 * **Kenka-yotsu throws**: the entries change (Wolf, study section 7: o-uchi in kenka-yotsu loads uke's weight onto
-  the back leg first), so they are clips of their own: specified here, **not built in this stage**; the grip fight that
-  changes the pairing with suri-ashi steps (study 14.3 C, item 13) likewise.
+  the back leg first), so they are clips of their own, in their own table `KENKA_CLIPS` (tori migi, uke hidari;
+  `hidari()` of one gives tori hidari against uke migi). They are not in `JUDO_CLIPS`, so the Godot throw table and
+  arena keep the ai-yotsu clips until the arena picks a clip by both fighters' sides.
+  * **Uke hidari in a migi clip**: uke's pose, grips, swing and tilt are mirrored about uke's own sagittal plane
+    (bone names swap, the left component changes sign), uke's place stays. `HIDARI_SHIZENTAI` is the mirror of
+    `MIGI_SHIZENTAI`. Uke's grips: left hand on tori's right lapel, right hand on tori's left sleeve (the mirror of
+    `UKE_GRIPS`); tori's grips do not change (right hand on uke's left lapel, left hand on uke's right sleeve).
+  * **Settle**: the settle key of a kenka clip puts tori in migi-shizentai and uke in hidari-shizentai, so the two
+    forward feet (tori's right, uke's left) face each other on the same side.
+  * **`o_uchi_gari` in kenka-yotsu** (study section 7, Wolf): tori steps into the triangle (right foot forward between
+    uke's feet) and, all at once, loads uke's weight onto uke's back (right) leg: sleeve hand down, lapel hand up a
+    little, pushing toward uke's head; uke leans back with the right knee bent and the left foot light. Uke's weight
+    comes back onto the left leg; tori reaps the left leg as it lands, from the inside, low (the same reap, drive,
+    fall and landing as the ai-yotsu clip). ASSUMED: the load lasts 5 authored frames, the return 5.
+  * **Guard change** `kumikata_kenka` (study 14.3 C, items 12-13): from ai-yotsu migi, uke releases, steps (suri-ashi)
+    so that the left foot goes forward, and grips again in hidari; tori keeps the grips. Ends in kenka-yotsu.
+  * `throw_clip(throw_id, side, uke_side=side)` gives the kenka clip when the sides differ; a throw without a kenka
+    clip raises (o-uchi is the only one with a source; the others wait for the owner's study).
 
 Verification: mirror of a mirror is the clip itself; mirrored key solves match the mirrored migi solves (bone points
 within 1 mm, grips the same ids on the other side); `CharacterParameters()` defaults to migi.

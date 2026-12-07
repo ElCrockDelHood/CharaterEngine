@@ -257,3 +257,55 @@ def test_hidari_is_the_mirror_and_mirrors_back(points):
         assert sorted(a.grips.values()) == sorted(b.grips.values())
     assert yotsu("migi", "migi") == yotsu("hidari", "hidari") == "ai-yotsu" and yotsu("migi", "hidari") == "kenka-yotsu"
     assert CharacterParameters(stature_m=1.8).judo_side == "migi"
+
+
+def _front_foot_and_share(uke):
+    """Uke faces +y (toward tori): which foot is ahead, and where the pelvis sits between the feet (0 right, 1 left)."""
+    fl, fr, pel = uke["foot_l"][0], uke["foot_r"][0], uke["pelvis"][0]
+    return ("l" if fl[1] > fr[1] else "r"), (pel[1] - fr[1]) / (fl[1] - fr[1])
+
+
+def test_kenka_yotsu_o_uchi_loads_the_back_leg_then_reaps_the_front(points):
+    from character_engine.domain.animation.judo_clips import (
+        CLEAR_M,
+        HIDARI_SHIZENTAI,
+        KENKA_CLIPS,
+        MIGI_SHIZENTAI,
+        _mirror_pose,
+        clear_clip_keys,
+        hidari,
+        overlaps,
+        throw_clip,
+    )
+
+    assert _mirror_pose(HIDARI_SHIZENTAI) == MIGI_SHIZENTAI
+    clip = throw_clip("o_uchi_gari", "migi", "hidari")
+    assert clip is KENKA_CLIPS["o_uchi_gari"] and clip.throw_id == "o_uchi_gari_kenka"
+    assert throw_clip("o_uchi_gari", "hidari", "migi").throw_id == "o_uchi_gari_kenka_hidari"
+    assert hidari(hidari(clip)) == clip
+    with pytest.raises(ValueError):
+        throw_clip("seoi_nage", "migi", "hidari")                     # no kenka entry without a source yet
+    solved = clear_clip_keys(points, clip)
+    for key, s in solved:
+        found = overlaps(key, s)
+        assert (found[0][2].depth_m if found else 0.0) <= 2 * CLEAR_M, (s.frame, found[:1])
+        assert min(min(h[2], t[2]) for w in (s.tori, s.uke) for b, (h, t) in w.items() if b != "root") > -1e-6
+    by_phase = [(k.phase, s) for k, s in solved]
+    settle = by_phase[1][1]
+    assert _front_foot_and_share(settle.uke)[0] == "l"                # hidari: the left foot forward
+    assert {g for g in settle.grips.values()} == {"sode", "eri"} and len(settle.grips) == 4
+    kuzushi = [s for p, s in by_phase if p == "kuzushi"]
+    loaded, back = _front_foot_and_share(kuzushi[0].uke)[1], _front_foot_and_share(kuzushi[1].uke)[1]
+    assert loaded < 0.3 < 0.5 < back                                  # onto the back leg, then the weight comes back
+    reap = next(s for k, s in solved if "leg_r" in k.tori.reach)
+    assert reap.miss_m["tori.leg_r"] < 0.03                           # the reap takes the (front) left calf
+
+
+def test_guard_change_ends_in_kenka_yotsu(points):
+    from character_engine.domain.animation.judo_clips import KENKA_CLIPS, clear_clip_keys
+
+    solved = clear_clip_keys(points, KENKA_CLIPS["kumikata_kenka"])
+    assert _front_foot_and_share(solved[1][1].uke)[0] == "r"         # settled ai-yotsu migi
+    end = solved[-1][1]
+    assert _front_foot_and_share(end.uke)[0] == "l" and len(end.grips) == 4
+    assert {k for k in end.grips} == {"tori.arm_l", "tori.arm_r", "uke.arm_l", "uke.arm_r"}

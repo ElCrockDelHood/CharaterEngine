@@ -2306,17 +2306,33 @@ entries are specified, not built. Values ASSUMED / ESTIMATE (Kodokan measurement
 
 ---
 
+## 104. A41 — UKEMI SLAP FIRST, NO SHOVE AT CONTACT, KENKA-YOTSU ENTRIES
+
+**Decision** (owner, 2026-12-07: "segui adelante" on A40's open items): in the last 3 frames before the landing key uke's
+slapping arm (the lower one at the landing) bends past its pose toward the mat, by just enough for the hand to touch it
+(bracketed search, never under the mat), so the hand lands 1–2 frames before the trunk in every throw; an in-between that
+the clearance pass fixes gets no free move off its own path (`HOME_IN_BETWEEN_M = 0`, keys keep 6 cm), which removes the
+9 cm sideways shove before contact; de-ashi-barai's bottom arm crosses the body in the air and slaps out to the mat (yoko
+ukemi); kenka-yotsu clips live in `KENKA_CLIPS` (`o_uchi_gari_kenka` from the owner's study: load the back leg, reap when
+the weight comes back; `kumikata_kenka`, the guard change), reached through `throw_clip(throw_id, side, uke_side)`; other
+throws' kenka entries wait for a source. Values ASSUMED. Evidence: `docs/audit/A41_JUDO_UKEMI_SLAP_KENKA_YOTSU.md`. Tests:
+`tests/unit/test_judo.py`, `tests/unit/test_judo_feet.py`.
+
+**Date**: 2026-12-07 · **Status**: FINAL (values ASSUMED, reversible: `SLAP = False`, `HOME_IN_BETWEEN_M`, the poses)
+
+---
+
 ## 14. SUMMARY
 
 ### 14.1 Decision Summary
 
-**Total Decisions**: 101 (numbered to 103; 86 is unused and Decision 82 is on branch `physics/cut-blade-dynamics`)
+**Total Decisions**: 102 (numbered to 104; 86 is unused and Decision 82 is on branch `physics/cut-blade-dynamics`)
 **Measured, tolerances pending**: 3 (Decision 63, F2 femur fit; Decision 64, long bones; Decision 66, regions)
 **Proposed Decisions**: 0
-**Final Decisions**: 87 (+4 deferred; Decision 62 superseded by Decision 76; Decision 65 final topology, offset PLACEHOLDER; Decision 67 value ESTIMATE; Decision 68 values ESTIMATE; Decision 69 proxies)
+**Final Decisions**: 88 (+4 deferred; Decision 62 superseded by Decision 76; Decision 65 final topology, offset PLACEHOLDER; Decision 67 value ESTIMATE; Decision 68 values ESTIMATE; Decision 69 proxies)
 **Open Decisions**: 0 (Decision 17 closed by Decision 33 on 2026-10-24)
 **Deferred Decisions**: 4 (Decisions 29–32, numeric policies NP-003…NP-006)
-**Reversible Decisions**: 12 (base stature value; tissue/wound estimate values; material values; blunt crush and garment values; effective-mass values; head-kinematics / stagger values; per-move striker values; fracture fragment values; cavitation values; pressure-wave values; judo feet values; judo stances / falls / footwork values)
+**Reversible Decisions**: 13 (base stature value; tissue/wound estimate values; material values; blunt crush and garment values; effective-mass values; head-kinematics / stagger values; per-move striker values; fracture fragment values; cavitation values; pressure-wave values; judo feet values; judo stances / falls / footwork values; judo ukemi slap / kenka-yotsu values)
 **Critical Decisions**: 6 (Source of Truth, Architecture Direction, Backend Priority, Provenance System, Mesh Generation, Data Invention Rule)
 
 ### 14.2 Decision Impact

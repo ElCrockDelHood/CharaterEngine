@@ -77,5 +77,6 @@ kenka-yotsu: specified, not built.
 
 ## Not done
 
-Godot and Blender bakes were not regenerated (ko-uchi has no baked clip yet); kenka-yotsu throws; the 1–2 cm bounce after
-contact; the sideways shove at the contact; the arm slapping before the trunk.
+The Blender contact sheets were not regenerated (the Godot table and GLB were, with ko-uchi on key 6); the 1–2 cm bounce
+after contact. Done later in A41: the arm slapping before the trunk, the sideways shove at the contact, kenka-yotsu
+o-uchi-gari and the guard change.
