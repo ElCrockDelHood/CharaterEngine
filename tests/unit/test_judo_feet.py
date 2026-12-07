@@ -144,3 +144,116 @@ def test_de_ashi_barai_feet_hold_before_the_throw(de_ashi):
                     prev = None
             # before stage 1 these feet slid 43-91 cm while flat on the mat (A39); the swept leg still slides
             assert total < 0.15, (who, s, total)
+
+
+# ---- stage 2: two stances ----------------------------------------------------------------------------------------
+
+def _stance(points, pose):
+    """Knees (deg), ankles apart / leg length, pelvis / standing pelvis, right ankle ahead / standing pelvis."""
+    w = place(points, forward_kinematics(points, pose_rotations(points, pose)), Root())
+
+    def knee(s):
+        h, k, a = w[f"thigh_{s}"][0], w[f"calf_{s}"][0], w[f"calf_{s}"][1]
+        u, t = [h[i] - k[i] for i in range(3)], [a[i] - k[i] for i in range(3)]
+        return math.degrees(math.acos(sum(x * y for x, y in zip(u, t)) / math.dist(h, k) / math.dist(a, k)))
+    leg = math.dist(*points["thigh_l"]) + math.dist(*points["calf_l"])
+    al, ar = w["calf_l"][1], w["calf_r"][1]
+    hip = points["pelvis"][0][2]
+    return knee("l"), knee("r"), math.dist(al[:2], ar[:2]) / leg, w["pelvis"][0][2] / hip, (al[1] - ar[1]) / hip
+
+
+def test_migi_shizentai_is_in_the_kodokan_guard_ranges(points):
+    from character_engine.domain.animation.judo_clips import MIGI_SHIZENTAI
+    kl, kr, width, hip, ahead = _stance(points, MIGI_SHIZENTAI)
+    assert 150 <= kl <= 165 and 150 <= kr <= 165
+    assert 0.40 <= width <= 0.50 and 0.93 <= hip <= 0.97 and 0.20 <= ahead <= 0.30     # right (lapel-side) foot ahead
+    jkl, _, jwidth, jhip, jahead = _stance(points, STAND)
+    assert jkl < kl - 15 and jwidth > width and jhip < hip and abs(jahead) < 0.01       # jigotai: lower, wider, square
+
+
+def test_throws_hand_off_in_jigotai_and_settle_into_shizentai():
+    from character_engine.domain.animation.judo_clips import MIGI_SHIZENTAI, SETTLE_FRAME, TIME_SCALE
+    for tid, clip in JUDO_CLIPS.items():
+        first, settle = clip.keys[0], clip.keys[1]
+        assert first.frame == 0 and first.tori.pose == STAND and first.uke.pose == STAND, tid   # locomotion hand-off
+        assert settle.frame == round(SETTLE_FRAME * TIME_SCALE) and settle.phase == "kumikata", tid
+        assert settle.tori.pose == MIGI_SHIZENTAI and settle.uke.pose == MIGI_SHIZENTAI, tid
+        assert settle.uke.reach and settle.tori.reach, tid                                    # gripped
+        kuzushi = next(k for k in clip.keys if k.phase == "kuzushi")
+        assert all(kuzushi.tori.pose[b] == MIGI_SHIZENTAI[b] for b in ("thigh_l", "calf_l", "thigh_r", "calf_r")), tid
+
+
+# ---- stage 3: absorption -----------------------------------------------------------------------------------------
+
+def test_impact_accelerates_then_brakes_to_rest():
+    from character_engine.domain.animation.judo_clips import BRAKE_FRAMES, FALL_ENTRY_SLOPE, impact
+    for n in (9, 12, 21):
+        d = BRAKE_FRAMES / n
+        p = [impact(j / n, FALL_ENTRY_SLOPE, d) for j in range(n + 1)]
+        v = [(b - a) * n for a, b in zip(p, p[1:])]
+        assert p[0] == 0.0 and abs(p[-1] - 1.0) < 1e-9 and all(x > 0 for x in v)
+        peak = v.index(max(v))
+        assert all(a < b for a, b in zip(v[:peak], v[1:peak + 1]))        # speeds up all the way to the contact
+        assert n - 1 - peak <= BRAKE_FRAMES and v[-1] < 0.2 * v[peak]       # and stops within the brake
+
+
+def test_fall_keeps_moving_through_the_fall_key():
+    from character_engine.domain.animation.judo_clips import FALL_ENTRY_SLOPE, hermite, impact
+    n_in, n_out, m1 = 12, 12, 2.0
+    v_in = (hermite(1.0, 0.0, m1) - hermite(1 - 1 / n_in, 0.0, m1)) * n_in
+    v_out = (impact(1 / n_out, FALL_ENTRY_SLOPE, 4 / n_out) - 0.0) * n_out
+    assert v_in > 1.5 and v_out > 0.3                                       # smoothstep would give 0 and 0
+
+
+# ---- stage 4: footwork per throw ---------------------------------------------------------------------------------
+
+def test_inner_attacks_pivot_on_the_back_foot_first():
+    from character_engine.domain.animation.judo_clips import PIVOT_L
+    for tid in ("o_uchi_gari", "ko_uchi_gari"):
+        kuzushi = next(k for k in JUDO_CLIPS[tid].keys if k.phase == "kuzushi")
+        assert all(kuzushi.tori.pose[b] == PIVOT_L[b] for b in PIVOT_L), tid
+        yaw = math.degrees(math.atan2(PIVOT_L["ball_l"][0], -PIVOT_L["ball_l"][1]))
+        assert 30 <= yaw <= 50                                               # turned out (to the left) on the ball
+
+
+def test_o_uchi_reaps_low_and_ko_uchi_hooks_the_heel():
+    reap = {k.tori.reach["leg_r"] for k in JUDO_CLIPS["o_uchi_gari"].keys if "leg_r" in k.tori.reach}
+    assert {(t.bone, t.t) for t in reap} == {("calf_l", 0.9)}             # low on uke's left calf (was 0.75: a hook)
+    hook = {k.tori.reach["leg_r"] for k in JUDO_CLIPS["ko_uchi_gari"].keys if "leg_r" in k.tori.reach}
+    assert {(t.bone, t.t) for t in hook} == {("calf_r", 1.0)}             # uke's right heel
+    from character_engine.domain.physics.judo import THROWS
+    assert THROWS["ko_uchi_gari"].removed_foot == "r" and THROWS["ko_uchi_gari"].fall == "back"
+
+
+def test_o_goshi_loads_on_the_balls_with_feet_together(points):
+    from character_engine.domain.animation.judo_clips import OGOSHI_LOAD
+    w = place(points, forward_kinematics(points, pose_rotations(points, OGOSHI_LOAD)), Root())
+    rest = place(points, forward_kinematics(points, pose_rotations(points, STAND)), Root())
+    leg = math.dist(*points["thigh_l"]) + math.dist(*points["calf_l"])
+    assert math.dist(w["calf_l"][1][:2], w["calf_r"][1][:2]) / leg <= 0.35
+    for s in "lr":
+        assert jf._pitch(w, s) - jf._pitch(rest, s) >= 20                    # heels up: on the balls
+
+
+# ---- stage 5: migi / hidari --------------------------------------------------------------------------------------
+
+def test_hidari_is_the_mirror_and_mirrors_back(points):
+    from character_engine.domain.animation.judo_clips import hidari, solve_key, throw_clip, yotsu
+    from character_engine.domain.character.templates import CharacterParameters
+    for tid, clip in JUDO_CLIPS.items():
+        assert hidari(hidari(clip)) == clip, tid
+        assert throw_clip(tid, "hidari").throw_id == tid + "_hidari" and throw_clip(tid) is clip
+    clip = JUDO_CLIPS["o_uchi_gari"]
+    for key, mkey in zip(clip.keys[:6], hidari(clip).keys[:6]):
+        a, b = solve_key(points, key), solve_key(points, mkey)
+        for who in ("tori", "uke"):
+            wa, wb = getattr(a, who), getattr(b, who)
+            for bone, (h, t) in wa.items():
+                if bone == "root":
+                    continue
+                m = wb[bone[:-2] + ("_r" if bone.endswith("_l") else "_l") if bone.endswith(("_l", "_r")) else bone]
+                for p, q in ((h, m[0]), (t, m[1])):
+                    assert math.dist((-p[0], p[1], p[2]), q) < 0.005, (key.frame, who, bone)
+        assert sorted(a.grips.values()) == sorted(b.grips.values())
+    assert yotsu("migi", "migi") == yotsu("hidari", "hidari") == "ai-yotsu" and yotsu("migi", "hidari") == "kenka-yotsu"
+    assert CharacterParameters(stature_m=1.8).judo_side == "migi"

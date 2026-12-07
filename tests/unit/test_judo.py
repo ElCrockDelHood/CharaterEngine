@@ -144,7 +144,10 @@ def test_pose_rotations_point_the_bones_where_asked(points):
 
 def test_root_puts_the_body_on_the_ground_or_at_a_height(points):
     lying = place(points, points, Root(0.3, -1.0, (("x", 90.0),), clearance=0.11))
-    assert min(min(h[2], t[2]) for b, (h, t) in lying.items() if b != "root") == pytest.approx(0.11)
+    # lying: each bone keeps its own body radius off the mat, capped at the clearance (the trunk's); one bone touches
+    from character_engine.domain.animation.judo_clips import FINGER_RADIUS_M, _radii
+    gaps = [min(h[2], t[2]) - min(0.11, _radii(points).get(b, FINGER_RADIUS_M)) for b, (h, t) in lying.items() if b != "root"]
+    assert min(gaps) == pytest.approx(0.0, abs=1e-9)
     assert lying["pelvis"][0][:2] == pytest.approx((0.3, -1.0))
     assert lying["head"][1][1] < lying["pelvis"][0][1]                   # a turn of +90 about X lays the head towards -Y
     assert place(points, points, Root(z=0.5))["pelvis"][0][2] == pytest.approx(0.5)

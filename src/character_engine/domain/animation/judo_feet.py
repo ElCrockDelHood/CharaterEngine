@@ -33,14 +33,14 @@ GUARD_HOVER_M = 0.10      # ASSUMED: while gripping and unbalancing, a foot hove
 GUARD_PHASES = ("kumikata", "kuzushi")
 STEP_M = 0.03             # ASSUMED: two anchors farther apart than this are a step, closer they are one hold
 STANDING = 0.60           # ASSUMED: pelvis at or above 60 % of its first-frame height counts as standing
-STEP_HEEL_DEG = 20.0      # ASSUMED: heel lift while the foot slides in suri-ashi (reference: the foot rolls onto the ball)
+STEP_HEEL_DEG = 15.0      # ASSUMED: heel lift while the foot slides in suri-ashi (reference: the foot rolls onto the ball)
 PIVOT_HEEL_DEG = 20.0     # ASSUMED: heel lift while the foot turns about the ball
 PIVOT_RATE_DEG = 1.0      # ASSUMED: a planted foot turning faster than this per frame is pivoting
 MAX_HEEL_DEG = 45.0       # ASSUMED: the foot never rolls further onto the ball than this
 HEEL_STEP_DEG = 5.0
 ROLL = 0.25               # ASSUMED: share of a step spent rolling onto the ball (start) and back onto the heel (end)
 STRIDE_M = 0.40           # ASSUMED: a foot moving farther than this between two anchors skims instead of sliding
-SLIDE_PEAK_M = 0.05       # ASSUMED: peak sliding speed of a staggered foot, 3 m/s at 60 fps
+SLIDE_PEAK_M = 0.08       # ASSUMED: peak sliding speed of a staggered foot, 4.8 m/s at 60 fps (a quick step)
 STRIDE_LIFT_M = 0.03      # ESTIMATE (reference study: the ankle rises 0-4 cm): highest point of the ball in a stride
 KNEE_POLE_M = 0.5         # ASSUMED: how strongly the knee is pulled to point along the foot
 GROUND_Z = 0.0
@@ -120,6 +120,12 @@ Plan = Dict[int, Tuple[Tuple[float, float], float, float]]   # frame index -> (b
 Step = Tuple[int, int, Tuple[float, float], Tuple[float, float]]   # from, to (frame indices), ball xy at each end
 
 
+def _pitch(world, s: str) -> float:
+    """Foot pitch in degrees: how far the ankle -> ball line points down."""
+    ankle, ball, _ = _foot_points(world, s)
+    return math.degrees(math.asin(max(-1.0, min(1.0, (ankle[2] - ball[2]) / max(1e-9, math.dist(ankle, ball))))))
+
+
 def _plan_foot(frames, keys, who: str, s: str, stand_z: float, excluded: set = frozenset()) -> Tuple[Plan, List[Step]]:
     """Ball target and heel lift per planted frame of one foot (holds and pivots), and its steps."""
     key_frames = {k.frame for k in keys}
@@ -131,6 +137,8 @@ def _plan_foot(frames, keys, who: str, s: str, stand_z: float, excluded: set = f
     plan: Plan = {}
     steps: List[Step] = []
     yaw = [_yaw(getattr(fr, who), s) for fr in frames]
+    pitch = [_pitch(getattr(fr, who), s) for fr in frames]
+    lift = [max(0.0, p - pitch[0]) for p in pitch]                  # a heel the clip itself raises (on the balls) stays up
     for a, b in _runs(ok):
         idx = sorted({a, b} | {i for i in range(a, b + 1) if frames[i].frame in key_frames})
         anchors: List[Tuple[int, Tuple[float, float]]] = []
@@ -141,7 +149,7 @@ def _plan_foot(frames, keys, who: str, s: str, stand_z: float, excluded: set = f
                 xy = anchors[-1][1]                                  # the same hold
             anchors.append((i, xy))
         for i in range(a, b + 1):                                    # holds; the steps overwrite their frames later
-            plan[i] = (max((x for x in anchors if x[0] <= i), key=lambda x: x[0])[1], 0.0, 0.0)
+            plan[i] = (max((x for x in anchors if x[0] <= i), key=lambda x: x[0])[1], lift[i], 0.0)
         for (ia, pa), (ib, pb) in zip(anchors, anchors[1:]):
             if pa == pb:
                 continue
@@ -153,28 +161,31 @@ def _plan_foot(frames, keys, who: str, s: str, stand_z: float, excluded: set = f
                     d = (yaw[j] - yaw[i] + math.pi) % (2 * math.pi) - math.pi
                     r = max(r, abs(math.degrees(d)))
             if r > PIVOT_RATE_DEG:
-                plan[i] = (plan[i][0], PIVOT_HEEL_DEG * min(1.0, (r - PIVOT_RATE_DEG) / 2.0), 0.0)
+                plan[i] = (plan[i][0], max(lift[i], PIVOT_HEEL_DEG * min(1.0, (r - PIVOT_RATE_DEG) / 2.0)), 0.0)
     return plan, steps
 
 
 def _fill_steps(plan: Plan, steps: Sequence[Step], windows: Mapping[Tuple[int, int], Tuple[float, float]]) -> None:
     """Suri-ashi between two anchors: the ball slides on the mat at the pace of the body (smoothstep over the window),
-    the heel rolls up at the start and down at the end; between two steps in a row it stays up."""
-    starts = {ia for ia, _, _, _ in steps}
-    ends = {ib for _, ib, _, _ in steps}
+    the heel rolls up as the foot starts to move and down as it stops; it stays up only between two steps that follow
+    each other without a pause (outside its window the foot is flat and carries the weight)."""
+    win = {(ia, ib): windows.get((ia, ib), (0.0, 1.0)) for ia, ib, _, _ in steps}
+    flowing_in = {ia for (ia, ib), (s0, _) in win.items() if s0 <= 0.0}       # steps that start moving at once
+    flowing_out = {ib for (ia, ib), (_, s1) in win.items() if s1 >= 1.0}      # steps that move until their end
     for ia, ib, pa, pb in steps:
-        s0, s1 = windows.get((ia, ib), (0.0, 1.0))
-        rise = ia not in ends                      # no step just before: roll onto the ball first
-        fall = ib not in starts                    # no step right after: put the heel down at the end
+        s0, s1 = win[(ia, ib)]
+        rise = not (s0 <= 0.0 and ia in flowing_out)       # no step running into this one: roll onto the ball first
+        fall = not (s1 >= 1.0 and ib in flowing_in)        # no step running on from it: put the heel down at the end
         for i in range(ia, ib + 1):
             u = (i - ia) / max(1, ib - ia)
-            t = _ease((u - s0) / max(1e-6, s1 - s0))
+            w = min(1.0, max(0.0, (u - s0) / max(1e-6, s1 - s0)))
+            t = _ease(w)
             xy = (pa[0] + (pb[0] - pa[0]) * t, pa[1] + (pb[1] - pa[1]) * t)
             heel = STEP_HEEL_DEG
             if rise:
-                heel *= _ease(u / ROLL)
+                heel *= _ease(w / ROLL)
             if fall:
-                heel *= _ease((1.0 - u) / ROLL)
+                heel *= _ease((1.0 - w) / ROLL)
             # a long step (a stride) skims: the ball leaves the mat by at most STRIDE_LIFT_M at mid-step, toes low
             z = STRIDE_LIFT_M * math.sin(math.pi * t) if math.dist(pa, pb) > STRIDE_M else 0.0
             plan[i] = (xy, max(heel, plan[i][1]), z)

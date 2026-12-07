@@ -21,9 +21,9 @@ const ACTIONS := {
 	"ce_judo_turn_l": KEY_Q, "ce_judo_turn_r": KEY_E, "ce_judo_turn_l90": KEY_Z, "ce_judo_turn_r90": KEY_C,
 	"ce_judo_ayumi": KEY_R, "ce_judo_reset": KEY_T, "ce_judo_demo": KEY_F1, "ce_judo_reroll": KEY_N,
 	"ce_judo_throw_1": KEY_1, "ce_judo_throw_2": KEY_2, "ce_judo_throw_3": KEY_3, "ce_judo_throw_4": KEY_4,
-	"ce_judo_throw_5": KEY_5, "ce_judo_pull": KEY_F, "ce_judo_ukemi": KEY_U, "ce_judo_release": KEY_X,
+	"ce_judo_throw_5": KEY_5, "ce_judo_throw_6": KEY_6, "ce_judo_pull": KEY_F, "ce_judo_ukemi": KEY_U, "ce_judo_release": KEY_X,
 }
-const GUARD_HELP := "EN GUARDIA: W/A/S/D direccion de kuzushi (S tira, W empuja)   F fuerza del tiron   U ukemi de uke   1-5 tecnica   X soltar"
+const GUARD_HELP := "EN GUARDIA: W/A/S/D direccion de kuzushi (S tira, W empuja)   F fuerza del tiron   U ukemi de uke   1-6 tecnica   X soltar"
 const DOWN_FRAMES := 150                 # uke stays on the mat this long before the pair starts again
 const HELP := "TORI (azul): W/S/A/D tsugi-ashi (toque: medio paso, mantener: paso)   Q/E giro (toque 22.5, mantener 45)   Z/C giro 90   R ayumi-ashi\nT reiniciar   N nueva semilla   F1 demo IA contra IA"
 const TORI_COLOR := Color(0.25, 0.45, 0.9)
@@ -207,7 +207,7 @@ func read_keys() -> String:
 			held_step = STEP_KEYS[action]
 		_held[action] = down
 	for action in ["ce_judo_reset", "ce_judo_demo", "ce_judo_reroll", "ce_judo_release", "ce_judo_pull", "ce_judo_ukemi",
-			"ce_judo_throw_1", "ce_judo_throw_2", "ce_judo_throw_3", "ce_judo_throw_4", "ce_judo_throw_5"]:
+			"ce_judo_throw_1", "ce_judo_throw_2", "ce_judo_throw_3", "ce_judo_throw_4", "ce_judo_throw_5", "ce_judo_throw_6"]:
 		var down := Input.is_action_pressed(action)
 		if down and not _held.get(action, false):
 			queued = action.trim_prefix("ce_judo_")

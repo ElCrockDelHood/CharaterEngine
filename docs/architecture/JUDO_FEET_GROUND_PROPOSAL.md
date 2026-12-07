@@ -1,6 +1,6 @@
 # Judo — feet on the mat and shock absorption
 
-Status: stage 1 IMPLEMENTED (`domain/animation/judo_feet.py`), stages 2–5 PROPOSED. Owner requests, 2026-12-06:
+Status: stages 1–5 IMPLEMENTED (stage 5: kenka-yotsu entries specified, not built). Evidence: A39 (stage 1), A40 (2–5). Owner requests, 2026-12-06:
 "me interesa que los pies y la interacción con el plano suelo sean de calidad excelente" and "el sistema amortiguador
 del cuerpo también de mucha calidad"; OK to change the clips the same day ("ok arranca").
 
@@ -35,10 +35,10 @@ ranges are used here; every number below is **ESTIMATE** (single-camera pose on 
 | Stage | Content | State |
 |---|---|---|
 | 1 | Feet on the mat: rules 1–6, as a pass over the solved frames (`plant_feet`) | IMPLEMENTED |
-| 2 | Two stances: jigotai to move and withstand collisions, shizentai while gripped (weight "sitting" in the grip, feet light on the balls) — owner decision 2026-12-06 | PROPOSED |
-| 3 | Absorption: falls accelerate to the contact and stop in 3–5 frames (reference 40–80 ms) instead of smoothstep's zero-speed arrival; ukemi arm slaps 1–2 frames before the trunk; knees yield when weight arrives (bamboo load 100–130°) | PROPOSED |
-| 4 | Footwork per throw: tori's foot perpendicular at the midpoint of uke's feet at kuzushi, pivot foot, flat support foot in leg throws | PROPOSED |
-| 5 | Migi / hidari: mirrorable clips, ai-yotsu and kenka-yotsu, side as a character attribute | PROPOSED |
+| 2 | Two stances: jigotai to move and withstand collisions, shizentai while gripped (weight "sitting" in the grip, feet light on the balls) — owner decision 2026-12-06 | IMPLEMENTED |
+| 3 | Absorption: falls accelerate to the contact and stop in 3–5 frames (reference 40–80 ms) instead of smoothstep's zero-speed arrival; ukemi arm slaps 1–2 frames before the trunk; knees yield when weight arrives (bamboo load 100–130°) | IMPLEMENTED |
+| 4 | Footwork per throw: tori's foot perpendicular at the midpoint of uke's feet at kuzushi, pivot foot, flat support foot in leg throws | IMPLEMENTED |
+| 5 | Migi / hidari: mirrorable clips, ai-yotsu and kenka-yotsu, side as a character attribute | IMPLEMENTED |
 
 ## 4. Stage 1 — how `plant_feet` works
 
@@ -67,3 +67,113 @@ Per fighter and foot, on the solved frames:
   feet. Head, hands and pelvis do not move.
 
 Measured before and after: `docs/audit/A39_JUDO_FEET.md`.
+
+## 5. Stage 2 — two stances (specification; implemented, A40)
+
+Owner, 2026-12-06: "jigotai es para caminar y shizentai es para estar agarrado"; jigotai is "ir desplazándose en
+potencialidad de fuerza para aguantar choques"; shizentai is "como estar sentado en el agarre y poder mover los pies de
+puntas y ubicarlos".
+
+* **Jigotai** (`STAND`, alias `JIGOTAI`, unchanged): low and wide, knees loaded like a spring. Used while moving
+  without a grip (all of `judo_locomotion`), for the hand-off into a throw (frame 0 of every throw clip stays jigotai,
+  so the `ce-judo-engage/1` contract and `handoff_error` do not change), and by a fighter who braces against a push
+  (uke's resisting lean in o-uchi-gari keeps its wide legs).
+* **Shizentai** (`MIGI_SHIZENTAI`, new; not the formal `posture_clips.SHIZENTAI` of the rest postures): the weight sits in the grip and the hips; knees nearly straight and soft,
+  feet at hip width, the right (lapel-side) foot a little ahead, feet light. Targets from the Kodokan guard
+  measurements (study section 10), checked on the rest skeleton:
+
+  | Measure | Kodokan | `MIGI_SHIZENTAI` | `STAND` (jigotai) |
+  |---|---|---|---|
+  | knees | 150–170° | 152–153° | 131° |
+  | pelvis / standing pelvis | 0.92–1.0 (spec 0.93–0.97) | 0.96 | 0.90 |
+  | ankles apart / leg length | 0.35–0.6 (spec 0.45) | 0.45 | 0.60 |
+  | front foot ahead / pelvis height | 0–0.6 (spec 0.2–0.3) | 0.25, right foot | 0 |
+
+* **Settling into the grip**: every throw clip gets a `kumikata` key at authored frame 5 (frame 8 after the 1.5×
+  timing) where both fighters are in shizentai at their starting roots, holding the same grips. Between frame 0 and
+  that key the pelvis rises about 5 cm and the feet re-place by suri-ashi (stage 1 does the steps: one foot after the
+  other, ball on the mat).
+* **Kuzushi on shizentai**: kuzushi keys (and de-ashi-barai's first tsukuri key) that take their legs from `STAND`
+  take them from `MIGI_SHIZENTAI` instead; keys with their own legs keep them. The entry (tsukuri, kake) lowers the body
+  as authored: "se baja recién al entrar".
+* **Feet light**: no new rule; shizentai feet re-place by suri-ashi on the ball (stage 1, rule 3).
+
+Verification: per clip, knees, pelvis ratio, ankle width and front-foot advance of both fighters on the settle key
+(inside the ranges above); frame 0 identical to before (hand-off); feet: no slide while planted, no frame with both
+feet of a standing fighter off the mat, the stage 1 audit numbers not worse; clearance (bodies apart, knees in range).
+
+## 6. Stage 3 — absorption (specification; implemented, A40)
+
+Reference (study section 14.1, ESTIMATE): uke's hip stops in 40–80 ms on the mat; the slapping arm reaches the mat
+before the trunk; the chin stays tucked. The clips used smoothstep for every in-between, so uke slowed to a stop in the
+air at the `fall` key and then floated down to the `landing` key, arriving at zero speed: no impact at all.
+
+* **Uke's fall is one motion**: the in-betweens from the last `kake` key through `fall` to `landing` are timed as one
+  throw. Kake → fall starts from rest and arrives moving (Hermite, end slope matched to the next segment's start
+  speed through the pelvis distance of each segment, so the speed is continuous at the `fall` key, at most 3× the
+  mean); fall → landing starts at that speed, **accelerates** (constant acceleration) and **brakes in the last 4
+  frames** (66 ms at 60 fps, inside 40–80 ms) to zero at the landing key, so the stop is short and has no jump.
+* **The arm first**: uke's arms in the fall → landing segment run 2 frames ahead of the trunk, so the slapping arm is
+  on the mat before the back or the side arrives (reference: 1–2 frames).
+* **The slapping arm reaches the mat**: measured before, uke's slapping hand stayed 18 cm above the mat in the landing
+  (the lying body was set down by its lowest bone at the trunk's clearance, 11 cm, so no limb could get closer than
+  the trunk). Now a lying body keeps each bone its own block-body radius off the mat, capped at the clearance (pelvis
+  and spine still 11 cm; forearm 4 cm, hand 1.8 cm, fingers 1 cm, thigh 8 cm, calf 5.5 cm), and `LYING`'s left arm
+  goes out at about 40° from the body, palm to the mat: the hand lands at 4 cm (axis), resting on the mat.
+* Tori keeps smoothstep (follows through and settles on the grip); the landing → osaekomi segments are unchanged.
+* Not in this stage: the 1–2 cm bounce after contact (left out: a bounce under the clearance pass could send a bone
+  into the mat), the bamboo load and knee yield on tori's steps (stage 4 footwork).
+
+Verification: per clip, uke's pelvis speed peaks in the last third of the fall and drops from its peak to under 10 %
+within 3–5 frames of the landing key; no frame where uke's pelvis speed falls under 20 % of its peak between the last
+kake key and the brake (no stop in the air); the first frame with a hand on the mat (≤ 3 cm) comes 1–2 frames before
+the first frame with the pelvis at its landing height; nothing under the mat; clip clearance unchanged.
+
+## 7. Stage 4 — footwork per throw (specification; implemented, A40)
+
+Owner, 2026-12-07: "o-uchi gran siega interior y ko-uchi es gancho interior; se hace pivote acercando el contrario y
+con el de adelante ingreso al ataque interior; o-goshi desequilibra hacia adelante de uke y se mete haciendo pivote
+con las dos piernas, cargando con cadera y rodando sobre ella". Reference: the owner's study, sections 10 and 15
+(Kodokan 185, 188, 207; ESTIMATE).
+
+* **Pivot that draws uke in** (o-uchi-gari, ko-uchi-gari): at kuzushi tori's back (left) foot turns about 40° out on
+  its ball (heel up while it turns, stage 1 pivot) as tori pulls; only then the front (right) foot goes in, between
+  uke's feet.
+* **O-uchi-gari is a big inner reap**, not a hook: tori's right leg goes in between uke's feet and sweeps uke's left
+  leg from the inside, from front to back in a wide arc, low (uke's swept foot under 0.3 of the pelvis height while tori
+  reaps; it was 0.87), the contact low on uke's calf (target at 90 % of the calf, was 75 %); tori's weight on the
+  left support foot, flat.
+* **Ko-uchi-gari, new clip**: a small inner hook. Tori's right sole takes uke's right heel from the inside and draws it
+  the way uke's toes point (towards tori); tori stays close and upright; uke loses the forward foot and falls on the
+  back (ushiro ukemi), then kesa-gatame like the other throws.
+* **O-goshi, two-foot pivot**: uke broken to the front; tori's right foot goes in, the left swings round behind, and
+  both end close together between uke's feet, on the balls, knees bent (the bamboo load); at kake the heels go down,
+  the knees extend and uke rolls over the hip. Seoi-nage keeps its own entry.
+* **Kuzushi foot**: in the hip throws, the first foot in (right) lands in front of the midpoint of uke's feet, turned
+  across the line of attack (the 90° pivot key).
+
+Verification: per clip, contact sheet of the keys (`scripts/judo_contact_sheet.py`); o-uchi: uke's reaped ankle height
+/ pelvis height ≤ 0.3 during the reap, tori's left foot flat and holding; o-goshi: tori's ankles ≤ 0.35 leg lengths
+apart and heels up at the loaded key, heels down at kake; ko-uchi: tori's right foot within 5 cm of uke's right heel at
+the hook keys, uke falls backward; every clip: stage 1–3 checks and clearance as before.
+
+## 8. Stage 5 — migi and hidari (specification; implemented except kenka-yotsu entries, A40)
+
+Owner, 2026-12-06: "migi y hidari"; "los agarres los luchamos cambiando la posición ai-yotsu y kenka-yotsu".
+
+* **Side is a character attribute**: `CharacterParameters.judo_side`, `"migi"` (default: right foot and lapel hand
+  forward) or `"hidari"`.
+* **Every clip mirrors**: `judo_clips.hidari(clip)` mirrors a migi clip across the fighters' sagittal plane (world x
+  → −x): left and right bone names swap, the left component of every pose direction, reach offset and pole changes
+  sign, gripping limbs swap (`arm_l` ↔ `arm_r`, `leg_l` ↔ `leg_r`), root x changes sign and turns about the vertical
+  and the forward-back axis change sign (a pitch about x stays). The clip id gets `_hidari`. A mirrored clip solves to
+  the mirror image of the migi solve (checked on the keys, within 1 mm).
+* **Pairings**: migi against migi and hidari against hidari are **ai-yotsu** (the existing clips and their mirrors);
+  migi against hidari is **kenka-yotsu**. `judo_clips.yotsu(a, b)` names the pairing; `throw_clip(throw_id, side)`
+  picks the clip for tori's side when both share it.
+* **Kenka-yotsu throws**: the entries change (Wolf, study section 7: o-uchi in kenka-yotsu loads uke's weight onto
+  the back leg first), so they are clips of their own: specified here, **not built in this stage**; the grip fight that
+  changes the pairing with suri-ashi steps (study 14.3 C, item 13) likewise.
+
+Verification: mirror of a mirror is the clip itself; mirrored key solves match the mirrored migi solves (bone points
+within 1 mm, grips the same ids on the other side); `CharacterParameters()` defaults to migi.
