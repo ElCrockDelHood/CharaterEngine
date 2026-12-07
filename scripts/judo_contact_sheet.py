@@ -1,6 +1,6 @@
 """Contact sheets of the judo key poses: one PNG per throw, one column per key, side view over front view.
 
-    python scripts/judo_contact_sheet.py                 # -> builds/judo/<throw>.png and builds/judo/judo_clips.json
+    python scripts/judo_contact_sheet.py                 # -> builds/judo/<throw>.png (and the kenka-yotsu clips) and judo_clips.json
     python scripts/judo_contact_sheet.py --out DIR
 
 Tori is blue, uke is red; each fighter's right arm and leg are drawn darker. Pure Python (no image library): the
@@ -20,7 +20,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from character_engine.domain.animation.judo_clips import JUDO_CLIPS, clip_reference, solve_clip  # noqa: E402
+from character_engine.domain.animation.judo_clips import (  # noqa: E402
+    JUDO_CLIPS,
+    KENKA_CLIPS,
+    clip_reference,
+    solve_clip,
+)
 from character_engine.domain.physics.judo import THROWS, kuzushi  # noqa: E402
 from character_engine.export.gltf_game import game_skeleton_points  # noqa: E402
 
@@ -57,8 +62,9 @@ class Canvas:
                          + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
 
 
-def sheet(points, throw_id: str, out: Path) -> None:
-    solved = solve_clip(points, JUDO_CLIPS[throw_id])
+def sheet(points, clip, out: Path) -> None:
+    throw_id = clip.throw_id
+    solved = solve_clip(points, clip)
     cv = Canvas(MARGIN + CELL_W * len(solved), MARGIN + CELL_H * 2)
     for col, s in enumerate(solved):
         cx = MARGIN + col * CELL_W + CELL_W // 2
@@ -75,7 +81,9 @@ def sheet(points, throw_id: str, out: Path) -> None:
                     cv.line(a, e, COLORS[(who, b.endswith("_r"))], 2 if b != "head" else 4)
         cv.line((MARGIN + col * CELL_W, 0), (MARGIN + col * CELL_W, cv.h - 1), (225, 225, 225), 0)
     cv.save(out / f"{throw_id}.png")
-    throw = THROWS[throw_id]
+    throw = THROWS.get(throw_id.removesuffix("_kenka"))
+    if throw is None:                                             # the guard change has no throw record
+        return
     for s in solved:
         k = kuzushi(s.uke, throw.kuzushi, removed=(throw.removed_foot,) if s.phase in ("kake",) else ())
         miss = ", ".join(f"{n} {d * 100:.0f} cm" for n, d in sorted(s.miss_m.items())) or "-"
@@ -91,9 +99,9 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
     points = game_skeleton_points(pose="anatomical")
-    for throw_id in JUDO_CLIPS:
-        if not a.only or a.only == throw_id:
-            sheet(points, throw_id, a.out)
+    for clip in (*JUDO_CLIPS.values(), *KENKA_CLIPS.values()):     # kenka-yotsu: <throw>_kenka.png, kumikata_kenka.png
+        if not a.only or a.only == clip.throw_id:
+            sheet(points, clip, a.out)
     (a.out / "judo_clips.json").write_text(json.dumps(clip_reference(points), indent=1, sort_keys=True) + "\n", encoding="utf-8")
     print(f"written: {a.out}")
     return 0

@@ -2274,17 +2274,65 @@ spalling, short pulses (blast, a ball on a plate), reflections, bowel gas. No so
 
 ---
 
+## 102. A39 — JUDO FEET PLANTED ON THE MAT (STAGE 1 OF FEET AND ABSORPTION)
+
+**Decision** (owner, 2026-12-06: "me interesa que los pies y la interacción con el plano suelo sean de calidad excelente", then
+"ok arranca" on the staged plan): the judo clips get a pass over their solved frames, `domain/animation/judo_feet.py`
+(`plant_feet`, on by `judo_clips.FOOT_PLANT`). A standing foot on the mat holds its ball (the pivot point) on one point; a foot that
+must reach a new key position slides there in suri-ashi (heel up, ball and toes on the mat, one foot after the other); a stride
+over 40 cm skims at most 3 cm; an out-of-reach leg rolls onto the ball. Reaping, sweeping and hooked legs, and bodies that are not
+standing, are left as authored; a frame where a planted leg would go into a body is re-planned around. Head, hands and pelvis do
+not move. Values ASSUMED, the step height an ESTIMATE from the owner's internal reference study. Stages 2–5 (two stances, absorption
+and falls, footwork per throw, migi / hidari) stay PROPOSED in `docs/architecture/JUDO_FEET_GROUND_PROPOSAL.md`. Evidence:
+`docs/audit/A39_JUDO_FEET.md`. Tests: `tests/unit/test_judo_feet.py`.
+
+**Date**: 2026-12-06 · **Status**: FINAL (values ASSUMED / ESTIMATE, reversible: `FOOT_PLANT = False` restores the old frames)
+
+---
+
+## 103. A40 — JUDO STANCES, FALLS, FOOTWORK PER THROW, MIGI / HIDARI (STAGES 2–5 OF FEET AND ABSORPTION)
+
+**Decision** (owner, 2026-12-06 / 07: "jigotai es para caminar y shizentai es para estar agarrado", "el sistema amortiguador del
+cuerpo también de mucha calidad", "o-uchi gran siega interior y ko-uchi es gancho interior", "migi y hidari"): throws hand off from
+locomotion in jigotai and settle into migi-shizentai (`MIGI_SHIZENTAI`) as the grip is taken (0.3 s; every throw is 0.25 s longer);
+uke's fall is one motion that accelerates into the mat and brakes in 4 frames (`impact`), the arms 2 frames ahead; a lying body keeps
+each bone its own radius off the mat, so the ukemi arm lies on it; inner attacks start with a 40° pivot of the back foot; o-uchi-gari
+reaps low on the calf; a new ko-uchi-gari clip hooks the heel; o-goshi loads on the balls with the feet together and drops the heels at
+kake; every clip mirrors to hidari (`hidari`, `yotsu`, `throw_clip`) and the side is `CharacterParameters.judo_side`. Kenka-yotsu
+entries are specified, not built. Values ASSUMED / ESTIMATE (Kodokan measurements from the owner's internal study). Evidence:
+`docs/audit/A40_JUDO_STANCES_FALLS_FOOTWORK.md`. Tests: `tests/unit/test_judo_feet.py`.
+
+**Date**: 2026-12-07 · **Status**: FINAL (values ASSUMED / ESTIMATE, reversible: `IMPACT = False`, the settle and pose constants)
+
+---
+
+## 104. A41 — UKEMI SLAP FIRST, NO SHOVE AT CONTACT, KENKA-YOTSU ENTRIES
+
+**Decision** (owner, 2026-12-07: "segui adelante" on A40's open items): in the last 3 frames before the landing key uke's
+slapping arm (the lower one at the landing) bends past its pose toward the mat, by just enough for the hand to touch it
+(bracketed search, never under the mat), so the hand lands 1–2 frames before the trunk in every throw; an in-between that
+the clearance pass fixes gets no free move off its own path (`HOME_IN_BETWEEN_M = 0`, keys keep 6 cm), which removes the
+9 cm sideways shove before contact; de-ashi-barai's bottom arm crosses the body in the air and slaps out to the mat (yoko
+ukemi); kenka-yotsu clips live in `KENKA_CLIPS` (`o_uchi_gari_kenka` from the owner's study: load the back leg, reap when
+the weight comes back; `kumikata_kenka`, the guard change), reached through `throw_clip(throw_id, side, uke_side)`; other
+throws' kenka entries wait for a source. Values ASSUMED. Evidence: `docs/audit/A41_JUDO_UKEMI_SLAP_KENKA_YOTSU.md`. Tests:
+`tests/unit/test_judo.py`, `tests/unit/test_judo_feet.py`.
+
+**Date**: 2026-12-07 · **Status**: FINAL (values ASSUMED, reversible: `SLAP = False`, `HOME_IN_BETWEEN_M`, the poses)
+
+---
+
 ## 14. SUMMARY
 
 ### 14.1 Decision Summary
 
-**Total Decisions**: 99 (numbered to 101; 86 is unused and Decision 82 is on branch `physics/cut-blade-dynamics`)
+**Total Decisions**: 102 (numbered to 104; 86 is unused and Decision 82 is on branch `physics/cut-blade-dynamics`)
 **Measured, tolerances pending**: 3 (Decision 63, F2 femur fit; Decision 64, long bones; Decision 66, regions)
 **Proposed Decisions**: 0
-**Final Decisions**: 85 (+4 deferred; Decision 62 superseded by Decision 76; Decision 65 final topology, offset PLACEHOLDER; Decision 67 value ESTIMATE; Decision 68 values ESTIMATE; Decision 69 proxies)
+**Final Decisions**: 88 (+4 deferred; Decision 62 superseded by Decision 76; Decision 65 final topology, offset PLACEHOLDER; Decision 67 value ESTIMATE; Decision 68 values ESTIMATE; Decision 69 proxies)
 **Open Decisions**: 0 (Decision 17 closed by Decision 33 on 2026-10-24)
 **Deferred Decisions**: 4 (Decisions 29–32, numeric policies NP-003…NP-006)
-**Reversible Decisions**: 10 (base stature value; tissue/wound estimate values; material values; blunt crush and garment values; effective-mass values; head-kinematics / stagger values; per-move striker values; fracture fragment values; cavitation values; pressure-wave values)
+**Reversible Decisions**: 13 (base stature value; tissue/wound estimate values; material values; blunt crush and garment values; effective-mass values; head-kinematics / stagger values; per-move striker values; fracture fragment values; cavitation values; pressure-wave values; judo feet values; judo stances / falls / footwork values; judo ukemi slap / kenka-yotsu values)
 **Critical Decisions**: 6 (Source of Truth, Architecture Direction, Backend Priority, Provenance System, Mesh Generation, Data Invention Rule)
 
 ### 14.2 Decision Impact

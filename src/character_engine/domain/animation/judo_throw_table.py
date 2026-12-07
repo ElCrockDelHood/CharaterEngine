@@ -25,7 +25,7 @@ from . import judo_clips as jc
 
 SCHEMA = "ce-judo-throws-godot/1"
 THROW_KEYS: Mapping[str, str] = {"1": "seoi_nage", "2": "o_goshi", "3": "o_soto_gari", "4": "o_uchi_gari",
-                                 "5": "de_ashi_barai"}
+                                 "5": "de_ashi_barai", "6": "ko_uchi_gari"}
 #: Tori's keys (W push, S pull, A / D sideways from tori's view) -> uke's kuzushi direction (``judo.KUZUSHI_DIRECTIONS``).
 KUZUSHI_KEYS: Mapping[str, str] = {"S": "forward", "W": "back", "A": "right", "D": "left", "SA": "forward_right",
                                    "SD": "forward_left", "WA": "back_right", "WD": "back_left"}

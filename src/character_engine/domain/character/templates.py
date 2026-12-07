@@ -45,6 +45,7 @@ class CharacterParameters:
     osteometric_population: str = "male_white"
     proportion_ratios: Mapping[str, float] = field(default_factory=lambda: dict(DRILLIS_CONTINI_RATIOS))
     morph_weights: Mapping[str, float] = field(default_factory=dict)   # appearance shape keys (P1)
+    judo_side: str = "migi"        # judo stance and grip side: "migi" (right foot and lapel hand forward) or "hidari"
 
     def with_(self, **changes) -> CharacterParameters:
         return replace(self, **changes)

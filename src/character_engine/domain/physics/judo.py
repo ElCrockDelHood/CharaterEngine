@@ -111,6 +111,8 @@ THROWS: Mapping[str, Throw] = {t.throw_id: t for t in (
           ("pelvis", "thorax", "head"), (_LOW, _STANDING, 1.10),
           HeadLoad(2176.0, 87.9, "Murayama 2020, Table 1, citing the authors' earlier dummy study"),
           HeadLoad(401.6, None, "Ishikawa 2018, novices, " + _LOCKHART)),
+    Throw("ko_uchi_gari", "Ko-uchi-gari", "ashi-waza", "back_right", _RIGHT_GRIP, "r", "back", "ushiro",
+          ("pelvis", "thorax", "head"), (_LOW, _STANDING, 1.10), None, None),
     Throw("de_ashi_barai", "De-ashi-barai", "ashi-waza", "right", _RIGHT_GRIP, "r", "side", "yoko",
           ("pelvis", "upper_arm", "thorax"), (0.60, _LOW, _STANDING), None, None, "sweep"),
 )}
